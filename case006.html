@@ -157,7 +157,7 @@ function encounterState(){
  ];
  const [title,speech,hr,rr]=symptoms[g.turn-1];
  const observation=g.surgeryTurn?"응급 감압 수술로 이어졌습니다.":"진료 중 직접 확인한 증상과 검사만 공개됩니다.";
- return ["S"+g.turn+" · 골절 후 경과",g.surgeryTurn?"응급 수술":title,speech+(g.response?"\n\n"+g.response:""),"36.8","124/72",hr,rr,99,observation];
+ return ["S"+g.turn+" · 골절 후 경과",g.surgeryTurn?"응급 수술":title,(g.surgeryTurn?"응급 감압 수술 후 경과를 관찰합니다.":speech)+(g.response?"\n\n"+g.response:""),"36.8","124/72",hr,rr,99,observation];
 }
 function history(i){
  if(!H[i]||!canAct(2,false)||g.h.has(i))return;
