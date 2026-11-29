@@ -45,7 +45,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 60px}header{display:flex;jus
 <label>사람과 강아지 질환의 관계<select id="linkGuess"><option value="">관계 선택</option><option value="same">동일한 감염병에 걸렸다</option><option value="dog">강아지가 사람에게 같은 병을 옮겼다</option><option value="distinct">두 환자는 서로 다른 감염병에 걸렸다</option><option value="none">두 환자 모두 감염병이 아니다</option></select></label>
 <button class="btn primary" id="submit">최종 소견 제출</button></div><div id="final" class="result hidden"></div></section></div><p class="ug-footer">본 작품의 인물·검사·경과는 가상이며, 실제 응급상황에서는 의료진의 판단을 따라야 합니다.</p></main>
 <script src="./case-reference.js"></script>
-<script src="./report-ui.js?v=1"></script>
+<script src="./report-ui.js?v=2"></script>
 <script>
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 const H=[
