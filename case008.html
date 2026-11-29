@@ -117,7 +117,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  </div>
 </div>
 <script src="./case-reference.js"></script>
-<script src="./report-ui.js?v=2"></script>
+<script src="./report-ui.js?v=3"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
@@ -228,7 +228,8 @@ function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(
  if(t.key==="hf"){g.hfCare=true;response="호흡 및 순환을 안정화하고 응급 심장 전문팀에 인계합니다. 판막 기능과 감염의 추가 평가 및 치료가 필요합니다.";}
  g.response+=(g.response?"\n\n":"")+response;log(t.title,response);render();
 }
-function openReport(i){const r=g.labs[i];if(r)UGReports.open({...r,patient:"CASE 008 · 58세 남성"});}
+function teeFigure(){return '<figure style="margin:0;background:#111827;color:#fff;padding:8px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-label="좌심방과 좌심실 사이 승모판에 부착된 구조물을 나타낸 교육용 모식도"><rect width="720" height="360" rx="12" fill="#111827"/><text x="22" y="28" fill="#d4e4ed" font-size="17">경식도 심장초음파 · 판독 보조 모식도</text><path d="M125 75 Q75 120 109 176 Q142 207 222 183 L320 168 Q372 123 331 77 Q275 39 218 69 Q156 48 125 75Z" fill="#30495e" stroke="#a5c0d0" stroke-width="4"/><path d="M108 207 Q84 282 189 325 Q275 351 329 293 Q361 248 321 204 Q270 183 216 220 Q164 180 108 207Z" fill="#30495e" stroke="#a5c0d0" stroke-width="4"/><path d="M109 187 Q167 200 214 228 M321 184 Q266 200 224 228" fill="none" stroke="#e7e9eb" stroke-width="10" stroke-linecap="round"/><path d="M169 204 q-14 -13 -25 -6 q-12 7 -5 22 q6 12 23 6 q10 -3 13 -12Z" fill="#e5c080" stroke="#f5dfad" stroke-width="3"/><path d="M166 215 L420 134" stroke="#e5c080" stroke-width="2" stroke-dasharray="5 4"/><circle cx="166" cy="215" r="22" fill="none" stroke="#e5c080" stroke-width="2"/><text x="211" y="130" fill="#e5edf6" text-anchor="middle" font-size="20">좌심방</text><text x="215" y="275" fill="#e5edf6" text-anchor="middle" font-size="20">좌심실</text><text x="430" y="133" fill="#f5dfad" font-size="18">판막 부착 구조물</text><text x="430" y="159" fill="#d4e4ed" font-size="16">14 × 8 mm · 높은 이동성</text><path d="M224 227 L419 240" stroke="#d4e4ed" stroke-width="1.5"/><text x="430" y="246" fill="#d4e4ed" font-size="18">승모판</text><text x="22" y="346" fill="#aabcc9" font-size="13">교육용 해부 모식도 · 실제 초음파 영상 및 실측 도면 아님</text></svg></figure>';}
+function openReport(i){const r=g.labs[i];if(r)UGReports.open({...r,patient:"CASE 008 · 58세 남성",...(r.type==="tee"?{figure:teeFigure(),figureLabel:"판막 모식도"}:{})});}
 function next(){
  if(g.ended)return;UGReports.close();
  if(g.turn===4){if(advanceReports(true)){render();return;}finish();return;}
