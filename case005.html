@@ -260,18 +260,18 @@ function treat(i){
  if(action.key==="electrolyte"&&!g.x.has(1)&&!g.x.has(9))return;
  g.ap-=action.cost||2;g.t.add(i);g.tx[action.key]=g.turn;
  const responses={
- consult:"소아 전문팀에 진료를 요청했습니다. 환자의 전신 상태와 신장 관련 소견을 함께 재평가합니다.",
+ consult:"소아 신장·중환자팀 회신: 소변량 감소와 전신 상태를 재평가했습니다. 체액 균형·혈압·신장기능·전해질을 추적하고 확보한 결과에 따라 치료계획을 조정합니다.",
  monitor:"섭취·배설량, 소변량, 체중과 혈압을 집중 감시하기 시작합니다.",
  electrolyte:"전해질 이상에 대한 응급 평가와 감시·관리를 시작했습니다. 추적 결과가 필요합니다.",
  fluid:"현재 수분 상태와 소변량을 먼저 평가해 개별화된 수액 처방을 시행합니다.",
- renal:"전문팀에서 신장대체요법이 필요한 상황인지 평가하고 필요한 준비를 검토합니다.",
+ renal:"소아 신장팀 회신: 체액 과부하, 전해질 이상, 소변량 및 신장기능 경과를 검토합니다. 현재 자료만으로 실제 신장대체요법 시행을 확정하지 않고 필요 시 준비합니다.",
  overfluid:"소변량이 적은 상황에서 수액을 일률적으로 늘렸습니다. 체액 과부하 가능성에 대한 재평가가 필요합니다.",
  antidiarrheal:"설사는 줄어들었지만, 장운동 억제약이 모든 감염성 설사에 적합한 것은 아닙니다. 의학적 위험을 재평가해야 합니다.",
  antibiotic:"항균제 투여가 시행됐습니다. 설사의 원인에 따라 이득과 위험이 다르므로 검체 결과와 임상 상황의 재검토가 필요합니다.",
  discharge:"환자가 귀가했습니다. 현재의 소변량 감소와 창백함이 안전하게 평가되었는지 불확실합니다."
  };
  if(["overfluid","antidiarrheal","antibiotic","discharge"].includes(action.key))g.harm+=(action.key==="discharge"?2:1);
- g.response=responses[action.key];log("TX-"+String(i+1).padStart(2,"0")+" · "+action.title,responses[action.key],g.harm?"alert":"");render();
+ g.response=(g.response?g.response+"\n\n":"")+responses[action.key];log("TX-"+String(i+1).padStart(2,"0")+" · "+action.title,responses[action.key],g.harm?"alert":"");render();
 }
 function scoreOutcome(){
  const fast=!!(g.tx.consult&&g.tx.consult<=2&&g.tx.monitor&&g.tx.monitor<=2);
