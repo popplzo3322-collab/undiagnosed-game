@@ -244,7 +244,7 @@ else if(g.tx.mb&&g.verified&&!g.tx.source){out="B";title="남겨진 식탁";body
 else if(g.tx.mb){out="B";title="아직 끝나지 않은 검사";body="원인에 대한 치료를 시작했습니다. 그러나 치료 반응과 이후 관리가 충분히 확인되지 않았습니다.\n\n민재 씨는 병실 침대에 기대어 말했습니다. “조금은 괜찮아진 것 같아요.”\n\n의료진은 추가 관찰과 검사를 이어갑니다.";}
 else{out="D";title="답답한 숨";body="산소 공급과 지지치료에도 청색증이 계속됩니다. 원인 치료가 늦어 환자는 집중적인 재평가가 필요합니다.\n\n“숨은 쉬고 있는데… 왜 이렇게 힘들죠?”\n\n민재 씨가 처음 던진 질문은 아직 답을 얻지 못했습니다.";}
 g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
-$("final").textContent="최종 진단 · 후천성 메트헤모글로빈혈증. 아질산염 관련 식품 오염이 원인인 가상 사례입니다. 헤모글로빈의 철이 산화되면 산소 운반과 방출이 저해됩니다. CBC의 총 혈색소량이 정상이어도 조직 산소 공급에 문제가 발생할 수 있습니다. 일반 SpO₂와 계산 SaO₂의 차이, 갈색 혈액, CO-oximetry의 MetHb 상승이 주요 단서입니다. 전문팀은 산소 공급, 노출 차단, 메틸렌블루의 적합성 및 치료 반응을 평가합니다. 실제 응급진료에서는 상태에 따라 확인 검사와 치료를 병행해야 하며 G6PD 결핍과 약물 상호작용 등 주의사항이 있습니다.";$("final").classList.remove("hidden");}
+$("final").textContent=out==="A"?"최종 진단 · 후천성 메트헤모글로빈혈증. 아질산염 관련 식품 오염이 원인인 가상 사례입니다. 헤모글로빈의 철이 산화되면 산소 운반과 방출이 저해됩니다. CBC의 총 혈색소량이 정상이어도 조직 산소 공급에 문제가 발생할 수 있습니다. 일반 SpO₂와 계산 SaO₂의 차이, 갈색 혈액, CO-oximetry의 MetHb 상승이 주요 단서입니다. 전문팀은 산소 공급, 노출 차단, 메틸렌블루의 적합성 및 치료 반응을 평가합니다. 실제 응급진료에서는 상태에 따라 확인 검사와 치료를 병행해야 하며 G6PD 결핍과 약물 상호작용 등 주의사항이 있습니다.":"";$("final").classList.toggle("hidden",!(out==="A"));}
 function actionButton(label,subtitle,cost,disabled,onClick){
  const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;
  const left=document.createElement("span"),name=document.createElement("strong"),hint=document.createElement("small"),price=document.createElement("span");
