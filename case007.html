@@ -65,7 +65,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 </section>
 <main class="ug-shell">
 <header class="ug-header">
- <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 007</div><h1>배가 아픈데 숨이 차요</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진 1 AP · 검사·처치 2 AP</p></div>
+ <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 007</div><h1>배가 아픈데 숨이 차요</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진·재검·반응 평가·인슐린 1 AP / 기타 검사·처치 2 AP</p></div>
  <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button></nav>
 </header>
 <div class="ug-stats">
@@ -142,13 +142,13 @@ const X=[
  {title:"정맥혈가스·혈중 케톤 검사",desc:"산염기 상태와 혈중 케톤 측정",type:"gas"},
  {title:"흉부 X-ray",desc:"호흡곤란의 흉부 원인 평가",type:"xray"},
  {title:"혈중 리파아제",desc:"췌장 효소 측정",type:"lipase"},
- {title:"전해질 재검",desc:"혈중 전해질의 변화 확인",type:"repeat"},
- {title:"치료 반응 재평가",desc:"혈당·칼륨·pH·혈중 케톤 추세",type:"response"}
+ {title:"전해질 재검",desc:"혈중 전해질의 변화 확인",type:"repeat",cost:1},
+ {title:"치료 반응 재평가",desc:"혈당·칼륨·pH·혈중 케톤 추세",type:"response",cost:1}
 ];
 const T=[
  {title:"정맥 수액 시작",desc:"정맥 수액 투여",key:"fluid"},
  {title:"수액 및 전해질 보충",desc:"검사 결과에 맞춰 수액과 전해질 투여",key:"replace"},
- {title:"인슐린 치료 시작",desc:"인슐린 투여",key:"insulin"},
+ {title:"인슐린 치료 시작",desc:"인슐린 투여",key:"insulin",cost:1},
  {title:"항구토제 투여",desc:"구역·구토 조절",key:"antiemetic"}
 ];
 const $=id=>document.getElementById(id);
@@ -209,16 +209,16 @@ function testLocked(x,i){
  return g.x.has(i);
 }
 function study(i){
- const x=X[i];if(!x||!canAct(2,true)||testLocked(x,i))return;
- g.ap-=2;g.count++;g.x.add(i);
+ const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;
+ g.ap-=x.cost||2;g.count++;g.x.add(i);
  if(x.type==="repeat")g.verified=potassium()>3.5;
  g.labs.push({...reportData(x.type),type:x.type,title:x.title,taken:g.turn});
  log("검사 결과 · "+x.title,"검사 결과 보관함에서 상세 소견을 열 수 있습니다.");render();openReport(g.labs.length-1);
 }
 function treatmentVisible(t){return t.key!=="replace"||g.x.has(0);}
 function treat(i){
- const t=T[i];if(!t||!canAct(2,false)||g.t.has(i)||!treatmentVisible(t))return;
- g.ap-=2;g.t.add(i);g.tx[t.key]=g.turn;
+ const t=T[i];if(!t||!canAct(t.cost||2,false)||g.t.has(i)||!treatmentVisible(t))return;
+ g.ap-=t.cost||2;g.t.add(i);g.tx[t.key]=g.turn;
  const responses={
   fluid:"맥박이 느려지고 입 마름이 덜해졌습니다. 깊고 빠른 호흡은 이어집니다.",
   replace:"수액과 칼륨 보충을 시작했습니다. 환자는 입 마름이 조금 나아졌다고 말합니다.",
@@ -253,7 +253,7 @@ function submitFinal(){
  if(!$("plan").value){alert("다음 처치를 선택해 주세요.");return;}
  g.submitted=true;$("submit").disabled=true;
  const plan=$("plan").value;
- const ready=g.h.has(0)&&g.x.has(0)&&g.x.has(2)&&g.x.has(5)&&g.x.has(6)&&g.safeInsulin;
+ const ready=g.x.has(0)&&g.x.has(2)&&g.x.has(5)&&g.x.has(6)&&g.safeInsulin;
  let title="치료 지연",body="환자의 호흡은 여전히 깊고 빠릅니다. 다음 근무자가 대사 이상을 다시 평가하고 치료를 이어갑니다.";
  if(g.complication){
   title="모니터 알람";body="환자가 가슴이 덜컥거린다고 말합니다. 재검에서 칼륨이 더 낮아져 있습니다. 인슐린을 멈추고 칼륨을 보충하는 동안 케톤산증 치료가 지연됩니다.";
@@ -288,10 +288,10 @@ function renderActions(){
  });
  if(g.ended)return;
  if(tab==="history")H.forEach((h,i)=>{a.appendChild(actionButton("H-"+String(i+1).padStart(2,"0")+" · "+h[0],"환자 문진",1,!canAct(1,false)||g.h.has(i),()=>history(i)));});
- if(tab==="test")X.forEach((x,i)=>{if(!testVisible(x))return;a.appendChild(actionButton("LAB-"+String(i+1).padStart(2,"0")+" · "+x.title,x.desc,2,!canAct(2,true)||testLocked(x,i),()=>study(i)));});
+ if(tab==="test")X.forEach((x,i)=>{if(!testVisible(x))return;a.appendChild(actionButton("LAB-"+String(i+1).padStart(2,"0")+" · "+x.title,x.desc,x.cost||2,!canAct(x.cost||2,true)||testLocked(x,i),()=>study(i)));});
  if(tab==="therapy")T.forEach((t,i)=>{
   if(!treatmentVisible(t))return;
-  a.appendChild(actionButton("TX-"+String(i+1).padStart(2,"0")+" · "+t.title,t.desc,2,!canAct(2,false)||g.t.has(i),()=>treat(i)));
+  a.appendChild(actionButton("TX-"+String(i+1).padStart(2,"0")+" · "+t.title,t.desc,t.cost||2,!canAct(t.cost||2,false)||g.t.has(i),()=>treat(i)));
  });
 }
 function renderBook(){
