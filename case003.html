@@ -168,7 +168,7 @@ return {human,dog,hScore,dScore,hAlive:hScore>=2&&human[0].ok,dAlive:dScore>=2&&
 }
 const EPILOGUES={
 bothIncomplete:{
-title:"ENDING A2 · 아직 남은 질문",
+title:"ENDING B · 아직 남은 질문",
 body:"몇 주 뒤, 남성과 강아지는 모두 집으로 돌아왔습니다. 두 환자에게 필요한 치료와 관찰은 이어졌지만, 병력과 검사 단서가 충분히 연결되지 않아 사건의 원인을 명확하게 설명하지 못했습니다.\n\n남성은 강아지의 목줄을 잡고 천천히 걷습니다. 이번에 무엇이 두 사람을 아프게 했는지에 대한 질문은 아직 남아 있습니다."
 },
 both:{
@@ -196,19 +196,19 @@ const sc=survivalScores();if(!sc.hAlive||!sc.dAlive||!fullCaseEvidence())return;
 g.guess=true;
 const rightH=h==="sfts",rightL=l==="distinct";
 const key=sc.hAlive?(sc.dAlive?"both":"human"):(sc.dAlive?"dog":"none");
-const ep=EPILOGUES[key];
+const ep=EPILOGUES[rightH&&rightL?key:"bothIncomplete"];
 const scoreLine=(items)=>items.map(o=>(o.ok?"✓ ":"· ")+o.label).join("\n");
 const text="생존 경과 평가 · 총 "+(sc.hScore+sc.dScore)+" / 6점\n"+
 "환자 대응 "+sc.hScore+" / 3점 · 강아지 대응 "+sc.dScore+" / 3점\n"+
 "※ 각 영역 2점 이상이며 필수 초기 대응(사람: 수액·지지요법, 강아지: 치료 연계)을 선택해야 생존하는 가상 게임 규칙입니다. 실제 의료 예후를 계산하는 점수가 아닙니다.\n\n"+
 "환자 대응 기록\n"+scoreLine(sc.human)+"\n\n강아지 대응 기록\n"+scoreLine(sc.dog)+"\n\n"+
 "최종 추리 · 사람 진단 "+(rightH?"정답":"오답")+" / 질환 관계 "+(rightL?"정답":"오답")+"\n\n"+
-ep.title+"\n\n"+ep.body+"\n\n"+
+ep.title+"\n\n"+ep.body+((rightH&&rightL)?"\n\n"+
 "사건의 진실\n"+
 "사람의 최종 진단: 중증열성혈소판감소증후군(SFTS).\n강아지의 최종 진단: 렙토스피라증.\n\n"+
 "두 환자는 같은 산책 환경에 노출되었지만, 서로 다른 병원체로 인한 질환을 겪었습니다. 강아지의 병이 사람에게 그대로 전파됐다는 증거는 없습니다.\n\n"+
 "사람의 발열·백혈구 및 혈소판 감소·의식변화와 전문검사 결과가 한 진단을 지지합니다. 강아지에게서는 구토·급성 신손상과 수의학적 검사가 핵심 단서였습니다.\n\n"+
-"이 결과는 게임 안에서 설정한 가상의 네 갈래 결말입니다. 실제 환자나 동물의 생존은 이런 행동 점수로 예측할 수 없습니다.";
+"이 결과는 게임 안에서 설정한 가상의 네 갈래 결말입니다. 실제 환자나 동물의 생존은 이런 행동 점수로 예측할 수 없습니다.":"");
 $("final").textContent=text;$("final").classList.remove("hidden");
 $("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
 }
