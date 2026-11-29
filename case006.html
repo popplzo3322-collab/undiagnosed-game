@@ -190,14 +190,14 @@ function study(i){
 function canOperate(){return !!(g.tx.release&&g.tx.consult&&(g.x.has(0)||g.x.has(4)));}
 function treat(i){
  const t=T[i];if(!t||!canAct(t.cost,false)||g.t.has(i)||(t.key==="surgery"&&!canOperate()))return;
- if(t.key==="surgery"){g.surgeryTurn=g.turn;finish();return;}
+ if(t.key==="surgery"){g.surgeryTurn=g.turn;g.t.add(i);g.tx.surgery=g.turn;g.response=(g.response?g.response+"\n\n":"")+"정형외과 수술 회신: 응급 감압술을 진행했습니다. 수술 후 통증·감각·운동 기능을 추적합니다. 기능 회복 여부는 최종 경과에서 평가합니다.";log(t.title,"응급 감압술 시행. 수술 후 신경·혈관 상태와 통증을 재평가합니다.");finish();return;}
  g.ap-=t.cost;g.t.add(i);g.tx[t.key]=g.turn;
  const responses={
   analgesia:"통증이 잠시 줄어도 종아리 안쪽의 압박감은 남아 있습니다.",
   release:"외부에서 조이는 느낌은 줄었지만 깊은 종아리 통증이 지속됩니다.",
-  consult:"정형외과 평가를 완료했습니다. 필요하면 구획압을 측정할 수 있습니다."
+  consult:(g.x.has(0)?"정형외과 회신: 확보된 하지 진찰 소견을 검토했습니다. 외부 압박 해제 후 지속되는 소견을 고려해 응급 감압 필요성을 판단합니다.":"정형외과 회신: 외상 및 통증 경과를 재평가했습니다. 직접 확보된 진찰 근거가 부족하면 구획압 측정을 통해 추가 평가할 수 있습니다.")
  };
- g.response=responses[t.key];log(t.title,g.response);render();
+ g.response=(g.response?g.response+"\n\n":"")+responses[t.key];log(t.title,responses[t.key]);render();
 }
 function reportHTML(r){
  let top='<div class="modal-meta"><div>환자 ID<strong>CASE 006 · 28세 남성</strong></div><div>검체<strong>'+esc(r.sample)+'</strong></div><div>검사 채취<strong>진료 '+r.taken+'턴</strong></div><div>검사 상태<strong>'+(r.status==="pending"?"검사 진행 중":"결과 보고 완료")+'</strong></div></div>';
