@@ -152,32 +152,33 @@ const T=[
  {title:"감염내과·심장혈관흉부외과 협진",desc:"항균 치료, 판막 및 합병증 평가",key:"team"},
  {title:"다학제 판막 치료 결정",desc:"전문팀의 평가에 따른 조기 수술 진행",key:"surgery",cost:1},
  {title:"항균 치료 재평가 및 확정",desc:"균 동정·감수성과 전문의 의견 반영",key:"review"},
- {title:"응급 신경과·뇌졸중팀 협진",desc:"신경학적 응급 대응 및 재관류 적합성 평가",key:"neuro"}
+ {title:"응급 신경과·뇌졸중팀 협진",desc:"신경학적 응급 대응 및 재관류 적합성 평가",key:"neuro"},
+ {title:"응급 심부전 대응·집중치료 연계",desc:"호흡·순환 안정화 및 긴급 심장 전문팀 평가",key:"hf"}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
 const effective=()=>["amp","dap"].includes(g.abx);
-function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,confirmed:false,outcome:null};
+function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null};
  tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
 function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
 function history(i){if(!H[i]||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();}
 function encounterState(){
  const v=g.severity, stable=g.improve>0, s=g.stroke;
- const title=s?(g.strokeCare?"응급 대응 후 관찰":"갑작스러운 신경학적 변화"):g.tx.surgery?"판막 치료 후 집중 관찰":stable?"치료 후 경과 관찰":["원인 미상의 발열","지속되는 발열","숨이 더 차요","계속되는 전신 상태 변화"][g.turn-1];
- const speech=s?(g.strokeCare?"응급 신경학적 평가와 처치가 시작되었습니다. 우측 팔의 근력 저하가 남아 있습니다.":"환자가 물컵을 떨어뜨립니다. “오른쪽 팔이… 움직이지…” 말이 어눌하고 우측 얼굴과 팔에 힘이 빠집니다."):g.tx.surgery?"판막 수술을 마치고 집중 관찰 중입니다. 감염에 대한 치료는 계속 필요합니다.":stable?"발열과 피로가 조금씩 완화됩니다.":"환자는 열감과 식은땀, 피로를 호소합니다."+(g.turn>=3?" 이전보다 움직일 때 숨이 찹니다.":"");
+ const title=g.heartFailure?(g.hfCare?"집중치료 후 재평가":"급격히 악화된 호흡곤란"):s?(g.strokeCare?"응급 대응 후 관찰":"갑작스러운 신경학적 변화"):g.tx.surgery?"판막 치료 후 집중 관찰":stable?"치료 후 경과 관찰":["원인 미상의 발열","지속되는 발열","숨이 더 차요","계속되는 전신 상태 변화"][g.turn-1];
+ const speech=g.heartFailure?(g.hfCare?"호흡·순환 보조와 심장 전문팀의 평가가 진행 중입니다.":"환자가 누워 있지 못하고 숨을 가쁘게 쉽니다. 양쪽 폐에서 수포음이 들립니다."):s?(g.strokeCare?"응급 신경학적 평가와 처치가 시작되었습니다. 우측 팔의 근력 저하가 남아 있습니다.":"환자가 물컵을 떨어뜨립니다. “오른쪽 팔이… 움직이지…” 말이 어눌하고 우측 얼굴과 팔에 힘이 빠집니다."):g.tx.surgery?"판막 수술을 마치고 집중 관찰 중입니다. 감염에 대한 치료는 계속 필요합니다.":stable?"발열과 피로가 조금씩 완화됩니다.":"환자는 열감과 식은땀, 피로를 호소합니다."+(g.turn>=3?" 이전보다 움직일 때 숨이 찹니다.":"");
  const temp=(38.5+.23*v-.25*g.improve).toFixed(1);
- return ["S"+g.turn+" · 진료 경과",title,speech+(g.response?"\n\n"+g.response:""),temp,s?"98/60":g.tx.fluid||g.tx.surgery?"110/70":["106/66","102/64","98/62","94/58"][Math.min(v,3)],String(s?128:112+4*v-3*g.improve),String(22+2*v),String(s?94:Math.max(93,96-v)),"현재 상태 및 확보한 검사 결과를 종합해 판단하세요."];
+ return ["S"+g.turn+" · 진료 경과",title,speech+(g.response?"\n\n"+g.response:""),temp,g.heartFailure?(g.hfCare?"98/64":"86/54"):s?"98/60":g.tx.fluid||g.tx.surgery?"110/70":["106/66","102/64","98/62","94/58"][Math.min(v,3)],String(g.heartFailure?132:s?128:112+4*v-3*g.improve),String(g.heartFailure?(g.hfCare?26:34):22+2*v),String(g.heartFailure?(g.hfCare?94:88):s?94:Math.max(93,96-v)),"현재 상태 및 확보한 검사 결과를 종합해 판단하세요."];
 }
 function cbc(){
  const v=g.severity, m=g.improve, idx=g.turn-1;
- const w=Math.max(10800,13400+[0,1800,4200,6700][Math.min(v,3)]-m*900);
- const neu=Math.max(71,78+[0,4,7,10][Math.min(v,3)]-m*2);
+ const w=Math.max(10800,13400+[0,1800,4200,6700][Math.min(v,3)]-[0,400,1500,2600][m]);
+ const neu=Math.max(71,78+[0,4,7,10][Math.min(v,3)]-[0,1,4,7][m]);
  const mono=8,eos=1,ly=100-neu-mono-eos;
- const hb=(11.5-.1*idx).toFixed(1),rbc=(Number(hb)/2.95).toFixed(2),hct=(Number(hb)*3).toFixed(1);
- const plt=Math.max(112000,182000-[0,14000,43000,70000][Math.min(v,3)]+m*3000);
- return {sample:"EDTA 전혈",rows:[["백혈구 (WBC)",w.toLocaleString("ko-KR")+" /µL","4,000–11,000",w>11000?"HIGH":""],["호중구",neu+"%","40–70%","HIGH"],["림프구",ly+"%","20–40%","LOW"],["단핵구","8%","2–8%"],["호산구","1%","1–4%"],["호염기구","0%","0–1%"],["적혈구 (RBC)",rbc+" ×10⁶/µL","4.5–5.9","LOW"],["혈색소 (Hb)",hb+" g/dL","13–17","LOW"],["헤마토크릿",hct+"%","40–52","LOW"],["MCV",(Number(hct)*10/Number(rbc)).toFixed(1)+" fL","80–100"],["혈소판",plt.toLocaleString("ko-KR")+" /µL","150,000–450,000",plt<150000?"LOW":""]],note:"호중구 증가를 동반한 백혈구 증가 및 정구성 빈혈이 관찰됩니다. 임상 소견과 다른 검사 결과를 함께 해석합니다."};
+ const hb=(11.5-.1*Math.max(0,idx-(m>=2?1:0))).toFixed(1),rbc=(Number(hb)/2.95).toFixed(2),hct=(Number(hb)*3).toFixed(1);
+ const plt=Math.max(112000,182000-[0,14000,43000,70000][Math.min(v,3)]+[0,-2000,3000,8000][m]);
+ return {sample:"EDTA 전혈",rows:[["백혈구 (WBC)",w.toLocaleString("ko-KR")+" /µL","4,000–11,000",w>11000?"HIGH":""],["호중구",neu+"%","40–70%","HIGH"],["림프구",ly+"%","20–40%","LOW"],["단핵구","8%","2–8%"],["호산구","1%","1–4%"],["호염기구","0%","0–1%"],["적혈구 (RBC)",rbc+" ×10⁶/µL","4.5–5.9","LOW"],["혈색소 (Hb)",hb+" g/dL","13–17","LOW"],["헤마토크릿",hct+"%","40–52","LOW"],["MCV",(Number(hct)*10/Number(rbc)).toFixed(1)+" fL","80–100"],["혈소판",plt.toLocaleString("ko-KR")+" /µL","150,000–450,000",plt<150000?"LOW":""]],note:(w>11000?"호중구 증가를 동반한 백혈구 증가 및 정구성 빈혈이 관찰됩니다.":"백혈구 수치는 참고 범위에 가까워졌으나 감별계산 및 정구성 빈혈 소견이 남아 있습니다.")+" 임상 소견과 다른 검사 결과를 함께 해석합니다."};
 }
 function reportData(type){
  const v=g.severity,m=g.improve;
@@ -214,16 +215,17 @@ function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))r
  if(x.type==="brain"&&g.tx.neuro)g.strokeCare=true;
  log("검사 · "+x.title,"검사 결과 보관함에서 상세 소견을 확인할 수 있습니다.");render();openReport(index);
 }
-function treatmentVisible(t){if(t.key==="surgery")return !!g.tx.team&&g.x.has(5)&&!g.stroke;if(t.key==="review")return !!g.tx.team&&g.culture?.stage===3&&effective();if(t.key==="neuro")return g.stroke;return true;}
-function treatmentLocked(t,i){return !treatmentVisible(t)||g.t.has(i)||(t.abx&&g.abx===t.key);}
+function treatmentVisible(t){if(t.key==="surgery")return !!g.tx.team&&g.x.has(5)&&!g.stroke;if(t.key==="review")return !!g.tx.team&&g.culture?.stage===3&&effective();if(t.key==="neuro")return g.stroke;if(t.key==="hf")return g.heartFailure;return true;}
+function treatmentLocked(t,i){return !treatmentVisible(t)||(t.abx?g.abx===t.key:t.key==="review"?g.confirmed:g.t.has(i));}
 function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;g.ap-=t.cost||2;g.t.add(i);g.tx[t.key]=g.turn;
  let response="";
  if(t.abx){if(!g.firstAbx)g.firstAbx=g.turn;g.abx=t.key;g.confirmed=!!g.tx.team&&g.culture?.stage===3&&effective();response="항균 치료를 "+(g.t.size>1?"조정했습니다.":"시작했습니다.")+" 발열과 순환 상태, 검사 결과를 추적합니다. 직후 효과를 확정하지 않습니다.";}
- if(t.key==="fluid")response="체액 상태와 판막 기능을 고려해 순환 지지 및 재평가를 시작합니다.";
+ if(t.key==="fluid")response=g.heartFailure?"폐울혈 및 혈압을 고려해 무분별한 수액 투여를 피하고 심장 전문팀 평가를 요청합니다.":"체액 상태와 판막 기능을 고려해 순환 지지 및 재평가를 시작합니다.";
  if(t.key==="team"){response="전문팀 회신: "+(g.x.has(5)?"확보된 판막 영상에서 이동성 구조물과 판막 역류를 평가했습니다. 색전 위험과 감염 통제, 수술 위험을 함께 고려하여 조기 판막 치료 여부를 결정합니다.":g.x.has(4)?"경흉부 초음파 소견을 검토하고 추가 영상 및 수술 필요성을 평가합니다.":"아직 확보되지 않은 판막 영상과 미생물 검사 결과를 확인하며 치료 방침을 평가합니다.");}
  if(t.key==="surgery"){response="다학제 평가에서 조기 판막 수술이 적절하다고 판단되어 수술을 진행했습니다. 수술 후 집중 감시와 항균 치료가 이어집니다.";}
  if(t.key==="review"){g.confirmed=true;response="감수성 및 판막 감염을 종합해 전문팀과 항균 치료를 확정하고 추적 계획을 세웠습니다.";}
  if(t.key==="neuro"){if(g.x.has(10))g.strokeCare=true;response="뇌졸중팀이 긴급 평가를 시작했습니다. "+(g.x.has(10)?"영상 결과를 바탕으로 재관류 치료 가능성과 감염성 합병증을 함께 평가합니다.":"응급 뇌 영상과 혈관 평가가 필요합니다.");}
+ if(t.key==="hf"){g.hfCare=true;response="호흡 및 순환을 안정화하고 응급 심장 전문팀에 인계합니다. 판막 기능과 감염의 추가 평가 및 치료가 필요합니다.";}
  g.response+=(g.response?"\n\n":"")+response;log(t.title,response);render();
 }
 function openReport(i){const r=g.labs[i];if(r)UGReports.open({...r,patient:"CASE 008 · 58세 남성"});}
@@ -232,7 +234,8 @@ function next(){
  if(g.turn===4){if(advanceReports(true)){render();return;}finish();return;}
  if(effective()){if(g.severity>0)g.severity--;g.improve=Math.min(3,g.improve+1);}else{g.severity=Math.min(3,g.severity+1);g.improve=0;}
  g.turn++;g.ap=4;g.count=0;g.response="";advanceReports();
- if(g.turn===4&&!g.tx.surgery){g.stroke=true;log("응급 이벤트 · 급격한 상태 변화","환자가 갑자기 물컵을 떨어뜨립니다. 오른쪽 팔 근력 저하와 언어장애, 안면 비대칭이 발생했습니다. 즉각적인 신경학적 평가가 필요합니다.","alert");}
+ if(g.turn===4&&!g.tx.surgery&&!g.firstAbx){g.heartFailure=true;log("응급 이벤트 · 호흡곤란 악화","급격한 호흡곤란, 저혈압 및 폐울혈 소견이 발생했습니다. 심장 기능과 순환의 긴급 평가가 필요합니다.","alert");}
+ else if(g.turn===4&&!g.tx.surgery){g.stroke=true;log("응급 이벤트 · 급격한 상태 변화","환자가 갑자기 물컵을 떨어뜨립니다. 오른쪽 팔 근력 저하와 언어장애, 안면 비대칭이 발생했습니다. 즉각적인 신경학적 평가가 필요합니다.","alert");}
  else log("진료 경과",g.improve?"발열과 전신 증상이 완만하게 호전되고 있습니다.":"발열과 빈맥이 지속됩니다. 환자는 이전보다 피로감을 심하게 호소합니다.");
  render();
 }
@@ -241,8 +244,9 @@ function submitFinal(){
  if(!g.ended||g.submitted)return;const guess=$("guess").value,plan=$("plan").value;if(!guess||!plan){alert("진단과 처치를 선택해 주세요.");return;}
  g.submitted=true;$("submit").disabled=true;const correct=guess==="ie"&&plan==="tailor", ready=g.culture?.stage===3&&g.x.has(4)&&g.x.has(5)&&g.tx.team&&g.tx.surgery&&g.confirmed&&effective()&&g.firstAbx<=2;
  let title,body,out;
- if(g.stroke){if(g.strokeCare){out="B";title="남겨진 흔적";body="긴급 영상과 전문팀 평가로 뇌혈관 폐색에 대응했습니다. 급성기는 넘겼지만 오른팔 근력 저하가 남아 재활과 감염 치료가 이어집니다.";}else{out="C";title="멀리 떠난 감염";body="판막에서 떨어져 나온 감염성 색전으로 뇌혈관이 막혔습니다. 신경학적 응급 대응이 늦어 심각한 기능 손상이 남았습니다.";}}
- else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="조기 판막 치료와 감수성에 따른 항균 치료로 중대한 색전성 합병증 없이 집중치료를 이어갑니다. 추적 배양, 심장 기능 및 장기간 항균 치료가 필요합니다.\\n\\n수 주 뒤, 환자는 재활을 마치고 퇴원 계획을 논의합니다.";}
+ if(g.heartFailure){if(g.hfCare){out="B";title="위태로운 밤";body="급성 심부전에 대한 응급 대응이 시작되었지만 판막 감염과 기능 손상이 남아 전문팀의 집중치료를 이어갑니다.";}else{out="D";title="무너진 판막";body="판막 기능 장애와 감염이 진행되어 급성 심부전이 발생했습니다. 응급 대응이 늦어 환자의 상태가 위중해졌습니다.";}}
+ else if(g.stroke){if(g.strokeCare){out="B";title="남겨진 흔적";body="긴급 영상과 전문팀 평가로 뇌혈관 폐색에 대응했습니다. 급성기는 넘겼지만 오른팔 근력 저하가 남아 재활과 감염 치료가 이어집니다.";}else{out="C";title="멀리 떠난 감염";body="판막에서 떨어져 나온 감염성 색전으로 뇌혈관이 막혔습니다. 신경학적 응급 대응이 늦어 심각한 기능 손상이 남았습니다.";}}
+ else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="조기 판막 치료와 감수성에 따른 항균 치료로 중대한 색전성 합병증 없이 집중치료를 이어갑니다. 추적 배양, 심장 기능 및 장기간 항균 치료가 필요합니다.\n\n수 주 뒤, 환자는 재활을 마치고 퇴원 계획을 논의합니다.";}
  else if(!effective()||plan==="stop"){out="E";title="잘못된 표적";body="항균 치료가 적절히 조정되지 않아 감염이 지속됩니다. 전문팀이 치료 방침을 다시 평가합니다.";}
  else{out="B";title="열은 아직 남아 있다";body="감염에 대한 치료는 시작했으나 진단 및 치료 확정 과정이 충분하지 않아 추가 입원 평가가 필요합니다.";}
  g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
@@ -280,7 +284,7 @@ function render(){
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
- $("statecode").textContent=p[0];$("statetitle").style.color=g.stroke&&!g.strokeCare?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
+ $("statecode").textContent=p[0];$("statetitle").style.color=(g.stroke&&!g.strokeCare||g.heartFailure&&!g.hfCare)?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
  $("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
