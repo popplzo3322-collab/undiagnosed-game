@@ -45,6 +45,35 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 .lab-table .abnormal{color:#b33528;font-weight:800}
 .modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
 @media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}}
+
+/* CASE 008 mobile interaction improvements; leave shared cases unchanged. */
+body.case-intro-open{overflow:hidden}
+.ug-shell #actions .ug-action>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.ug-shell #actions .action-cost{flex:0 0 auto}
+.ug-shell #tabs button,.ug-shell .ug-booknav button,.ug-shell .ug-nav .ug-btn,.ug-shell .ug-actions-footer button,.ug-shell .ug-final button,.cover-btn{min-height:44px}
+.ug-shell #reports button{max-width:100%;overflow-wrap:anywhere}
+.ug-shell .final-options select{min-width:0;min-height:48px;font-size:16px}
+.ug-shell .ug-notes{font-size:16px}
+.ug-shell #latestDialogue{margin:12px 0 0;padding:12px;border-radius:9px;background:#1b3445;border-left:3px solid #71c2d6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85}
+.ug-shell .ug-final #final{margin:16px 0;padding:13px;background:#0e1f2e;border-radius:10px;overflow-wrap:anywhere}
+.ug-shell .ug-final .ending-text{overflow-wrap:anywhere;font-size:15px}
+.ug-shell #journal .entry p{font-size:14px}
+@media(max-width:820px){
+ .ug-shell #actions{max-height:none;overflow:visible;padding:0}
+ .ug-shell #journal{max-height:none;overflow:visible}
+ .ug-shell #tabs{position:sticky;top:0;z-index:4;background:#121f2e;padding:6px 0}
+ .ug-shell #tabs button{flex:1;min-width:0}
+ .ug-shell .ug-actions-footer{position:sticky;bottom:0;z-index:3;background:#121f2e;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:12px}
+ .ug-shell #actions .ug-action strong{font-size:14px}
+ .ug-shell #actions .ug-action small{font-size:13px}
+ .ug-shell .ug-bookbody{font-size:14px}
+ .ug-shell #reports button{width:100%}
+ .cover{padding:12px;overscroll-behavior:contain}
+ .cover-inner{margin:5px auto 12px;padding:18px}
+ .cover-foot .cover-btn{flex:1 1 130px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:360px){.ug-shell .ug-card{padding:12px}.cover{padding:8px}.cover-inner{padding:15px}.ug-shell #actions .ug-action{padding:10px;gap:8px}}
+
 </style>
 </head>
 <body>
@@ -92,7 +121,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
   <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
  </section>
  <section class="ug-card ug-actions">
-  <h2>행동 선택</h2><div class="tabs" id="tabs"></div><div class="actions" id="actions"></div>
+  <h2>행동 선택</h2><div class="tabs" id="tabs"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
   <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
  </section>
  <section class="ug-card ug-card-wide ug-special"><h2>검사 결과 보관함</h2><div id="reports"></div><p class="ug-hint">검사를 시행한 경우에만 결과지를 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
@@ -239,13 +268,13 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"
 let g,tab="history",bookTab="활력징후";
 const effective=()=>["amp","dap"].includes(g.abx);
 function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null};
- tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
+ tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
 function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
 function historyVisible(i){return i!==11||(g.turn>=2&&!!g.firstAbx);}
 function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
  if(i===11){if(g.stroke){speaker="보호자 · 아내";answer="조금 전까지 대답하던 사람이 갑자기 컵을 놓쳤어요. 오른팔이 움직이지 않고 말이 어눌해졌어요.";}else if(g.heartFailure){speaker="보호자 · 아내";answer="갑자기 누워 있지를 못하고 숨이 너무 차다고 했어요. 아까보다 훨씬 힘들어 보여요.";}else if(g.improve>0){answer="열이 조금 덜 나는 것 같고 몸도 전보다는 편해졌어요. 아직 많이 움직이면 힘들고요.";}else{answer="약을 맞고 나면 괜찮아질 줄 알았는데 열은 여전해요. 기운도 없고 숨쉬기가 전보다 편하지 않아요.";}}
- log("문진 · "+h[0],"의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”");
+ g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);
  if((i===1||i===2)&&g.h.has(1)&&g.h.has(2)){log("문진 기록 정리","기존 판막질환과 최근 입원·시술 이력을 확보했습니다. 혈액배양 양성 중간 보고가 도착하면 영상검사 연계 의뢰를 검토할 수 있습니다.");}
  render();}
 function encounterState(){
@@ -319,7 +348,7 @@ function next(){
  if(g.ended)return;UGReports.close();
  if(g.turn===4){if(advanceReports(true)){render();return;}finish();return;}
  if(effective()){if(g.severity>0)g.severity--;g.improve=Math.min(3,g.improve+1);}else{g.severity=Math.min(3,g.severity+1);g.improve=0;}
- g.turn++;g.ap=4;g.count=0;g.response="";advanceReports();
+ g.turn++;g.ap=4;g.count=0;g.response="";g.latestDialogue="";advanceReports();
  if(g.turn===4&&!g.tx.surgery&&!g.firstAbx){g.heartFailure=true;log("응급 이벤트 · 호흡곤란 악화","급격한 호흡곤란, 저혈압 및 폐울혈 소견이 발생했습니다. 심장 기능과 순환의 긴급 평가가 필요합니다.","alert");}
  else if(g.turn===4&&!g.tx.surgery){g.stroke=true;log("응급 이벤트 · 급격한 상태 변화","환자가 갑자기 물컵을 떨어뜨립니다. 오른쪽 팔 근력 저하와 언어장애, 안면 비대칭이 발생했습니다. 즉각적인 신경학적 평가가 필요합니다.","alert");}
  else log("진료 경과",g.improve?"발열과 전신 증상이 완만하게 호전되고 있습니다.":"발열과 빈맥이 지속됩니다. 환자는 이전보다 피로감을 심하게 호소합니다.");
@@ -330,11 +359,11 @@ function submitFinal(){
  if(!g.ended||g.submitted)return;const guess=$("guess").value,plan=$("plan").value;if(!guess||!plan){alert("진단과 처치를 선택해 주세요.");return;}
  g.submitted=true;$("submit").disabled=true;const correct=guess==="ie"&&plan==="tailor", ready=g.culture?.stage===3&&g.x.has(4)&&g.x.has(5)&&g.tx.team&&g.tx.surgery&&g.confirmed&&effective()&&g.firstAbx<=2;
  let title,body,out;
- if(g.heartFailure){if(g.hfCare){out="B";title="위태로운 밤";body="급성 심부전에 대한 응급 대응이 시작되었지만 판막 감염과 기능 손상이 남아 전문팀의 집중치료를 이어갑니다.";}else{out="D";title="무너진 판막";body="판막 기능 장애와 감염이 진행되어 급성 심부전이 발생했습니다. 응급 대응이 늦어 환자의 상태가 위중해졌습니다.";}}
- else if(g.stroke){if(g.strokeCare){out="B";title="남겨진 흔적";body="긴급 영상과 전문팀 평가로 뇌혈관 폐색에 대응했습니다. 급성기는 넘겼지만 오른팔 근력 저하가 남아 재활과 감염 치료가 이어집니다.";}else{out="C";title="멀리 떠난 감염";body="판막에서 떨어져 나온 감염성 색전으로 뇌혈관이 막혔습니다. 신경학적 응급 대응이 늦어 심각한 기능 손상이 남았습니다.";}}
- else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="조기 판막 치료와 감수성에 따른 항균 치료로 중대한 색전성 합병증 없이 집중치료를 이어갑니다. 추적 배양, 심장 기능 및 장기간 항균 치료가 필요합니다.\n\n수 주 뒤, 환자는 재활을 마치고 퇴원 계획을 논의합니다.";}
- else if(!effective()||plan==="stop"){out="E";title="잘못된 표적";body="항균 치료가 적절히 조정되지 않아 감염이 지속됩니다. 전문팀이 치료 방침을 다시 평가합니다.";}
- else{out="B";title="열은 아직 남아 있다";body="감염에 대한 치료는 시작했으나 진단 및 치료 확정 과정이 충분하지 않아 추가 입원 평가가 필요합니다.";}
+ if(g.heartFailure){if(g.hfCare){out="B";title="위태로운 밤";body="밤이 깊어갈 무렵, 김도현 씨는 침대에 눕지 못한 채 가쁘게 숨을 쉬었습니다.\n\n아내가 간호사를 불렀고, 의료진은 호흡과 순환을 안정시키기 위해 응급 대응을 시작했습니다. 환자는 집중치료실로 옮겨졌습니다.\n\n유리창 너머로 남편을 바라보던 아내가 작게 물었습니다.\n\n“이제 조금은 숨을 편하게 쉴 수 있는 거죠?”\n\n급성 심부전의 고비는 넘기기 위한 치료가 진행 중이지만, 판막 손상과 감염은 여전히 남아 있습니다.\n\n아내는 오늘도 잠들지 못한 채 병실 밖을 지킵니다.";}else{out="D";title="무너진 판막";body="김도현 씨가 침대에서 몸을 일으키려 했습니다. 그러나 몇 마디도 채 하지 못하고 숨을 몰아쉬었습니다.\n\n모니터에 경고음이 울렸습니다. 아내는 의료진에게 자리를 내주고 병실 밖으로 물러났습니다.\n\n“어제까지만 해도 걸어서 병원에 왔는데….”\n\n감염과 판막 기능 장애가 진행되어 급성 심부전이 발생했습니다. 응급 대응이 늦어 환자의 상태는 위중해졌습니다.\n\n아내의 손에는 아침에 벗겨주었던 남편의 외투가 남아 있었습니다.";}}
+ else if(g.stroke){if(g.strokeCare){out="B";title="남겨진 흔적";body="김도현 씨가 떨어뜨린 물컵이 바닥에 굴러갔습니다. 아내가 이름을 불렀지만 대답은 어눌했습니다.\n\n응급 영상검사와 뇌졸중팀의 평가가 진행되었습니다. 급성기는 넘겼지만 오른팔의 힘은 돌아오지 않았습니다.\n\n몇 주 뒤, 재활치료실에서 그는 왼손으로 물컵을 들어 올렸습니다.\n\n“연습하면 오른손도 다시 쓸 수 있겠죠?”\n\n아내는 그의 오른손을 가만히 감싸 쥐었습니다. 감염 치료와 재활은 계속됩니다.\n\n그날 떨어진 물컵은 다시 들 수 있었지만, 이전의 일상으로 돌아가기까지는 시간이 필요합니다.";}else{out="C";title="멀리 떠난 감염";body="“여보, 컵은 내가 줄게.”\n\n아내가 돌아보았을 때, 김도현 씨는 말을 잇지 못했습니다. 그의 오른팔은 침대 옆으로 힘없이 내려가 있었습니다.\n\n판막의 증식물에서 떨어져 나온 감염성 색전이 뇌혈관을 막았습니다. 신경학적 응급 대응이 지연되어 심각한 기능 손상이 남았습니다.\n\n며칠 뒤, 병실에 앉은 아내는 남편에게 조용히 말을 걸었습니다.\n\n“천천히 해도 돼요. 내가 여기 있잖아요.”\n\n처음 응급실에서 그토록 걱정했던 열은 이제 수많은 문제 중 하나가 되었습니다.";}}
+ else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="수술과 수 주간의 항균 치료가 이어졌습니다. 추적 배양과 심장 기능을 확인하며 의료진은 퇴원 계획을 세웠습니다.\n\n매일 밤 남편의 체온을 확인하던 아내는 이제야 편안하게 잠들 수 있게 되었습니다.\n\n퇴원을 앞둔 어느 날, 김도현 씨가 병동 복도를 천천히 걸어옵니다.\n\n“선생님, 어제는 계단도 조금 올라봤어요. 예전만큼은 아니지만요.”\n\n그는 멋쩍게 웃으며 말을 이어갑니다.\n\n“처음에는 그냥 감기인 줄 알았는데… 정말 큰일 날 뻔했네요.”\n\n아내가 그의 손을 꼭 잡았습니다.\n\n오늘 아침, 그의 체온은 36.6°C였습니다.\n\n끝내 떨어지지 않을 것 같았던 열이, 마침내 내려갔습니다.";}
+ else if(!effective()||plan==="stop"){out="E";title="잘못된 표적";body="김도현 씨의 침대 옆에는 항균제 투여 기록이 쌓여갔습니다. 그러나 열은 여전히 내려가지 않았습니다.\n\n아내가 의료진을 바라보며 물었습니다.\n\n“약을 계속 맞고 있는데 왜 나아지지 않는 거예요?”\n\n적절한 항균 치료로 전환하지 못한 탓에 감염이 지속되었습니다. 전문팀은 검사 결과와 치료 방침을 다시 평가하기 시작했습니다.\n\n환자는 입원 치료를 더 이어가야 합니다.\n\n치료를 시작했다는 사실과, 감염을 통제했다는 사실은 같지 않았습니다.";}
+ else{out="B";title="열은 아직 남아 있다";body="김도현 씨는 아침에 눈을 뜨고 아내에게 물었습니다.\n\n“오늘은 집에 갈 수 있어?”\n\n아내는 미소를 지으려다 잠시 말을 멈췄습니다.\n\n감염에 대한 치료는 시작되었지만 진단과 치료 확정 과정이 충분하지 않았습니다. 전문팀은 추가 검사와 입원 치료를 이어가기로 했습니다.\n\n“조금만 더 있어요. 이번에는 제대로 낫고 가야지.”\n\n아내는 집에서 가져온 깨끗한 잠옷을 침대 옆에 내려놓았습니다.\n\n두 사람에게는 아직 기다려야 할 밤이 남아 있습니다.";}
  g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
  $("final").textContent="최종 진단 · 반코마이신 내성 Enterococcus faecalis(VRE)에 의한 자연 승모판 감염성 심내막염. 혈액배양과 판막 영상이 주요 근거입니다. 반코마이신에 대한 내성은 감수성 검사에서 확인됩니다. 전문팀이 항균제 병용 및 판막 치료를 결정합니다. 증식물은 혈관을 막아 뇌졸중 등의 합병증을 일으킬 수 있습니다. 실제 환자에서 적절한 치료도 모든 색전을 예방하지는 못하며, 심내막염 관련 뇌졸중에는 정맥 혈전용해술을 권고하지 않습니다. 이 게임의 검사 시간과 경과는 가상입니다.";$("final").classList.remove("hidden");
 }
@@ -350,6 +379,7 @@ function renderActions(){
   const btn=document.createElement("button");btn.textContent=pair[1];btn.className=tab===pair[0]?"active":"";
   btn.onclick=()=>{tab=pair[0];renderActions()};nav.appendChild(btn);
  });
+ const dialogue=$("latestDialogue");dialogue.textContent=g.latestDialogue||"";dialogue.classList.toggle("hidden",!g.latestDialogue||tab!=="history"||g.ended);
  if(g.ended)return;
  if(tab==="history")H.forEach((h,i)=>{if(!historyVisible(i))return;a.appendChild(actionButton("H-"+String(i+1).padStart(2,"0")+" · "+h[0],h[1],1,!canAct(1,false)||g.h.has(i),()=>history(i)));});
  if(tab==="test")X.forEach((x,i)=>{if(!testVisible(x))return;a.appendChild(actionButton("LAB-"+String(i+1).padStart(2,"0")+" · "+x.title,x.desc,x.cost||2,!canAct(x.cost||2,true)||testLocked(x,i),()=>study(i)));});
@@ -383,7 +413,7 @@ function render(){
  renderActions();renderBook();
 }
 
-$("start").onclick=()=>{$("intro").classList.add("hidden");window.scrollTo(0,0)};
+$("start").onclick=()=>{$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
 </script>
