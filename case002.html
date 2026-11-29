@@ -52,7 +52,7 @@ case 2:if(!g.steroid)g.steroid=g.turn;text="면역조절 치료가 시작되었�
 case 3:if(!g.ivig)g.ivig=g.turn;text="정맥 면역글로불린 투여가 시작되었습니다. 지속적인 경과 관찰이 필요합니다.";break;
 case 4:g.ritux=g.turn;text="추가 면역치료가 시행되었습니다. 반응과 이상 소견을 계속 모니터링합니다.";break;
 case 5:g.support=g.turn;text="호흡, 혈압, 의식 및 이상운동에 대한 지속적인 모니터링을 시작합니다.";break;
-case 6:g.surg=g.turn;text="부인과 협진 후 영상에서 확인된 난소 병변의 수술이 진행됐습니다. 이후 신경학적 경과를 평가합니다.";break;
+case 6:g.surg=g.turn;text="부인과 회신: 영상에서 확인된 난소 병변을 수술했습니다. 병리 결과는 별도 확인이 필요하며 수술 직후 신경학적 증상은 남아 있어 치료 및 감시를 이어갑니다.";break;
 case 7:g.antipsych=g.turn;text="정신과적 증상을 줄이기 위한 약물이 투여되었습니다. 환자는 잠시 덜 흥분하는 듯하지만 질문에 대한 답변은 여전히 불안정합니다. 새로운 움직임이나 의식 변화가 있는지 지켜봐야 합니다.";break;
 case 8:g.diazepam=g.turn;text="디아제팜 투여 후 환자는 잠시 조용해지고 졸린 듯 눈을 감습니다. 그러나 깨어났을 때의 혼돈과 기억 문제는 남아 있습니다. 호흡과 의식 상태를 지속 관찰합니다.";break;
 }
@@ -67,7 +67,7 @@ const observations=[
 "환자는 잠시 덜 흥분하는 듯하지만 질문에 대한 반응은 불안정합니다. 약물 관련 이상운동이나 부작용을 주의 깊게 확인합니다.",
 "환자는 졸린 듯 눈을 감고 잠시 조용해졌습니다. 혼돈은 남아 있으며 호흡과 의식 상태를 지속 확인합니다."
 ];
-g.response={turn:g.turn,description:observations[i],medicine:i};
+g.response={turn:g.turn,description:(g.response&&g.response.turn===g.turn?g.response.description+"\n\n":"")+observations[i],medicine:i};
 log("진행 · "+T[i],text);render()}
 function deliverAntibody(){if(!g.antibody||g.antibodyResult)return false;g.antibodyResult=true;log("외부 전문검사 결과 도착","뇌척수액 항NMDA수용체 IgG 항체 양성.\n임상 증상과 다른 검사 결과를 함께 해석해야 합니다.");return true}
 function next(){if(g.ended)return;if(g.turn===4){if(deliverAntibody()){render();e("journal").scrollIntoView({behavior:"smooth",block:"start"});return}finish();return}g.turn++;g.ap=4;g.count=0;if(g.antibody&&g.turn>g.antibody&&!g.antibodyResult)deliverAntibody();log("상태 변화","환자의 다음 상태가 공개되었습니다.");render()}
