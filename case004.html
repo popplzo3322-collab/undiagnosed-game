@@ -48,7 +48,7 @@ main{max-width:1190px;margin:auto;padding:23px 18px 70px}header{display:flex;jus
 <button class="button primary" id="submit">진료 보고서 제출</button></div><div class="ending hidden" id="final"></div></section></div><p class="ug-footer">실제 환자의 진단·예후는 게임 규칙으로 판단할 수 없으며 적절한 의료 평가가 필요합니다.</p></main>
 <div id="labmodal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="labtitle"><div class="modal-inner"><div class="modal-close"><h2 id="labtitle">임상검사 결과지</h2><button class="button" id="closeReport">닫기 ✕</button></div><div id="labbody"></div></div></div>
 <script src="./case-reference.js"></script>
-<script src="./report-ui.js?v=1"></script>
+<script src="./report-ui.js?v=2"></script>
 <script>
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 const H=[
