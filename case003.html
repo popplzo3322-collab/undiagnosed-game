@@ -45,6 +45,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 60px}header{display:flex;jus
 <label>사람과 강아지 질환의 관계<select id="linkGuess"><option value="">관계 선택</option><option value="same">동일한 감염병에 걸렸다</option><option value="dog">강아지가 사람에게 같은 병을 옮겼다</option><option value="distinct">두 환자는 서로 다른 감염병에 걸렸다</option><option value="none">두 환자 모두 감염병이 아니다</option></select></label>
 <button class="btn primary" id="submit">최종 소견 제출</button></div><div id="final" class="result hidden"></div></section></div><p class="ug-footer">본 작품의 인물·검사·경과는 가상이며, 실제 응급상황에서는 의료진의 판단을 따라야 합니다.</p></main>
 <script src="./case-reference.js"></script>
+<script src="./report-ui.js?v=1"></script>
 <script>
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 const H=[
@@ -88,7 +89,7 @@ let g,tab="history",book="활력징후";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function log(title,body){g.logs.unshift({turn:g.turn,title,body});}
-function reset(){$("memo").value="";g={turn:1,ap:6,count:0,h:new Set(),x:new Set(),d:new Set(),t:new Set(),logs:[],pending:[],results:{},ended:false,guess:false,support:false,humanResponse:null,dogResponse:null,firstTurns:{h:{},x:{},d:{},t:{}}};tab="history";book="활력징후";$("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="두 개의 기록, 두 개의 질문";$("endingIntro").textContent="결말은 앞선 행동으로 결정되며 정답과 후일담은 제출 후 공개됩니다.";$("submit").disabled=false;$("humanGuess").value="";$("linkGuess").value="";log("구급대 인계","신원 미상의 성인 남성이 의식저하로 이송되었습니다. 초기 기도·호흡·순환 확인과 현장 혈당 측정은 응급 안정화의 일부로 즉시 시행합니다. 혈당 104 mg/dL.");render();}
+function reset(){UGReports.close();$("memo").value="";g={turn:1,ap:6,count:0,h:new Set(),x:new Set(),d:new Set(),t:new Set(),logs:[],reportList:[],pending:[],results:{},ended:false,guess:false,support:false,humanResponse:null,dogResponse:null,firstTurns:{h:{},x:{},d:{},t:{}}};tab="history";book="활력징후";$("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="두 개의 기록, 두 개의 질문";$("endingIntro").textContent="결말은 앞선 행동으로 결정되며 정답과 후일담은 제출 후 공개됩니다.";$("submit").disabled=false;$("humanGuess").value="";$("linkGuess").value="";log("구급대 인계","신원 미상의 성인 남성이 의식저하로 이송되었습니다. 초기 기도·호흡·순환 확인과 현장 혈당 측정은 응급 안정화의 일부로 즉시 시행합니다. 혈당 104 mg/dL.");render();}
 function human(){if(g.turn===1)return ["S1 · 초진","대답 없는 환자","환자는 신음소리만 내며 눈을 오래 뜨지 못합니다. 구급대가 반응 저하와 발열을 보고합니다.\n\n긴급 기도·호흡·순환 평가와 혈당 측정이 먼저 시행되었습니다.", "39.0°C","94/60","118","23","96%"];
 if(g.turn===2)return ["S2 · 진행","흐려지는 의식",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"수액 및 집중관찰 후 혈압은 다소 안정적이지만 환자는 여전히 혼돈 상태입니다. 반복해서 잠들고 질문에 답하지 못합니다.":"환자는 질문에 반응하지 못하고 눈을 감고 있습니다. 혈압 저하가 지속되어 집중관찰이 필요합니다.","39.2°C",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"105/66":"90/54","122","24","95%"];
 if(g.turn===3)return ["S3 · 경과","설명되지 않은 발열",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"수액과 집중관찰 후 혈압은 일부 회복되었으나 발열과 의식 변화는 아직 남아 있습니다.":"의식이 더 저하되고 혈역학적 불안정이 지속됩니다. 즉각적인 안정화가 필요한 상태입니다.","38.9°C",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"108/68":"88/52","114","22","96%"];
@@ -121,16 +122,18 @@ else{g.humanResponse={turn:g.turn,description:(g.humanResponse&&g.humanResponse.
 if(kind==="d"&&i===6){recordDog("동물병원 회신: 입원 및 수액·항생제 치료를 시작했습니다. 구토와 소변량, 신장기능을 추적합니다. 지금 당장 신장 기능이 정상화되지는 않습니다.");}
 if(kind==="d"&&i===3){recordDog("동물병원 담당자는 수액·항생제 치료가 진행 중이라고 전합니다. 구토와 소변량을 반복 확인해야 합니다.");}
 log(code+"-"+String(i+1).padStart(2,"0")+" · "+item[0],g.turn===4&&item[2]?item[1].replace(/다음 턴에?/g,"최종 보고 전 검사 결과 확인 단계에서"):item[1]);
+ const report=(kind==="x"||(kind==="d"&&[1,2].includes(i)))?{title:item[0],patient:kind==="d"?"CASE 003 · 강아지":"CASE 003 · 사람",sample:kind==="d"?"동물병원 회신":"검사 기록",taken:g.turn,text:g.logs[0].body,status:item[2]?"pending":"done",key:item[2]||null}:null;if(report)g.reportList.push(report);
  if(kind==="t")log("처치·협진 회신",i===5?g.dogResponse.description:g.humanResponse.description);
  if(kind==="d"&&(i===3||i===6))log("동물병원 처치 회신",g.dogResponse.description);
  if(kind==="d"&&i===5)log("동물병원 감별 회신","매개체 노출 여부와 감염 가능성을 검토 중입니다. 해당 감별검사의 확정 결과는 이 행동만으로 제공되지 않습니다.");
-render();}
+render();if(report)UGReports.open(report);}
 function deliverPending(final=false){const arriving=g.pending.filter(o=>final||o.due<=g.turn);g.pending=g.pending.filter(o=>!final&&o.due>g.turn);
 for(const p of arriving){g.results[p.type]=true;
 if(p.type==="sfts")log("전문검사 · 사람 검체","SFTS 바이러스 RT-PCR: 양성. 발열, 혈구감소 및 임상 경과와 함께 해석합니다.");
 if(p.type==="lepto")log("전문검사 · 사람 검체","렙토스피라 PCR 및 현재 혈청학적 평가에서 감염을 뒷받침하는 소견이 확인되지 않았습니다. 검체 시점과 임상 경과를 함께 고려합니다.");
 if(p.type==="doglepto")log("동물병원 전문검사 결과","동물병원: 렙토스피라 PCR 양성. 신손상과 구토 등 임상 소견을 종합하여 수의사가 치료를 이어갑니다.");
 if(p.type==="culture")log("배양 중간 보고","현재까지 혈액배양에서 원인균이 확인되지 않았습니다. 최종 결과는 아직 확정되지 않았습니다.");
+const report=g.reportList.find(r=>r.key===p.type);if(report){report.text=g.logs[0].body;report.status=p.type==="culture"?"preliminary":"done";}
 }
 return arriving.length;}
 function next(){if(g.ended)return;if(g.turn===4){if(deliverPending(true)){render();$("journal").scrollIntoView({behavior:"smooth",block:"start"});return;}
@@ -217,7 +220,7 @@ if(tab==="test")X.forEach((o,i)=>a.appendChild(button("검사 · "+o[0],2,g.turn
 if(tab==="dog")D.forEach((o,i)=>a.appendChild(button("DOG-"+String(i+1).padStart(2,"0")+" · "+o[0],1,"동물병원 기록 요청 · 1 AP",!can(1,false)||g.d.has(i),()=>act("d",i))));
 if(tab==="therapy")T.forEach((o,i)=>a.appendChild(button(o[0],2,"환자 또는 동물병원 관련 처치·협진",!can(2,false)||g.t.has(i),()=>act("t",i))));}
 function renderBook(){let nav=$("books");nav.innerHTML="";Object.keys(BOOK).forEach(k=>{let b=document.createElement("button");b.textContent=k;b.className=k===book?"on":"";b.onclick=()=>{book=k;renderBook();};nav.appendChild(b)});$("book").textContent=BOOK[book];}
-function render(){let p=human(),d=dogState();
+function render(){UGReports.list(g.reportList);let p=human(),d=dogState();
 if(g.humanResponse&&g.humanResponse.turn===g.turn){
 p[0]+="-R";p[1]="처치 직후 재평가";p[2]+="\n\n[처치 직후 관찰]\n"+g.humanResponse.description;
 if(g.humanResponse.treatments.includes(1)){
