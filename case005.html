@@ -295,9 +295,9 @@ function finish(){
 function submitFinal(){
  if(!g.ended||g.submitted||!(g.outcome==="A"||g.outcome==="B"))return;
  const guess=$("guess").value;if(!guess){alert("최종 진단을 선택해 주세요.");return;}
- g.submitted=true;const right=guess==="hus";
+ g.submitted=true;const right=guess==="hus";if(g.outcome==="A"&&!right){g.outcome="B";$("endingTitle").textContent=EP.B.title;$("endingBody").textContent=EP.B.body;}
  const explanation="최종 진단: 용혈성요독증후군(HUS).\n\n이 가상 사건에서는 시가독소 생성 대장균(STEC)에 의한 장 감염 이후, 적혈구가 손상되고 혈소판이 감소하며 급성 신손상이 발생했습니다. 혈액검사상 빈혈과 혈소판 감소, 신기능 이상 및 말초혈액도말의 분열적혈구가 주요 근거였습니다.\n\n설사가 잦아든 뒤에도 창백함과 소변량 감소가 나타날 수 있습니다. 대변 병원체 검사를 의뢰했다면 감염을 뒷받침하는 추가 정보를 얻을 수 있습니다.\n\n추석 가족 식사의 덜 익힌 다진 고기는 가능한 노출 경로이지만, 해당 음식이 감염원이었다는 사실이 검사로 입증된 것은 아닙니다.\n\n실제 HUS는 전문의 평가, 체액·전해질 조절, 신장기능 감시 및 필요시 신장대체요법 등 지지치료가 중요합니다. STEC 감염이 의심되면 항균제나 장운동 억제성 지사제 처방을 일률적으로 결정해서는 안 됩니다.\n\n본 엔딩의 생존 여부는 교육용 게임 분기이며 실제 환자 예후를 점수로 예측하지 않습니다.";
- $("final").textContent="최종 추리: "+(right?"정답":"오답")+"\n\n"+explanation;$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
+ $("final").textContent="최종 추리: "+(right?"정답":"오답")+(g.outcome==="A"?"\n\n"+explanation:"");$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function deliverPending(final=false){
  const arrive=g.pending.filter(p=>final||p.due<=g.turn);g.pending=g.pending.filter(p=>!final&&p.due>g.turn);
