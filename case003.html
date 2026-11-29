@@ -116,7 +116,7 @@ const observations=[
 "동물병원에 연락해 강아지의 입원 및 치료 상황을 확인했습니다. 수의사가 경과를 계속 평가합니다."
 ];
 if(i===5){recordDog(observations[i]);}
-else{g.humanResponse={turn:g.turn,description:(g.humanResponse&&g.humanResponse.turn===g.turn?g.humanResponse.description+"\n\n":"")+observations[i],treatment:i};}
+else{g.humanResponse={turn:g.turn,description:(g.humanResponse&&g.humanResponse.turn===g.turn?g.humanResponse.description+"\n\n":"")+observations[i],treatment:i,treatments:[...(g.humanResponse&&g.humanResponse.turn===g.turn?(g.humanResponse.treatments||[g.humanResponse.treatment]):[]),i]};}
 }
 if(kind==="d"&&i===6){recordDog("동물병원 회신: 입원 및 수액·항생제 치료를 시작했습니다. 구토와 소변량, 신장기능을 추적합니다. 지금 당장 신장 기능이 정상화되지는 않습니다.");}
 if(kind==="d"&&i===3){recordDog("동물병원 담당자는 수액·항생제 치료가 진행 중이라고 전합니다. 구토와 소변량을 반복 확인해야 합니다.");}
@@ -220,7 +220,7 @@ function renderBook(){let nav=$("books");nav.innerHTML="";Object.keys(BOOK).forE
 function render(){let p=human(),d=dogState();
 if(g.humanResponse&&g.humanResponse.turn===g.turn){
 p[0]+="-R";p[1]="처치 직후 재평가";p[2]+="\n\n[처치 직후 관찰]\n"+g.humanResponse.description;
-if(g.humanResponse.treatment===1){
+if(g.humanResponse.treatments.includes(1)){
 const bp=String(p[4]).split("/").map(Number);p[4]=(bp[0]+8)+"/"+(bp[1]+4);
 p[5]=String(Math.max(85,Number(p[5])-5));
 }
