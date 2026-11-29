@@ -229,7 +229,7 @@ function next(){
 function actionButton(label,subtitle,cost,disabled,onClick){
  const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;
  const left=document.createElement("span"),name=document.createElement("strong"),hint=document.createElement("small"),price=document.createElement("span");
- name.textContent=label;hint.textContent=subtitle;price.className="action-cost";price.textContent=cost?cost+" AP":"처치 결정";
+ name.textContent=label;hint.textContent=subtitle;price.className="action-cost";price.textContent=cost+" AP";
  left.appendChild(name);left.appendChild(hint);b.appendChild(left);b.appendChild(price);b.onclick=onClick;return b;
 }
 function renderActions(){
