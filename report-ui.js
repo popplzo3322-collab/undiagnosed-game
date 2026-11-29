@@ -28,8 +28,8 @@ const css=`
 #labmodal .ug-report-scroll svg,#labmodal .ug-report-scroll img{display:block;width:100%;height:auto;max-width:none}
 #labmodal .ug-report-scroll.is-zoomed figure{width:960px}
 #labmodal .ug-report-zoom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#40596a;font-size:12px}
-#ug-report-list{display:flex;flex-wrap:wrap;gap:8px}
-#ug-report-list button{min-height:44px;background:#1d394b;border:1px solid #456b80;border-radius:8px;color:#d8f0fa;padding:8px 12px;text-align:left;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+#ug-report-list,.ug-shell #reports{display:flex;flex-wrap:wrap;gap:8px}
+#ug-report-list button,.ug-shell #reports button{min-height:44px;background:#1d394b;border:1px solid #456b80;border-radius:8px;color:#d8f0fa;padding:8px 12px;text-align:left;font-size:12px;max-width:100%;overflow-wrap:anywhere}
 .ug-shell .ug-card,.ug-shell .ug-grid>*{min-width:0}
 @media(max-width:540px){#labmodal.ug-report-modal{padding:8px}#labmodal .ug-report-panel{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}#labmodal .ug-report-head{padding:10px 12px}#labmodal #labbody{padding:12px}#labmodal .ug-report-table{font-size:12px}#labmodal .ug-report-table td,#labmodal .ug-report-table th{padding:8px 4px}#labmodal .ug-report-text,#labmodal .ug-report-note{font-size:13px}.ug-shell .ug-grid{grid-template-columns:minmax(0,1fr)}}
 `;
@@ -43,7 +43,7 @@ function init(){
  modal.addEventListener("click",e=>{if(e.target===modal)close()});
  document.addEventListener("keydown",e=>{if(modal.classList.contains("hidden"))return;if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){const nodes=[...modal.querySelectorAll("button:not(:disabled),[tabindex='0']")];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 }
-function close(){if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow=oldOverflow;const focus=previous;previous=null;if(focus&&focus.isConnected)focus.focus({preventScroll:true});else {const fallback=document.querySelector("#ug-report-list button, #reports button, #actions button:not(:disabled)");if(fallback)fallback.focus({preventScroll:true})}}
+function close(){if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow=oldOverflow;const focus=previous;previous=null;if(focus&&focus.isConnected&&focus!==document.body)focus.focus({preventScroll:true});else {const fallback=document.querySelector("#ug-report-list button, #reports button, #actions button:not(:disabled)");if(fallback)fallback.focus({preventScroll:true})}}
 function open(r){
  init();if(!r)return;
  if(modal.classList.contains("hidden")){previous=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden"}
@@ -66,7 +66,7 @@ function list(reports){
  for(const r of reports){const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":r.status==="preliminary"?"중간 보고 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>open(r);box.appendChild(b)}
 }
 function ecg(caseNo){
- const isPVC=caseNo===7,hr=isPVC?108:110,rr=60/hr,x0=30,scaleX=150,scaleY=60,baseline=160;
+ const isPVC=caseNo===7,hr=isPVC?108:110,rr=60/hr,x0=30,scaleX=150,scaleY=60,baseline=180;
  const sinus=isPVC?[0,1,3,4,6,7,9,10].map(i=>0.25+i*rr):Array.from({length:11},(_,i)=>0.315+i*rr);
  const pvc=isPVC?[1,4,7].map(i=>0.25+i*rr+0.36):[];
  const gauss=(t,c,s,a)=>a*Math.exp(-0.5*((t-c)/s)**2);
