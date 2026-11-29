@@ -117,6 +117,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  </div>
 </div>
 <script src="./case-reference.js"></script>
+<script src="./report-ui.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
@@ -138,7 +139,7 @@ const T=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){
+function reset(){UGReports.close();
  g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,response:""};
  tab="history";bookTab="활력징후";
  $("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("final").classList.add("hidden");
@@ -199,14 +200,7 @@ function treat(i){
  };
  g.response=(g.response?g.response+"\n\n":"")+responses[t.key];log(t.title,responses[t.key]);render();
 }
-function reportHTML(r){
- let top='<div class="modal-meta"><div>환자 ID<strong>CASE 006 · 28세 남성</strong></div><div>검체<strong>'+esc(r.sample)+'</strong></div><div>검사 채취<strong>진료 '+r.taken+'턴</strong></div><div>검사 상태<strong>'+(r.status==="pending"?"검사 진행 중":"결과 보고 완료")+'</strong></div></div>';
- let rows=r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(a[3]==="HIGH"||a[3]==="LOW"?"abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("");
- return top+'<table class="lab-table"><thead><tr><th>검사항목</th><th>결과</th><th>참고치/판독</th></tr></thead><tbody>'+rows+'</tbody></table><div class="modal-note">'+esc(r.note)+'</div>';
-}
-function openReport(i){
- let r=g.labs[i];if(!r)return;$("labtitle").textContent=r.title;$("labbody").innerHTML=reportHTML(r);$("labmodal").classList.remove("hidden");
-}
+function openReport(i){const r=g.labs[i];if(!r)return;UGReports.open({...r,patient:"CASE 006 · 28세 남성",});}
 function finish(){
  if(g.ended)return;
  g.ended=true;
