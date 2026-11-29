@@ -23,6 +23,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 .ug-shell #flags span{font-size:11px;background:#23475b;border-radius:7px;padding:5px 8px;color:#d5eefa}
 .ug-shell #evidence span{display:inline-flex;background:#25465c;border-radius:7px;padding:5px 9px;font-size:11px}
 .ug-shell #journal .entry{white-space:normal}
+.ug-shell #journal .entry p{white-space:pre-wrap}
 .ug-shell .ug-final .ending-text{white-space:pre-wrap;line-height:2;font-size:14px}
 .ug-shell .ug-final .ending-note{font-size:12px;color:#aac5d1;line-height:1.9}
 .ug-shell .final-options{margin:14px 0;max-width:580px;display:grid;gap:10px}
@@ -51,9 +52,19 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  <div class="cover-inner">
   <small class="cover-kicker">UNDIAGNOSED · 미확진 / CASE 008</small>
   <h1>열이 떨어지지 않습니다</h1>
-  <p>오전 9시 20분, 응급실. 58세 남성 김도현 님. 약 2주 전부터 미열과 식은땀, 피로가 지속되었습니다. 최근에는 조금만 걸어도 숨이 찹니다.</p>
-  <div class="cover-speaker">김도현 님</div><blockquote>“감기인 줄 알았어요. 약을 먹어도 계속 열이 나네요. 며칠째 잠옷이 땀에 젖어요.”</blockquote>
-  <div class="cover-speaker">보호자</div><blockquote>“평소에는 계단도 잘 오르던 사람이 어제는 현관에서부터 숨을 골랐어요.”</blockquote>
+  <p>오전 9시 20분, 응급실. 자동문이 열리고 한 중년 남성이 아내의 부축을 받으며 들어왔습니다. 김도현, 58세. 두꺼운 외투를 입고 있었지만 간헐적으로 몸을 떨었고 이마에는 식은땀이 맺혀 있었습니다.</p>
+  <p>침대에 앉은 환자가 힘없이 웃으며 말했습니다.</p>
+  <div class="cover-speaker">김도현 님</div>
+  <blockquote>“별일 아닌 것 같은데, 집사람이 자꾸 병원에 가자고 해서요. 한 2주 전부터 감기 기운이 있었거든요. 약을 먹으면 열이 좀 떨어지는데… 몇 시간 지나면 또 올라와요.”</blockquote>
+  <p>아내는 환자의 외투를 벗겨주며 걱정스러운 표정으로 말을 이어갔습니다.</p>
+  <div class="cover-speaker">보호자 · 아내</div>
+  <blockquote>“처음에는 저도 감기인 줄 알았어요. 그런데 요즘은 밤마다 땀을 얼마나 흘리는지 잠옷을 갈아입혀야 할 정도예요. 밥도 잘 안 먹고, 퇴근하면 소파에 누워만 있어요. 어제는 계단 몇 개 오르고도 숨이 차다고 하더라고요.”</blockquote>
+  <div class="cover-speaker">김도현 님</div>
+  <blockquote>“나이 먹어서 그런 거지. 요즘 피곤하기도 했고….”</blockquote>
+  <p>간호사가 환자의 체온을 측정했습니다. 38.5°C. 해열제를 복용한 지 두 시간도 지나지 않았지만 체온은 여전히 높았습니다.</p>
+  <p>의료진이 초기 평가를 준비하는 동안 아내가 조심스럽게 물었습니다.</p>
+  <blockquote>“선생님, 그냥 감기겠죠?”</blockquote>
+  <p>당신은 환자의 진료 기록을 열었습니다.</p>
   <p><b>초진 기록</b> · 체온 38.5°C · 혈압 106/66 mmHg · 심박수 112회/분 · 호흡수 22회/분 · SpO₂ 96%. 의식 명료.</p>
   <div class="cover-foot">
    <a class="cover-btn" href="./?cases">전체 사건 목록</a>
@@ -86,7 +97,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  </section>
  <section class="ug-card ug-card-wide ug-special"><h2>검사 결과 보관함</h2><div id="reports"></div><p class="ug-hint">검사를 시행한 경우에만 결과지를 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
  <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
- <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">증상과 결과가 서로 일치하는지, 현재 치료를 늦춰도 괜찮은지 생각하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
+ <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진으로 확보한 병력은 검사와 협진 계획을 세우는 데 활용됩니다. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
  <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">CASE 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
  <section class="ug-final hidden" id="ending">
    <span class="ug-eyebrow">CASE 008 · 마지막 기록</span><h2 id="endingTitle">열이 떨어지지 않습니다</h2>
@@ -122,11 +133,78 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
 const H=[
- ["발열 경과와 복용약","2주 전부터 열이 오르내렸어요. 약국에서 해열제를 먹었는데 몇 시간만 괜찮더라고요. 최근 항생제를 처방받은 적은 없어요."],
- ["기저질환과 심장 병력","몇 년 전 건강검진에서 승모판이 조금 샌다고 들었어요. 수술한 적은 없고 정기검진도 한동안 못 갔어요."],
- ["최근 입원·시술 이력","한 달 전 요로 결석 때문에 입원해서 시술받았어요. 퇴원할 때는 괜찮았어요."],
- ["기침과 소변 증상","기침은 거의 없고, 소변 볼 때 아픈 것도 없어요. 밤에 땀이 나고 걸으면 숨이 차요."],
- ["통증과 신경학적 증상","지금까지 팔다리 힘이 빠진 적은 없었어요. 가끔 머리가 무겁고 몸살처럼 아팠어요."]
+  [
+    "발열 경과와 복용약",
+    "열은 언제부터 났고, 어떤 약을 드셨나요?",
+    "김도현",
+    "한 2주 전부터요. 처음엔 저녁에만 으슬으슬했는데 요즘은 낮에도 열이 나요. 약국 해열제를 먹으면 몇 시간은 괜찮았어요. 최근 항생제를 처방받은 적은 없어요."
+  ],
+  [
+    "기저질환과 심장 병력",
+    "평소 진단받은 질환이나 정기적으로 진료받는 곳이 있습니까?",
+    "김도현",
+    "몇 년 전 건강검진에서 승모판이 조금 샌다고 들었어요. 그때는 치료할 정도는 아니랬고요. 수술한 적은 없어요. 검진을 받으라고 했는데 바빠서 한동안 못 갔습니다."
+  ],
+  [
+    "최근 입원·시술 이력",
+    "최근 몇 달 사이 입원하거나 시술, 수술을 받은 적이 있나요?",
+    "김도현",
+    "한 달 전쯤 요로 결석 때문에 며칠 입원해서 시술받았어요. 소변줄도 잠시 달았고요. 퇴원할 때는 별일 없었습니다."
+  ],
+  [
+    "기침과 소변 증상",
+    "기침이나 가래가 있나요? 소변을 볼 때 불편하지는 않으세요?",
+    "김도현",
+    "기침은 가끔 마른기침 정도예요. 가래는 거의 없고 소변 볼 때 따갑지도 않아요. 옆구리 통증도 결석 시술받고 나서는 없었어요."
+  ],
+  [
+    "통증과 신경학적 증상",
+    "응급실에 오기 전 갑자기 한쪽 팔다리에 힘이 빠지거나 말하기 어려웠던 적이 있나요?",
+    "김도현",
+    "오기 전에는 그런 적 없었어요. 가끔 머리가 무겁고 온몸이 쑤셨는데 말이 안 나오거나 팔에 힘이 빠진 적은 없었습니다."
+  ],
+  [
+    "호흡곤란의 양상",
+    "숨이 차는 건 언제부터인가요? 누워 있을 때도 힘드세요?",
+    "김도현",
+    "며칠 전부터 계단을 오르면 숨이 찼어요. 평소에는 아무렇지도 않았거든요. 어젯밤에는 눕고 나서 조금 답답해서 베개를 하나 더 받쳤어요."
+  ],
+  [
+    "치과 진료와 구강 상태",
+    "최근 치과 치료를 받거나 잇몸에 염증이 생긴 적이 있나요?",
+    "김도현",
+    "치과는 반년 전에 스케일링한 게 마지막이에요. 요즘 이를 닦을 때 피가 조금 나기는 하는데, 이를 뽑거나 치료한 건 없어요."
+  ],
+  [
+    "식사량과 체중 변화",
+    "최근 식사량이나 체중에 변화가 있었나요?",
+    "보호자 · 아내",
+    "평소엔 밥을 두 공기도 먹었는데 요즘은 반 공기도 못 먹어요. 지난주에 재보니까 두 킬로 정도 빠졌더라고요. 밤에 땀도 많이 흘려서 제가 옷을 챙겨놔요."
+  ],
+  [
+    "약물 알레르기와 복용약",
+    "약에 알레르기가 있거나 평소 복용하는 약이 있나요?",
+    "김도현",
+    "혈압약 하나 먹고 있어요. 지금까지 약 때문에 두드러기가 나거나 숨이 막힌 적은 없었어요. 입원했을 때 무슨 약을 맞았는지는 잘 기억이 안 나네요."
+  ],
+  [
+    "최근 감염 노출과 일상",
+    "주변에 비슷하게 아픈 사람이 있거나 최근 여행을 다녀오셨나요?",
+    "보호자 · 아내",
+    "같이 사는 저는 괜찮아요. 회사에 감기 걸린 사람이 있었다고는 하는데, 멀리 여행 간 적은 없어요. 처음에는 그냥 옮은 감기라고 생각했죠."
+  ],
+  [
+    "손발과 피부 변화",
+    "최근 손발이 아프거나 피부에 새로운 반점이 생긴 적은 없나요?",
+    "김도현",
+    "손가락이 특별히 아프지는 않았어요. 며칠 전에 발목이 조금 부은 것 같았는데 오래 서 있어서 그런 줄 알았습니다. 새로 생긴 발진은 잘 모르겠어요."
+  ],
+  [
+    "치료 후 달라진 증상",
+    "치료를 시작한 뒤 이전과 달라진 점이 있나요?",
+    "김도현",
+    "열이나 숨이 차는 정도가 달라졌는지 확인해 주세요."
+  ]
 ];
 const X=[
  {title:"일반혈액검사 (CBC + Diff.)",desc:"혈구 수치와 백혈구 감별계산",type:"cbc"},
@@ -140,7 +218,8 @@ const X=[
  {title:"혈액배양 추적검사",desc:"균혈증 경과 평가",type:"repeat"},
  {title:"혈액화학검사",desc:"전해질·신장기능·젖산",type:"chem"},
  {title:"응급 뇌 CT·뇌혈관 영상",desc:"급성 신경학적 변화 평가",type:"brain"},
- {title:"소변검사",desc:"요로 감염·혈뇨 등 평가",type:"urine"}
+ {title:"소변검사",desc:"요로 감염·혈뇨 등 평가",type:"urine"},
+ {title:"심장초음파 연계 의뢰 (TTE + TEE)",desc:"확인된 병력과 배양 소견을 바탕으로 전문팀과 두 영상검사를 연계 시행 · 검사 2회 사용",type:"echoBundle"}
 ];
 const T=[
  {title:"반코마이신 + 세프트리악손",desc:"경험적 정맥 항균 치료",key:"vanc",abx:true},
@@ -163,7 +242,12 @@ function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(
  tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
 function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
-function history(i){if(!H[i]||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();}
+function historyVisible(i){return i!==11||(g.turn>=2&&!!g.firstAbx);}
+function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
+ if(i===11){if(g.stroke){speaker="보호자 · 아내";answer="조금 전까지 대답하던 사람이 갑자기 컵을 놓쳤어요. 오른팔이 움직이지 않고 말이 어눌해졌어요.";}else if(g.heartFailure){speaker="보호자 · 아내";answer="갑자기 누워 있지를 못하고 숨이 너무 차다고 했어요. 아까보다 훨씬 힘들어 보여요.";}else if(g.improve>0){answer="열이 조금 덜 나는 것 같고 몸도 전보다는 편해졌어요. 아직 많이 움직이면 힘들고요.";}else{answer="약을 맞고 나면 괜찮아질 줄 알았는데 열은 여전해요. 기운도 없고 숨쉬기가 전보다 편하지 않아요.";}}
+ log("문진 · "+h[0],"의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”");
+ if((i===1||i===2)&&g.h.has(1)&&g.h.has(2)){log("문진 기록 정리","기존 판막질환과 최근 입원·시술 이력을 확보했습니다. 혈액배양 양성 중간 보고가 도착하면 영상검사 연계 의뢰를 검토할 수 있습니다.");}
+ render();}
 function encounterState(){
  const v=g.severity, stable=g.improve>0, s=g.stroke;
  const title=g.heartFailure?(g.hfCare?"집중치료 후 재평가":"급격히 악화된 호흡곤란"):s?(g.strokeCare?"응급 대응 후 관찰":"갑작스러운 신경학적 변화"):g.tx.surgery?"판막 치료 후 집중 관찰":stable?"치료 후 경과 관찰":["원인 미상의 발열","지속되는 발열","숨이 더 차요","계속되는 전신 상태 변화"][g.turn-1];
@@ -205,10 +289,11 @@ function advanceReports(final=false){
  if(g.repeat&&(final||g.turn>g.repeat.taken)&&!g.repeat.done){const r=g.labs[g.repeat.index];r.status="preliminary";r.rows=[["배양 중간 보고",g.repeat.active?"현재까지 균 미검출":"그람양성 구균 검출","최종 배양 결과 추후 확정"]];r.note="중간 보고이며 균혈증 소실 또는 최종 음성을 확정하지 않습니다.";g.repeat.done=true;arrived=true;log("추적 혈액배양 중간 보고","검사 결과 보관함에 새 결과가 도착했습니다.");}
  return arrived;
 }
-function testVisible(x){if(x.type==="tee")return g.x.has(4);if(x.type==="level")return g.turn>g.firstAbx&&["vanc","vonly"].includes(g.abx);if(x.type==="repeat")return !!g.culture&&g.culture.stage>=1;if(x.type==="brain")return g.stroke;return true;}
-function testLocked(x,i){if(!testVisible(x))return true;if(["cbc","crp","chem"].includes(x.type))return g.labs.some(r=>r.type===x.type&&r.taken===g.turn);return g.x.has(i);}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;g.ap-=x.cost||2;g.count++;g.x.add(i);
+function testVisible(x){if(x.type==="echoBundle")return g.h.has(1)&&g.h.has(2)&&g.culture?.stage>=1&&!g.x.has(4)&&!g.x.has(5);if(x.type==="tee")return g.x.has(4);if(x.type==="level")return g.turn>g.firstAbx&&["vanc","vonly"].includes(g.abx);if(x.type==="repeat")return !!g.culture&&g.culture.stage>=1;if(x.type==="brain")return g.stroke;return true;}
+function testLocked(x,i){if(!testVisible(x))return true;if(x.type==="echoBundle")return g.count!==0||g.x.has(i);if(["cbc","crp","chem"].includes(x.type))return g.labs.some(r=>r.type===x.type&&r.taken===g.turn);return g.x.has(i);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;g.ap-=x.cost||2;g.count+=x.type==="echoBundle"?2:1;g.x.add(i);
  const index=g.labs.length;
+ if(x.type==="echoBundle"){g.x.add(4);g.x.add(5);g.labs.push({...reportData("tte"),title:X[4].title,type:"tte",taken:g.turn},{...reportData("tee"),title:X[5].title,type:"tee",taken:g.turn});log("영상검사 연계 회신","문진·배양 중간 보고를 검토한 영상팀이 경흉부 초음파를 시행하고, 이어 경식도 초음파를 시행했습니다. 두 결과지가 각각 저장되었습니다.");render();openReport(index+1);return;}
  if(x.type==="culture"){g.culture={index,taken:g.turn,stage:0,after:!!g.firstAbx};g.labs.push({title:x.title,type:x.type,sample:"말초혈액 · 호기성/혐기성 3세트",taken:g.turn});cultureReport(0);}
  else if(x.type==="repeat"){g.repeat={index,taken:g.turn,active:effective(),done:false};g.labs.push({title:x.title,type:x.type,sample:"말초혈액",taken:g.turn,status:"pending",rows:[["검체 접수","배양 진행 중","중간 보고 대기"]]});}
  else g.labs.push({...reportData(x.type),title:x.title,type:x.type,taken:g.turn});
@@ -266,7 +351,7 @@ function renderActions(){
   btn.onclick=()=>{tab=pair[0];renderActions()};nav.appendChild(btn);
  });
  if(g.ended)return;
- if(tab==="history")H.forEach((h,i)=>{a.appendChild(actionButton("H-"+String(i+1).padStart(2,"0")+" · "+h[0],"환자 문진",1,!canAct(1,false)||g.h.has(i),()=>history(i)));});
+ if(tab==="history")H.forEach((h,i)=>{if(!historyVisible(i))return;a.appendChild(actionButton("H-"+String(i+1).padStart(2,"0")+" · "+h[0],h[1],1,!canAct(1,false)||g.h.has(i),()=>history(i)));});
  if(tab==="test")X.forEach((x,i)=>{if(!testVisible(x))return;a.appendChild(actionButton("LAB-"+String(i+1).padStart(2,"0")+" · "+x.title,x.desc,x.cost||2,!canAct(x.cost||2,true)||testLocked(x,i),()=>study(i)));});
  if(tab==="therapy")T.forEach((t,i)=>{
   if(!treatmentVisible(t))return;
