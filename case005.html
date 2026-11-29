@@ -130,6 +130,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  </div>
 </div>
 <script src="./case-reference.js"></script>
+<script src="./report-ui.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
@@ -172,7 +173,7 @@ const INTRO_LOG="7세 여아가 추석 연휴 이후 복통·설사로 외래 �
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 let g,tab="history",bookTab="활력징후";
-function reset(){
+function reset(){UGReports.close();
  g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],pending:[],logs:[],tx:{},harm:0,ended:false,submitted:false,outcome:"",response:""};
  tab="history";bookTab="활력징후";
  $("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("diagnosisForm").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("guess").value="";$("submit").disabled=false;$("labmodal").classList.add("hidden");$("memo").value="";
@@ -226,14 +227,7 @@ function reportData(type,reportTurn){
  };
  return {type,title:X.find(q=>q.type===type).title,sample:samples[type],rows:rows[type],note:notes[type],taken:reportTurn,status:"done"};
 }
-function reportHTML(r){
- let top='<div class="modal-meta"><div>환자 ID<strong>CASE 005 · 7세 여아</strong></div><div>검체<strong>'+esc(r.sample)+'</strong></div><div>검사 채취<strong>진료 '+r.taken+'턴</strong></div><div>검사 상태<strong>'+(r.status==="pending"?"검사 진행 중":"결과 보고 완료")+'</strong></div></div>';
- let rows=r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(a[3]==="HIGH"||a[3]==="LOW"?"abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("");
- return top+'<table class="lab-table"><thead><tr><th>검사항목</th><th>결과</th><th>참고치/판독</th></tr></thead><tbody>'+rows+'</tbody></table><div class="modal-note">'+esc(r.note)+'</div>';
-}
-function openReport(i){
- let r=g.labs[i];if(!r)return;$("labtitle").textContent=r.title;$("labbody").innerHTML=reportHTML(r);$("labmodal").classList.remove("hidden");
-}
+function openReport(i){const r=g.labs[i];if(!r)return;UGReports.open({...r,patient:"CASE 005 · 7세 여아",status:r.type==="culture"&&r.status!=="pending"?"preliminary":r.status,});}
 function canHistory(i){
  if(i===5)return g.h.has(4);if(i===6||i===7)return g.h.has(5);return true;
 }
