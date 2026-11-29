@@ -215,10 +215,10 @@ function submitFinal(){
  g.submitted=true;$("submit").disabled=true;
  const correct=guess==="compartment";
  const saved=correct&&g.surgeryTurn&&g.tx.consult<=3&&(g.surgeryTurn-g.tx.consult)<=2;
- $("endingTitle").textContent=saved?"기능 보존":g.surgeryTurn?(correct?"늦은 감압":"감압 후 진단 불일치"):"수술 지연";
- $("endingBody").textContent=saved?"응급 감압 후 발가락 운동과 감각이 회복됩니다.":g.surgeryTurn?(correct?"감압술을 시행했지만 이 환자에게는 발가락 감각 저하와 근력 약화가 남았습니다.":"감압술은 시행했지만 보고한 진단이 수술 소견과 일치하지 않습니다."):"재평가에서 급성 구획증후군이 확인됐지만 초기 진료에서는 감압이 이루어지지 않았습니다.";
- $("final").textContent="최종 진단 · 경골 골절 후 급성 구획증후군. 악화하는 통증, 수동 신장 통증과 감각 변화가 단서였습니다. 발등 맥박이 잡히거나 초기 CK가 정상이어도 구획증후군이 진행될 수 있습니다.";
- $("final").classList.remove("hidden");
+ const grade=saved?"A":g.surgeryTurn?(correct?"B":"C"):"D";
+ $("endingTitle").textContent="ENDING "+grade+" · "+(saved?"기능 보존":g.surgeryTurn?(correct?"늦은 감압":"감압 후 진단 불일치"):"수술 지연");
+ $("endingBody").textContent=saved?"응급 감압 후 발가락 운동과 감각이 회복됩니다.":g.surgeryTurn?(correct?"감압술을 시행했지만 이 환자에게는 발가락 감각 저하와 근력 약화가 남았습니다.":"감압술은 시행했지만 보고한 진단이 수술 소견과 일치하지 않습니다."):"환자의 상태가 악화되어 추가적인 응급 평가와 치료가 필요합니다. 초기 진료에서는 필요한 수술이 이루어지지 않았습니다.";
+ $("final").textContent=saved?"최종 진단 · 경골 골절 후 급성 구획증후군. 악화하는 통증, 수동 신장 통증과 감각 변화가 단서였습니다. 발등 맥박이 잡히거나 초기 CK가 정상이어도 구획증후군이 진행될 수 있습니다.":"";$("final").classList.toggle("hidden",!(saved));
 }
 function next(){
  if(g.ended)return;
