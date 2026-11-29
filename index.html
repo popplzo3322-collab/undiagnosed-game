@@ -46,7 +46,7 @@ body.intro-open{overflow:hidden}
 .world-selection{margin-top:26px;border-top:1px solid #34566a;padding-top:22px}
 .world-selection h2{font-size:17px;margin:0 0 8px}
 .world-selection .help{margin-bottom:16px}
-.world-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.world-difficulty{font-size:15px;color:#a8e0eb;margin:24px 0 10px}.world-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .world-case{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#1c3244;color:#f2f9ff;border:1px solid #43657a;border-radius:13px;padding:18px;min-height:150px;text-decoration:none}
 .world-case:hover,.world-case:focus-visible{background:#27475c;border-color:#8fd7e6}
 .world-case small{font-size:11px;letter-spacing:.1em;color:#83cadb;font-weight:850}
@@ -88,15 +88,16 @@ body.intro-open{overflow:hidden}
       <div class="world-selection" id="caseSelection">
         <h2>담당할 사건을 선택하십시오</h2>
         <p class="help">사건을 선택하면 해당 환자의 프롤로그가 공개됩니다. 질환의 정답은 진료가 끝나기 전까지 알려주지 않습니다.</p>
-        <div class="world-cases">
-          <button class="world-case" type="button" id="chooseCase001"><small>CASE 001 · 응급실</small><strong>조용한 복통</strong><span>며칠째 계속된 통증을 호소하는 환자. 어디서부터 문제를 살펴야 할까요?</span></button>
-          <a class="world-case" href="./case002.html"><small>CASE 002 · 응급실</small><strong>그녀가 변하기 시작했다</strong><span>갑작스러운 행동 변화와 불안. 환자와 보호자는 서로 다른 이야기를 합니다.</span></a>
-          <a class="world-case" href="./case003.html"><small>CASE 003 · 응급실 / 동물병원</small><strong>마지막 산책</strong><span>의식 없는 환자와 함께 구조된 강아지. 두 개의 기록에서 사건의 원인을 찾아보세요.</span></a>
-          <a class="world-case" href="./case004.html"><small>CASE 004 · 응급실</small><strong>99%</strong><span>정상처럼 보이는 수치와 심한 두통. 검사 결과와 환자 상태가 일치하지 않습니다.</span></a>
-          <a class="world-case" href="./case005.html"><small>CASE 005 · 소아응급실</small><strong>다 나은 줄 알았는데</strong><span>명절 뒤 장염 진료를 받고 돌아온 아이. 설사는 줄었지만 어째서 상태가 나빠졌을까요?</span></a>
-          <a class="world-case" href="./case006.html"><small>CASE 006 · 응급실</small><strong>맥박은 잡힙니다</strong><span>골절 정복과 부목 고정 후 환자의 종아리 통증이 다시 심해집니다.</span></a>
-          <a class="world-case" href="./case007.html"><small>CASE 007 · 응급실</small><strong>배가 아픈데 숨이 차요</strong><span>구토와 복통으로 내원한 환자가 깊고 빠르게 숨을 쉽니다.</span></a>
-        </div>
+        <h3 class="world-difficulty">입문 · 낮은 난이도</h3><div class="world-cases">
+<a class="world-case" href="./case004.html"><small>CASE 004 · 응급실</small><strong>99%</strong><span>정상처럼 보이는 수치와 심한 두통. 검사 결과와 환자 상태가 일치하지 않습니다.</span></a>
+<a class="world-case" href="./case006.html"><small>CASE 006 · 응급실</small><strong>맥박은 잡힙니다</strong><span>골절 정복과 부목 고정 후 환자의 종아리 통증이 다시 심해집니다.</span></a>
+<a class="world-case" href="./case007.html"><small>CASE 007 · 응급실</small><strong>배가 아픈데 숨이 차요</strong><span>구토와 복통으로 내원한 환자가 깊고 빠르게 숨을 쉽니다.</span></a>
+</div><h3 class="world-difficulty">일반 난이도</h3><div class="world-cases">
+<button class="world-case" type="button" id="chooseCase001"><small>CASE 001 · 응급실</small><strong>조용한 복통</strong><span>며칠째 계속된 통증을 호소하는 환자. 어디서부터 문제를 살펴야 할까요?</span></button>
+<a class="world-case" href="./case002.html"><small>CASE 002 · 응급실</small><strong>그녀가 변하기 시작했다</strong><span>갑작스러운 행동 변화와 불안. 환자와 보호자는 서로 다른 이야기를 합니다.</span></a>
+<a class="world-case" href="./case003.html"><small>CASE 003 · 응급실 / 동물병원</small><strong>마지막 산책</strong><span>의식 없는 환자와 함께 구조된 강아지. 두 개의 기록에서 사건의 원인을 찾아보세요.</span></a>
+<a class="world-case" href="./case005.html"><small>CASE 005 · 소아응급실</small><strong>다 나은 줄 알았는데</strong><span>명절 뒤 장염 진료를 받고 돌아온 아이. 설사는 줄었지만 어째서 상태가 나빠졌을까요?</span></a>
+</div>
       </div>
     </article>
     <p class="world-footnote">본 작품은 가상의 인물과 진료 경과를 다루는 의료 추리 게임이며, 실제 의료행위를 위한 지침이 아닙니다.</p>
@@ -195,7 +196,7 @@ if(id==='I-02'){g.seenUS=true;result='간 좌엽 인접 부위에서 경계가 �
 if(id==='I-03'){g.seenCT=true;result='위 후벽 인접 부위에서 약 4cm 길이의 선형 고음영 구조물이 관찰됩니다.\n해당 구조물은 위벽 바깥쪽으로 연장되어 있으며, 간 좌엽 인접 부위에 액체성 병변 및 주변 지방조직 염증성 변화가 동반됩니다.\n\n판독: 위벽을 관통하는 선형 이물질과 인접 농양 형성 의심. 외과적 평가 권고.';}
 if(id==='I-04')result=t<=2?'위 점막의 국소적 발적과 부종이 관찰됩니다.\n뚜렷한 활동성 출혈 및 위강 내 이물질은 확인되지 않습니다.\n\n판독: 비특이적 점막 변화. 내시경에서 이물질 관찰되지 않음.': '환자 상태 악화로 인해 통상적인 진단 내시경보다 순환 안정화, 단면 영상검사 및 외과적 평가가 우선 고려됩니다.\n\n이번 검사로 명확한 원인 확인에 이르지 못했습니다.';
 log(`${id} · ${studies.find(x=>x.id===id).title}`,result,'neutral');render();}
-function respondNow(patch){g.currentResponse={turn:g.turn,patch};}
+function respondNow(patch){const prev=g.currentResponse&&g.currentResponse.turn===g.turn?g.currentResponse.patch:null;g.currentResponse={turn:g.turn,patch:prev?{...prev,...patch,quote:[prev.quote,patch.quote].filter(Boolean).join('\n\n')||undefined,note:[prev.note,patch.note].filter(Boolean).join('\n')}:patch};if(!g.currentResponse.patch.quote)delete g.currentResponse.patch.quote;}
 function doTreatment(id){if(!canAct(2,'therapy'))return;if(id==='T-08'&&!g.seenCT)return;
 g.ap-=2;if(id==='T-01'){
 g.fluidTurn=g.turn;
@@ -212,7 +213,7 @@ if(id==='T-04'){
 respondNow({title:"항생제 투여 후 관찰",tag:"처치 직후",note:"투여 후 복통은 여전히 남아 있습니다. 향후 경과와 검사 결과가 필요합니다."});
 g.antibiotics.push('반코마이신');log('P-02 · 항생제 투여','정맥 투여가 시작되었습니다. 환자는 여전히 상복부 통증과 불편감을 호소합니다. 경과 관찰이 필요합니다.','neutral');}
 if(id==='T-05'){g.currentResponse=null;g.usedPen=true;g.shock=true;g.shockTurn=g.turn;g.ap=0;log('P-03 · 갑작스러운 변화','“서… 선생님… 숨이 잘 안 쉬어져요!”\n\n약물 투여 직후 전신 두드러기, 호흡곤란, 혈압 72/40 mmHg, 심박수 142회/분, SpO₂ 89%. 원인 판단과 응급 처치가 필요합니다. 현재 턴은 즉시 종료되며, 다음 턴의 행동 점수를 응급 처치에 사용해야 합니다.','alert');}
-if(id==='T-08'){respondNow({title:'수술 직후 회복 관찰',tag:'수술 후',quote:'환자는 회복실에서 의료진의 관찰을 받고 있습니다. 현재로서는 통증이 완전히 사라지지 않았습니다.',note:'수술 후 활력징후와 복통을 재평가합니다. 안정적인 회복 여부는 이후 경과에서 확인합니다.'});g.sourceTurn=g.turn;log('P-06 · 외과적 수술','수술이 진행되었습니다. 수술실에서 환자 상태와 관련된 병변을 확인하고 필요한 처치를 시행했습니다. 회복실로 이동한 환자는 경과 관찰 중입니다.\n\n상세 수술 소견은 진료 종료 후 최종 해설에서 확인할 수 있습니다.','good');}
+if(id==='T-08'){respondNow({title:'수술 직후 회복 관찰',tag:'수술 후',quote:'환자는 회복실에서 의료진의 관찰을 받고 있습니다. 현재로서는 통증이 완전히 사라지지 않았습니다.',note:'수술 후 활력징후와 복통을 재평가합니다. 안정적인 회복 여부는 이후 경과에서 확인합니다.'});g.sourceTurn=g.turn;log('P-06 · 외과적 수술','외과 회신: 영상에서 의심된 병변을 확인하고 감염원 통제에 필요한 처치를 시행했습니다. 회복실에서 활력징후와 복부 증상을 추적합니다. 직후 호전 여부는 확정하지 않습니다.\n\n상세 수술 소견은 진료 종료 후 최종 해설에서 확인할 수 있습니다.','good');}
 render();}
 function emergency(id){if(!g.shock||g.ap<2)return;g.ap-=2;if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
 respondNow({title:"응급처치 후 안정화",tag:"응급처치 후",quote:"“하아… 조금은 숨을 쉴 수 있어요. 그런데 배는 여전히 아파요.”",temp:"37.9°C",bp:"106/68",hr:"112",spo:"96%",rr:"21",note:"호흡 및 순환 상태가 부분적으로 안정되고 있습니다. 초기 내원 원인에 대한 평가는 여전히 필요합니다."});
