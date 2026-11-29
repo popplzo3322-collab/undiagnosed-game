@@ -98,6 +98,7 @@ if(g.results.doglepto)return ["강아지 · 전문 검사 도착","동물병원�
 if(g.firstTurns.d[6]&&g.firstTurns.d[6]<g.turn)return ["강아지 · 치료 경과","동물병원에서 수액·항생제 치료와 신기능 감시가 이어지고 있습니다. 구토는 다소 줄었지만 여전히 기력이 없고 예후를 지켜봐야 합니다."];
 return ["강아지 · 진료 중","강아지는 동물병원에서 수액과 진찰을 받고 있습니다. 검사 결과를 요청하면 새로운 자료를 받을 수 있습니다."];}
 function can(cost,test){return !g.ended&&g.ap>=cost&&(!test||g.count<2);}
+function recordDog(text){g.dogResponse={turn:g.turn,description:(g.dogResponse&&g.dogResponse.turn===g.turn?g.dogResponse.description+"\n\n":"")+text};}
 function act(kind,i){const cost=kind==="h"?1:kind==="d"?1:2;if(!can(cost,kind==="x"))return;const set=kind==="h"?g.h:kind==="x"?g.x:kind==="d"?g.d:g.t;if(set.has(i))return;
 if(kind==="h"&&i===3&&!g.h.has(2))return;if(kind==="h"&&(i===4||i===5)&&!g.h.has(3))return;
 g.ap-=cost;set.add(i);g.firstTurns[kind][i]=g.turn;if(kind==="x")g.count++;
@@ -110,16 +111,19 @@ const observations=[
 "기도와 호흡·순환 상태를 다시 확인하고 있습니다. 진료팀이 환자의 변화를 계속 관찰합니다.",
 "수액 투여 후 순환 상태를 재평가합니다. 혈압은 조금 상승했으나 의식저하와 발열은 지속됩니다.",
 "항생제 투여를 시작했습니다. 직후에 발열이나 의식 변화가 사라지지는 않았습니다.",
-"감염내과·중환자팀과 협진하고 있습니다. 원인 확인 전에도 감염관리와 지속적인 생체징후 감시가 이루어집니다.",
-"급성 뇌혈관 사건 가능성을 다시 평가하고 있습니다. 현재 진찰·영상 확인 중이며 상태를 지속 관찰합니다.",
+"감염내과·중환자팀 회신: 원인 미상 발열과 의식 변화를 평가 중이며 감염관리, 순환·의식 감시를 유지합니다. 원인 검사를 확인한 뒤 치료 방침을 재평가합니다.",
+"신경과 회신: 의식저하와 국소 신경 증상을 재평가하고 확보된 영상 자료를 검토합니다. 영상 또는 추가 평가 없이 원인을 확정하지 않습니다.",
 "동물병원에 연락해 강아지의 입원 및 치료 상황을 확인했습니다. 수의사가 경과를 계속 평가합니다."
 ];
-if(i===5){g.dogResponse={turn:g.turn,description:observations[i]};}
-else{g.humanResponse={turn:g.turn,description:observations[i],treatment:i};}
+if(i===5){recordDog(observations[i]);}
+else{g.humanResponse={turn:g.turn,description:(g.humanResponse&&g.humanResponse.turn===g.turn?g.humanResponse.description+"\n\n":"")+observations[i],treatment:i};}
 }
-if(kind==="d"&&i===6){g.dogResponse={turn:g.turn,description:"동물병원 입원과 치료가 연계되었습니다. 수액·항생제 등 치료가 시작되지만, 지금 당장 신장 기능이 정상화되지는 않습니다."};}
-if(kind==="d"&&i===3){g.dogResponse={turn:g.turn,description:"동물병원 담당자는 수액·항생제 치료가 진행 중이라고 전합니다. 구토와 소변량을 반복 확인해야 합니다."};}
+if(kind==="d"&&i===6){recordDog("동물병원 회신: 입원 및 수액·항생제 치료를 시작했습니다. 구토와 소변량, 신장기능을 추적합니다. 지금 당장 신장 기능이 정상화되지는 않습니다.");}
+if(kind==="d"&&i===3){recordDog("동물병원 담당자는 수액·항생제 치료가 진행 중이라고 전합니다. 구토와 소변량을 반복 확인해야 합니다.");}
 log(code+"-"+String(i+1).padStart(2,"0")+" · "+item[0],g.turn===4&&item[2]?item[1].replace(/다음 턴에?/g,"최종 보고 전 검사 결과 확인 단계에서"):item[1]);
+ if(kind==="t")log("처치·협진 회신",i===5?g.dogResponse.description:g.humanResponse.description);
+ if(kind==="d"&&(i===3||i===6))log("동물병원 처치 회신",g.dogResponse.description);
+ if(kind==="d"&&i===5)log("동물병원 감별 회신","매개체 노출 여부와 감염 가능성을 검토 중입니다. 해당 감별검사의 확정 결과는 이 행동만으로 제공되지 않습니다.");
 render();}
 function deliverPending(final=false){const arriving=g.pending.filter(o=>final||o.due<=g.turn);g.pending=g.pending.filter(o=>!final&&o.due>g.turn);
 for(const p of arriving){g.results[p.type]=true;
