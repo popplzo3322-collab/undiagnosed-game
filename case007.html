@@ -223,13 +223,13 @@ function treat(i){
   fluid:"맥박이 느려지고 입 마름이 덜해졌습니다. 깊고 빠른 호흡은 이어집니다.",
   replace:"수액과 칼륨 보충을 시작했습니다. 환자는 입 마름이 조금 나아졌다고 말합니다.",
   antiemetic:"구토는 줄었지만 가만히 누워서도 숨이 깊고 빠릅니다.",
-  insulin:"인슐린 투여를 시작했습니다."
+  insulin:"인슐린 투여를 시작했습니다. 혈당·칼륨 및 산염기 상태를 추적하며 치료 반응을 평가합니다."
  };
  if(t.key==="insulin"){
   g.safeInsulin=g.verified;
   if(!g.safeInsulin){g.complication=true;responses.insulin+=" 모니터에 심실 조기수축이 나타납니다.";}
  }
- g.response=responses[t.key];log(t.title,g.response);render();
+ g.response=(g.response?g.response+"\n\n":"")+responses[t.key];log(t.title,responses[t.key]);render();
 }
 function reportHTML(r){
  let top='<div class="modal-meta"><div>환자 ID<strong>CASE 007 · 28세 남성</strong></div><div>검체<strong>'+esc(r.sample)+'</strong></div><div>검사 채취<strong>진료 '+r.taken+'턴</strong></div><div>검사 상태<strong>'+(r.status==="pending"?"검사 진행 중":"결과 보고 완료")+'</strong></div></div>';
