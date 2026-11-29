@@ -52,12 +52,12 @@ function open(r){
  const meta=[["환자 / 대상",r.patient],["검체 / 기록",r.sample||"진료 기록"],["검사 시점",r.time||("진료 "+r.taken+"턴")],["검사 상태",status]];
  let html='<div class="ug-report-meta">'+meta.map(([k,v])=>'<div>'+esc(k)+'<strong>'+esc(v)+'</strong></div>').join("")+'</div>';
  if(r.context)html+='<div class="ug-report-note">'+esc(r.context)+'</div>';
- if(r.figure)html+='<div class="ug-report-zoom"><span>심전도 파형 · 확대 후 좌우 이동 가능</span><button type="button" id="ug-report-zoom" aria-expanded="false">파형 확대</button></div><div class="ug-report-scroll" tabindex="0" aria-label="심전도 파형">'+r.figure+'</div>';
+ if(r.figure){const label=r.figureLabel||"심전도 파형";html+='<div class="ug-report-zoom"><span>'+esc(label)+' · 확대 후 좌우 이동 가능</span><button type="button" id="ug-report-zoom" aria-expanded="false">'+esc(r.figureLabel?"영상 확대":"파형 확대")+'</button></div><div class="ug-report-scroll" tabindex="0" aria-label="'+esc(label)+'">'+r.figure+'</div>';}
  if(r.rows&&r.rows.length)html+='<table class="ug-report-table"><thead><tr><th>검사항목</th><th>결과</th><th>참고치 / 판독</th></tr></thead><tbody>'+r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(["HIGH","LOW"].includes(a[3])?"ug-abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("")+'</tbody></table>';
  if(r.text)html+='<div class="ug-report-text">'+esc(r.text)+'</div>';
  if(r.note)html+='<div class="ug-report-note">'+esc(r.note)+'</div>';
  $("labbody").innerHTML=html;zoom=false;
- const button=$("ug-report-zoom");if(button)button.onclick=()=>{zoom=!zoom;modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);button.textContent=zoom?"원래 크기":"파형 확대";button.setAttribute("aria-expanded",String(zoom))};
+ const button=$("ug-report-zoom");if(button)button.onclick=()=>{zoom=!zoom;modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);button.textContent=zoom?"원래 크기":r.figureLabel?"영상 확대":"파형 확대";button.setAttribute("aria-expanded",String(zoom))};
  modal.classList.remove("hidden");modal.querySelector(".ug-report-panel").scrollTop=0;$("closeReport").focus({preventScroll:true});
 }
 function list(reports){
