@@ -77,7 +77,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 <main class="ug-shell">
 <header class="ug-header">
  <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 005</div><h1>다 나은 줄 알았는데</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진·집중 감시 1 AP / 검사·그 외 처치 2 AP</p></div>
- <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button></nav>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
 </header>
 <div class="ug-stats">
  <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
@@ -131,6 +131,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 </div>
 <script src="./case-reference.js"></script>
 <script src="./report-ui.js?v=2"></script>
+<script src="./game-sfx.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
@@ -173,13 +174,13 @@ const INTRO_LOG="7세 여아가 추석 연휴 이후 복통·설사로 외래 �
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGReports.close();
+function reset(){window.UGSFX?.reset();UGReports.close();
  g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],pending:[],logs:[],tx:{},harm:0,ended:false,submitted:false,outcome:"",response:""};
  tab="history";bookTab="활력징후";
  $("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("diagnosisForm").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("guess").value="";$("submit").disabled=false;$("labmodal").classList.add("hidden");$("memo").value="";
  log("응급실 접수",INTRO_LOG);render();
 }
-function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
+function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function available(){return !g.ended;}
 function canAct(ap,test){return available()&&g.ap>=ap&&(!test||g.count<2);}
 function encounterState(){
@@ -287,7 +288,7 @@ const EP={
 function finish(){
  if(g.ended)return;g.ended=true;g.outcome=scoreOutcome();const ep=EP[g.outcome];
  $("ending").classList.remove("hidden");$("endingTitle").textContent=ep.title;$("endingBody").textContent=ep.body;
- const rescued=g.outcome==="A"||g.outcome==="B";
+ const rescued=g.outcome==="A"||g.outcome==="B";if(!rescued)window.UGSFX?.ending(g.outcome);
  $("diagnosisForm").classList.toggle("hidden",!rescued);
  $("final").textContent="";$("final").classList.add("hidden");$("submit").disabled=false;
  render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});
@@ -297,7 +298,7 @@ function submitFinal(){
  const guess=$("guess").value;if(!guess){alert("최종 진단을 선택해 주세요.");return;}
  g.submitted=true;const right=guess==="hus";if(g.outcome==="A"&&!right){g.outcome="B";$("endingTitle").textContent=EP.B.title;$("endingBody").textContent=EP.B.body;}
  const explanation="최종 진단: 용혈성요독증후군(HUS).\n\n이 가상 사건에서는 시가독소 생성 대장균(STEC)에 의한 장 감염 이후, 적혈구가 손상되고 혈소판이 감소하며 급성 신손상이 발생했습니다. 혈액검사상 빈혈과 혈소판 감소, 신기능 이상 및 말초혈액도말의 분열적혈구가 주요 근거였습니다.\n\n설사가 잦아든 뒤에도 창백함과 소변량 감소가 나타날 수 있습니다. 대변 병원체 검사를 의뢰했다면 감염을 뒷받침하는 추가 정보를 얻을 수 있습니다.\n\n추석 가족 식사의 덜 익힌 다진 고기는 가능한 노출 경로이지만, 해당 음식이 감염원이었다는 사실이 검사로 입증된 것은 아닙니다.\n\n실제 HUS는 전문의 평가, 체액·전해질 조절, 신장기능 감시 및 필요시 신장대체요법 등 지지치료가 중요합니다. STEC 감염이 의심되면 항균제나 장운동 억제성 지사제 처방을 일률적으로 결정해서는 안 됩니다.\n\n본 엔딩의 생존 여부는 교육용 게임 분기이며 실제 환자 예후를 점수로 예측하지 않습니다.";
- $("final").textContent="최종 추리: "+(right?"정답":"오답")+(g.outcome==="A"?"\n\n"+explanation:"");$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
+ window.UGSFX?.ending(g.outcome);$("final").textContent="최종 추리: "+(right?"정답":"오답")+(g.outcome==="A"?"\n\n"+explanation:"");$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function deliverPending(final=false){
  const arrive=g.pending.filter(p=>final||p.due<=g.turn);g.pending=g.pending.filter(p=>!final&&p.due>g.turn);
@@ -342,7 +343,7 @@ function render(){
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
  $("statecode").textContent=p[0];$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
- $("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
+ window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.slice(0,15).map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
  const evid=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.x].map(i=>"LAB-"+String(i+1).padStart(2,"0")),[...g.t].map(i=>"TX-"+String(i+1).padStart(2,"0")));
@@ -353,7 +354,7 @@ function render(){
  $("next").textContent=g.turn===4?(g.pending.length?"검사 결과 확인 →":"진료 종료 · 에필로그 →"):"다음 턴 →";$("next").disabled=g.ended;
  renderActions();renderBook();
 }
-$("start").onclick=()=>{$("intro").classList.add("hidden");window.scrollTo(0,0)};
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 $("closeReport").onclick=()=>{$("labmodal").classList.add("hidden")};
 $("labmodal").onclick=e=>{if(e.target===$("labmodal"))$("labmodal").classList.add("hidden")};
