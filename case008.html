@@ -105,7 +105,7 @@ body.case-intro-open{overflow:hidden}
 <main class="ug-shell">
 <header class="ug-header">
  <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 008</div><h1>열이 떨어지지 않습니다</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진 1 AP / 검사 2 AP / 처치별 비용 표시</p></div>
- <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button></nav>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
 </header>
 <div class="ug-stats">
  <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
@@ -159,6 +159,7 @@ body.case-intro-open{overflow:hidden}
 </div>
 <script src="./case-reference.js"></script>
 <script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
@@ -268,9 +269,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
 const effective=()=>["amp","dap"].includes(g.abx);
-function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null};
+function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null};
  tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
-function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
+function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
 function historyVisible(i){return i!==11||(g.turn>=2&&!!g.firstAbx);}
 function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
@@ -365,7 +366,7 @@ function submitFinal(){
  else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="수술과 수 주간의 항균 치료가 이어졌습니다. 추적 배양과 심장 기능을 확인하며 의료진은 퇴원 계획을 세웠습니다.\n\n매일 밤 남편의 체온을 확인하던 아내는 이제야 편안하게 잠들 수 있게 되었습니다.\n\n퇴원을 앞둔 어느 날, 김도현 씨가 병동 복도를 천천히 걸어옵니다.\n\n“선생님, 어제는 계단도 조금 올라봤어요. 예전만큼은 아니지만요.”\n\n그는 멋쩍게 웃으며 말을 이어갑니다.\n\n“처음에는 그냥 감기인 줄 알았는데… 정말 큰일 날 뻔했네요.”\n\n아내가 그의 손을 꼭 잡았습니다.\n\n오늘 아침, 그의 체온은 36.6°C였습니다.\n\n끝내 떨어지지 않을 것 같았던 열이, 마침내 내려갔습니다.";}
  else if(!effective()||plan==="stop"){out="C";title="잘못된 표적";body="김도현 씨의 침대 옆에는 항균제 투여 기록이 쌓여갔습니다. 그러나 열은 여전히 내려가지 않았습니다.\n\n아내가 의료진을 바라보며 물었습니다.\n\n“약을 계속 맞고 있는데 왜 나아지지 않는 거예요?”\n\n적절한 항균 치료로 전환하지 못한 탓에 감염이 지속되었습니다. 전문팀은 검사 결과와 치료 방침을 다시 평가하기 시작했습니다.\n\n환자는 입원 치료를 더 이어가야 합니다.\n\n치료를 시작했다는 사실과, 감염을 통제했다는 사실은 같지 않았습니다.";}
  else{out="B";title="열은 아직 남아 있다";body="김도현 씨는 아침에 눈을 뜨고 아내에게 물었습니다.\n\n“오늘은 집에 갈 수 있어?”\n\n아내는 미소를 지으려다 잠시 말을 멈췄습니다.\n\n감염에 대한 치료는 시작되었지만 진단과 치료 확정 과정이 충분하지 않았습니다. 전문팀은 추가 검사와 입원 치료를 이어가기로 했습니다.\n\n“조금만 더 있어요. 이번에는 제대로 낫고 가야지.”\n\n아내는 집에서 가져온 깨끗한 잠옷을 침대 옆에 내려놓았습니다.\n\n두 사람에게는 아직 기다려야 할 밤이 남아 있습니다.";}
- g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
+ g.outcome=out;window.UGSFX?.ending(out);$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=out==="A"?"최종 진단 · 반코마이신 내성 Enterococcus faecalis(VRE)에 의한 자연 승모판 감염성 심내막염. 혈액배양과 판막 영상이 주요 근거입니다. 반코마이신에 대한 내성은 감수성 검사에서 확인됩니다. 전문팀이 항균제 병용 및 판막 치료를 결정합니다. 증식물은 혈관을 막아 뇌졸중 등의 합병증을 일으킬 수 있습니다. 실제 환자에서 적절한 치료도 모든 색전을 예방하지는 못하며, 심내막염 관련 뇌졸중에는 정맥 혈전용해술을 권고하지 않습니다. 이 게임의 검사 시간과 경과는 가상입니다.":"";$("final").classList.toggle("hidden",!(out==="A"));
 }
 function actionButton(label,subtitle,cost,disabled,onClick){
@@ -403,7 +404,7 @@ function render(){
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
  $("statecode").textContent=p[0];$("statetitle").style.color=(g.stroke&&!g.strokeCare||g.heartFailure&&!g.hfCare)?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
- $("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
+ window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
  const evid=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.x].map(i=>"LAB-"+String(i+1).padStart(2,"0")),[...g.t].map(i=>"TX-"+String(i+1).padStart(2,"0")));
@@ -415,7 +416,7 @@ function render(){
  renderActions();renderBook();
 }
 
-$("start").onclick=()=>{$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
 </script>
