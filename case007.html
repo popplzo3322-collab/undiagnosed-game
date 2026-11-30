@@ -66,7 +66,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 <main class="ug-shell">
 <header class="ug-header">
  <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 007</div><h1>배가 아픈데 숨이 차요</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진·재검·반응 평가·인슐린 1 AP / 기타 검사·처치 2 AP</p></div>
- <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button></nav>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
 </header>
 <div class="ug-stats">
  <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
@@ -126,6 +126,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 </div>
 <script src="./case-reference.js"></script>
 <script src="./report-ui.js?v=2"></script>
+<script src="./game-sfx.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
@@ -158,7 +159,7 @@ const T=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGReports.close();
+function reset(){window.UGSFX?.reset();UGReports.close();
  g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,response:"",verified:false,complication:false,safeInsulin:false,recovered:false};
  tab="history";bookTab="활력징후";
  for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");
@@ -167,7 +168,7 @@ function reset(){UGReports.close();
  $("submit").disabled=false;
  log("응급실 접수","구토와 복통으로 내원했습니다. 숨이 깊고 빠릅니다.");render();
 }
-function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
+function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
 function encounterState(){
  const hydrated=!!(g.tx.fluid||g.tx.replace);
@@ -267,7 +268,7 @@ function submitFinal(){
  }else if(g.safeInsulin){
   title="야간 인계";body="환자의 상태는 안정되었고 입원 치료를 이어갑니다. 다음 근무자가 케톤과 산증의 경과를 다시 확인합니다.";
  }
- const grade=title==="한 문장을 끝까지"?"A":title==="다시 고른 박동"||title==="야간 인계"?"B":title==="내려간 숫자"?"C":"D";
+ const grade=title==="한 문장을 끝까지"?"A":title==="다시 고른 박동"||title==="야간 인계"?"B":title==="내려간 숫자"?"C":"D";window.UGSFX?.ending(grade);
  $("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=grade==="A"?"최종 진단 · 당뇨병성 케톤산증. 깊고 빠른 호흡, 케톤 증가와 산증이 주요 단서였습니다. 이 환자는 칼륨이 낮아 보충 후 재확인을 거쳐 인슐린을 시작해야 했습니다. 혈당이 먼저 떨어져도 케톤산증이 지속될 수 있습니다. 심전도는 부정맥을 확인하는 유용한 검사이며, 응급 대응과 전해질 확인을 지연시키지 않아야 합니다.":"";$("final").classList.toggle("hidden",!(grade==="A"));
 }
@@ -310,7 +311,7 @@ function render(){
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
  $("statecode").textContent=p[0];$("statetitle").style.color=g.complication&&!g.recovered?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
- $("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
+ window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
  const evid=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.x].map(i=>"LAB-"+String(i+1).padStart(2,"0")),[...g.t].map(i=>"TX-"+String(i+1).padStart(2,"0")));
@@ -321,7 +322,7 @@ function render(){
  $("next").textContent=g.turn===4?("진료 종료 · 최종 소견 →"):"다음 턴 →";$("next").disabled=g.ended;
  renderActions();renderBook();
 }
-$("start").onclick=()=>{$("intro").classList.add("hidden");window.scrollTo(0,0)};
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 $("closeReport").onclick=()=>{$("labmodal").classList.add("hidden")};
 $("labmodal").onclick=e=>{if(e.target===$("labmodal"))$("labmodal").classList.add("hidden")};
