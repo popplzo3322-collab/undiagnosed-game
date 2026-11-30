@@ -103,7 +103,7 @@ body.case-intro-open{overflow:hidden}
 <main class="ug-shell">
 <header class="ug-header">
  <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 009</div><h1>붉지 않은 피</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진 1 AP / 검사 2 AP / 처치별 비용 표시</p></div>
- <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button></nav>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
 </header>
 <div class="ug-stats">
  <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
@@ -154,6 +154,7 @@ body.case-intro-open{overflow:hidden}
 </div>
 <script src="./case-reference.js"></script>
 <script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
 <script>
 "use strict";
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
@@ -197,8 +198,8 @@ const T=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,met:32,crisis:false,rescue:false,verified:false,response:"",latestDialogue:"",outcome:null};tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","식사 이후 두통과 호흡곤란, 입술과 손끝 색 변화가 발생했습니다.");render();}
-function log(title,body,tone){g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
+function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,met:32,crisis:false,rescue:false,verified:false,response:"",latestDialogue:"",outcome:null};tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","식사 이후 두통과 호흡곤란, 입술과 손끝 색 변화가 발생했습니다.");render();}
+function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return !g.ended&&g.ap>=ap&&(!test||g.count<2);}
 function historyVisible(i){return i!==11||(g.turn>=2&&g.t.size>0);}
 function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;g.ap--;g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];if(i===11){if(g.crisis&&!g.rescue){speaker="친구";answer="아까보다 대답이 느려졌어요. 자꾸 눈을 감으려고 해요.";}else if(g.met<=5){answer="머리가 덜 아프고 숨쉬기가 훨씬 편해졌어요.";}else{answer="산소를 받고 있는데도 아직 답답해요. 머리도 계속 아프고요.";}}g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
@@ -243,7 +244,7 @@ else if(g.crisis&&g.rescue&&!g.tx.mb){out="D";title="답답한 숨";body="응급
 else if(g.tx.mb&&g.verified&&!g.tx.source){out="B";title="남겨진 식탁";body="민재 씨의 호흡과 입술 색이 호전되었습니다. 그러나 함께 먹은 사람과 남은 음식에 대한 평가가 충분하지 않았습니다.\n\n친구가 물었습니다. “집에 있는 건 어떻게 해야 할까?”\n\n의료진은 추가 노출 가능성을 확인하기 위해 후속 연락과 평가를 이어갑니다.";}
 else if(g.tx.mb){out="B";title="아직 끝나지 않은 검사";body="원인에 대한 치료를 시작했습니다. 그러나 치료 반응과 이후 관리가 충분히 확인되지 않았습니다.\n\n민재 씨는 병실 침대에 기대어 말했습니다. “조금은 괜찮아진 것 같아요.”\n\n의료진은 추가 관찰과 검사를 이어갑니다.";}
 else{out="D";title="답답한 숨";body="산소 공급과 지지치료에도 청색증이 계속됩니다. 원인 치료가 늦어 환자는 집중적인 재평가가 필요합니다.\n\n“숨은 쉬고 있는데… 왜 이렇게 힘들죠?”\n\n민재 씨가 처음 던진 질문은 아직 답을 얻지 못했습니다.";}
-g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
+g.outcome=out;window.UGSFX?.ending(out);$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
 $("final").textContent=out==="A"?"최종 진단 · 후천성 메트헤모글로빈혈증. 아질산염 관련 식품 오염이 원인인 가상 사례입니다. 헤모글로빈의 철이 산화되면 산소 운반과 방출이 저해됩니다. CBC의 총 혈색소량이 정상이어도 조직 산소 공급에 문제가 발생할 수 있습니다. 일반 SpO₂와 계산 SaO₂의 차이, 갈색 혈액, CO-oximetry의 MetHb 상승이 주요 단서입니다. 전문팀은 산소 공급, 노출 차단, 메틸렌블루의 적합성 및 치료 반응을 평가합니다. 실제 응급진료에서는 상태에 따라 확인 검사와 치료를 병행해야 하며 G6PD 결핍과 약물 상호작용 등 주의사항이 있습니다.":"";$("final").classList.toggle("hidden",!(out==="A"));}
 function actionButton(label,subtitle,cost,disabled,onClick){
  const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;
@@ -280,7 +281,7 @@ function render(){
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
  $("statecode").textContent=p[0];$("statetitle").style.color=(g.crisis&&!g.rescue)?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
- $("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
+ window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
  const evid=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.x].map(i=>"LAB-"+String(i+1).padStart(2,"0")),[...g.t].map(i=>"TX-"+String(i+1).padStart(2,"0")));
@@ -292,7 +293,7 @@ function render(){
  renderActions();renderBook();
 }
 
-$("start").onclick=()=>{$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
 </script>
