@@ -13,3 +13,9 @@
 - When adding a case, verify that its diagnosis, relevant comorbidities, plausible differential diagnoses, important investigations and treatment principles are covered in the reference for that season. Keep the reference available to all cases of that season.
 - Mix correct and alternative diagnoses by topic at a comparable level of detail. Avoid case numbers, spoiler labels, case-specific results, answer mappings and walkthroughs in player-facing entries.
 - Verify the reference is loaded, readable and accessible in each case; record sources and coverage checks in the development log. Clinical accuracy review remains a separate requirement.
+
+## Accessible medication labels — all new cases
+- Player-facing treatment choices use plain-language drug classes and routes when possible (e.g. "스테로이드 정맥 투여", "수액 투여", "혈압상승제 투여"). Keep clinically meaningful differences in route, indication, and timing. Do not signal the correct answer in labels or descriptions.
+- Treatment records show the actual generic drug, dose/route where appropriate, and the observed response, including no response or a clinically justified deferral. Do not invent a dose when the choice represents a specialist-guided plan.
+- The season's clinical reference explains drug classes, mechanisms, indications, and important safety distinctions. Use a specific name in the choice when the distinction between drugs is itself essential, with equivalent neutral reference coverage.
+- Do not require a confirmed lab result before urgent empiric treatment when guidelines support treatment on clinical suspicion. Clinical safety overrides artificial AP gates; the case may bundle immediate monitoring or sampling into an emergency action without delaying treatment.
