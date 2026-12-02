@@ -26,10 +26,18 @@ window.caseReference = {
   },
   "진료 기록·재평가": {
     "title": "인계와 의무기록 해석",
-    "body": "외래 처방 기록은 처방된 약물의 목록이며 실제 복용 여부를 확정하지 않습니다. 입원 투약기록, 간호기록, 환자·보호자 진술을 함께 대조합니다. 변화의 시점과 검체 채취 시간, 투약 시간을 구분합니다. 응급 처치는 지연하지 않고 동시에 기록과 원인 평가를 진행합니다. 안정화 후에는 재검사, 전문팀 협진, 약물 교육과 인계 계획을 마련합니다."
+    "body": "외래 처방 기록은 처방된 약물의 목록이며 실제 복용 여부를 확정하지 않습니다. 입원 투약기록, 간호기록, 환자·보호자 진술을 함께 대조합니다. 변화의 시점과 검체 채취 시간, 투약 시간을 구분합니다. 응급 처치는 지연하지 않고 동시에 기록과 원인 평가를 진행합니다. 안정화 후에는 재검사, 전문팀 협진, 약물 교육과 인계 계획을 마련합니다.\n\n지역사회 연계\n영양불량 환자는 경제적 어려움, 주거, 식사 접근성 등 건강의 사회적 요인을 함께 평가할 필요가 있습니다. 환자 동의와 정보보호 원칙에 따라 의료사회복지팀과 지역사회 지원체계가 퇴원 후 식사·생활 지원 및 진료 추적을 조율합니다."
   },
   "참고 출처": {
     "title": "시즌 2 참고서 출처",
-    "body": "ESE / Endocrine Society (2024): Glucocorticoid-Induced Adrenal Insufficiency — https://www.endocrine.org/clinical-practice-guidelines/glucocorticoid-induced-adrenal-insufficiency\nNICE NG243 (2024): Adrenal insufficiency: identification and management — https://www.nice.org.uk/guidance/ng243/chapter/Recommendations\nSociety for Endocrinology: Adrenal crisis — https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/\n교육용 참고서로 실제 진료 지침을 대체하지 않습니다."
+    "body": "ESE / Endocrine Society (2024): Glucocorticoid-Induced Adrenal Insufficiency — https://www.endocrine.org/clinical-practice-guidelines/glucocorticoid-induced-adrenal-insufficiency\nNICE NG243 (2024): Adrenal insufficiency: identification and management — https://www.nice.org.uk/guidance/ng243/chapter/Recommendations\nSociety for Endocrinology: Adrenal crisis — https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/\n교육용 참고서로 실제 진료 지침을 대체하지 않습니다.\nASPEN Consensus Recommendations for Refeeding Syndrome (2020) — https://doi.org/10.1002/ncp.10474\nNICE CG32 Nutrition support for adults — https://www.nice.org.uk/guidance/cg32/chapter/Recommendations"
+  },
+  "영양·대사질환": {
+    "title": "영양불량 및 급성 대사 이상",
+    "body": "영양불량은 근육량 감소, 면역기능 저하, 쇠약 및 장기 기능 이상을 유발합니다. BMI, 최근 비의도적 체중 감소와 섭취 기간을 함께 평가합니다.\n\n기아성 케톤산증\n장기간 탄수화물 섭취가 부족하면 지방 분해와 케톤 생성이 증가합니다. 혈당은 정상 또는 낮을 수 있으며, 혈액가스·케톤·섭취 이력을 함께 확인합니다. 치료 시 영양불량에 따른 전해질 및 비타민 부족 위험도 고려합니다.\n\n재급식증후군\n장기간 영양 부족 이후 열량 공급을 재개하면 인슐린 및 대사 변화로 인산염·칼륨·마그네슘의 세포 내 이동 및 이용이 증가하고 티아민 요구량이 늘어날 수 있습니다. 경구·경장·정맥 영양과 포도당 수액 모두 원인이 될 수 있습니다. BMI 16 미만, 10일 넘는 거의 무섭취 등은 대표적인 고위험 지표입니다. 혈중 전해질이 정상이어도 체내 저장량이 부족할 수 있습니다. ASPEN은 재급식 5일 이내의 전해질 감소와 장기 기능 이상을 중증도 평가에 활용합니다. 이전 검체가 없으면 감소율은 직접 산출할 수 없습니다. 심한 결핍은 전해질을 교정하고 열량 공급을 조절하며, 티아민 보충과 심장·호흡·체액 감시를 병행합니다. 안정화 후 전문팀이 공급을 단계적으로 늘립니다.\n\n티아민 결핍과 베르니케 뇌병증\n비타민 B1은 탄수화물 에너지 대사에 필요합니다. 심한 부족은 신경학적 이상, 의식 변화 및 심혈관계 문제를 일으킬 수 있습니다. 전형적 증상이 모두 나타나지 않을 수 있으며 고위험 환자는 영양 공급 전후에 적절히 보충합니다.\n\n저인산혈증·저마그네슘혈증\n인산염 부족은 ATP 생산과 근육 기능을 저해해 호흡근 약화 등을 유발할 수 있습니다. 마그네슘 부족은 부정맥 및 저칼륨 교정 지연과 관련됩니다. 신기능, 칼슘 및 심전도, 보충 후 수치를 함께 확인합니다."
+  },
+  "신경·심폐 감별": {
+    "title": "의식 변화와 호흡곤란의 감별",
+    "body": "급성 뇌졸중은 갑작스러운 국소 신경학적 이상이나 의식 변화를 일으킬 수 있습니다. 혈당·신경학적 진찰과 적절한 영상 평가를 병행하며 초기 비조영 CT가 정상이어도 허혈성 뇌졸중은 배제되지 않습니다.\n\n급성 심부전\n심장 기능 이상으로 호흡곤란, 폐울혈, 부종과 관류 저하가 나타날 수 있습니다. 심전도·영상·체액 상태와 심장 기능을 종합 평가합니다. 부종만 보고 이뇨제를 일률적으로 사용하지 않습니다.\n\n호흡근 약화 및 대사성 의식 변화\n전해질 및 대사 이상은 의식, 심장 리듬과 호흡에 영향을 미칠 수 있습니다. 기도 보호와 호흡·순환 안정화가 우선이며, 의식이 저하된 환자는 경구 섭취의 흡인 위험을 고려합니다."
   }
 };
