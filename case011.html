@@ -120,7 +120,7 @@ body.case-intro-open{overflow:hidden}
   <h2>행동 선택</h2><div class="tabs" id="tabs" aria-label="행동 분류"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
   <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
  </section>
- <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><p class="ug-hint">검사를 시행한 경우에만 결과지를 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
+ <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><p class="ug-hint">검사 또는 의무기록 열람을 시행한 경우 결과지를 다시 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
  <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
  <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진과 의무기록으로 확보한 정보를 비교하세요. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
  <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">시즌 2 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
@@ -226,7 +226,7 @@ function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))r
 function treatmentVisible(t){if(t.key==="maintenance")return !!g.tx.steroid&&g.turn>g.tx.steroid;if(t.key==="education")return !!g.tx.consult&&g.sbp>=100&&g.glucose>=70;if(t.key==="rescue")return g.crisis||g.sbp<75;if(t.key==="pressor")return g.sbp<90;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.key==="glucose"||t.key==="fluid"?g.tx[t.key]===g.turn:g.t.has(i));}
 function treat(i){
-const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;g.ap-=t.cost||2;g.t.add(i);g.tx[t.key]=g.turn;let response="";
+const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;g.ap-=t.cost||2;g.t.add(i);g.tx[t.key]=g.turn;if(t.key==="fluid"&&!g.firstFluid)g.firstFluid=g.turn;let response="";
 if(t.key==="fluid"){g.sbp=Math.min(g.tx.steroid?118:94,g.sbp+8);g.dbp=Math.min(72,g.dbp+5);g.hr=Math.max(86,g.hr-6);g.cr=Math.max(.8,g.cr-.1);g.lactate=Math.max(1.1,g.lactate-.4);response="0.9% 생리식염수 IV. 고령 환자의 체액 상태, 소변량과 폐울혈 여부를 평가하며 수액을 조절했습니다. 혈압이 일부 상승했습니다.";}
 if(t.key==="glucose"){if(g.glucose<70){g.glucose=94;response="저혈당에 대해 정맥 포도당을 투여하고 혈당을 재확인했습니다. 혈당은 회복했지만 순환 상태와 원인은 별도 평가합니다.";}else response="현재 혈당은 교정이 필요한 수준이 아니어서 정맥 포도당 추가 투여를 보류하고 추적합니다.";}
 if(t.key==="steroid"){captureHormone(true);g.sbp=Math.min(104,g.sbp+6);g.dbp+=4;g.hr=Math.max(88,g.hr-5);response="Hydrocortisone 100 mg IV 투여. 기존 등장성 수액과 감시를 계속하고, 24시간 200 mg 상당의 유지 투여를 즉시 시작하도록 지시했습니다. 투여 직후에는 혈압이 아직 충분히 회복되지 않을 수 있습니다.";}
@@ -252,7 +252,7 @@ render();}
 function finish(){if(g.ended)return;const waiting=g.labs.some(r=>r.status==="pending");release();if(waiting){log("최종 검사 보고","최종 소견 제출 전 새 검사 결과를 확인할 수 있습니다.");render();}g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="문진, 의무기록, 검사와 처치 경과를 종합해 진단 및 이후 치료 방침을 선택하세요.";$("next").disabled=true;render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});}
 function submitFinal(){
 if(!g.ended||g.submitted)return;const guess=$("guess").value,plan=$("plan").value;if(!guess||!plan){alert("진단과 이후 치료 방침을 선택해 주세요.");return;}g.submitted=true;$("submit").disabled=true;let out,title,body;
-const ready=guess==="drug"&&plan==="follow"&&g.h.has(2)&&g.r.has(0)&&g.tx.steroid<=2&&g.tx.fluid<=2&&g.tx.maintenance&&g.tx.consult&&g.tx.education&&g.verified&&!g.crisis&&g.sbp>=100&&g.glucose>=70;
+const ready=guess==="drug"&&plan==="follow"&&g.h.has(2)&&g.r.has(0)&&g.tx.steroid<=2&&g.firstFluid<=2&&g.tx.maintenance&&g.tx.consult&&g.tx.education&&g.verified&&!g.crisis&&g.sbp>=100&&g.glucose>=70;
 if(ready){out="A";title="약을 끊는 방법";body="치료와 재평가가 이어졌고 정순 씨의 혈압과 전신 상태가 안정되었습니다. 전문팀은 이후 복약 및 감량 계획을 함께 마련했습니다.\n\n며칠 뒤, 퇴원을 준비하는 정순 씨는 안경을 고쳐 쓰고 설명서를 천천히 읽었습니다.\n\n“약을 먹는 방법만 알았지, 끊는 방법도 따로 있는 줄은 몰랐네요.”\n\n설명서를 접어 가방에 넣으며 웃었습니다.\n\n“다음부터는 선생님한테 먼저 물어볼게요.”";}
 else if(g.tx.steroid&&g.sbp>=90&&g.glucose>=70){out="B";title=g.crisis?"다시 돌아온 아침":"다음 근무자에게";body="정순 씨의 순환 상태가 개선되었지만 추가 관찰과 치료 계획이 필요합니다. 다음 근무자가 기록을 확인하고 진료를 이어갑니다.\n\n남편은 병상 옆 의자에 앉아 아내가 다시 산책할 수 있는 날을 기다립니다.";}
 else if(g.rescue||g.tx.steroid||g.tx.pressor){out="C";title="아직 끝나지 않은 밤";body="응급 대응팀이 순환 안정화를 위해 집중치료를 이어갑니다. 아직 의식과 혈압의 회복이 충분하지 않습니다.\n\n남편은 약 가방을 두 손으로 꼭 쥐고 기다립니다.";}
@@ -296,7 +296,7 @@ function render(){
  $("statecode").textContent=p[0];$("statetitle").style.color=(g.sbp<75)?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
  window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"],["현장 혈당",g.glucose+" mg/dL"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
- $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
+ $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · '+TIMES[item.turn-1]+'</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");
  const evid=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.r].map(i=>"R-"+String(i+1).padStart(2,"0")),[...g.x].map(i=>"LAB-"+String(i+1).padStart(2,"0")),[...g.t].map(i=>"TX-"+String(i+1).padStart(2,"0")));
  $("evidence").innerHTML=(evid.length?evid:["아직 획득한 정보가 없습니다."]).map(t=>"<span>"+esc(t)+"</span>").join("");
  const box=$("reports");box.innerHTML="";
