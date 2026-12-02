@@ -30,7 +30,7 @@ window.caseReference = {
   },
   "참고 출처": {
     "title": "시즌 2 참고서 출처",
-    "body": "ESE / Endocrine Society (2024): Glucocorticoid-Induced Adrenal Insufficiency — https://www.endocrine.org/clinical-practice-guidelines/glucocorticoid-induced-adrenal-insufficiency\nNICE NG243 (2024): Adrenal insufficiency: identification and management — https://www.nice.org.uk/guidance/ng243/chapter/Recommendations\nSociety for Endocrinology: Adrenal crisis — https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/\n교육용 참고서로 실제 진료 지침을 대체하지 않습니다.\nASPEN Consensus Recommendations for Refeeding Syndrome (2020) — https://doi.org/10.1002/ncp.10474\nNICE CG32 Nutrition support for adults — https://www.nice.org.uk/guidance/cg32/chapter/Recommendations"
+    "body": "ESE / Endocrine Society (2024): Glucocorticoid-Induced Adrenal Insufficiency — https://www.endocrine.org/clinical-practice-guidelines/glucocorticoid-induced-adrenal-insufficiency\nNICE NG243 (2024): Adrenal insufficiency: identification and management — https://www.nice.org.uk/guidance/ng243/chapter/Recommendations\nSociety for Endocrinology: Adrenal crisis — https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/\n교육용 참고서로 실제 진료 지침을 대체하지 않습니다.\nASPEN Consensus Recommendations for Refeeding Syndrome (2020) — https://doi.org/10.1002/ncp.10474\nNICE CG32 Nutrition support for adults — https://www.nice.org.uk/guidance/cg32/chapter/Recommendations\nInternational consensus guidance for management of myasthenia gravis (2016) — https://doi.org/10.1212/wnl.0000000000002790\nGuideline for the management of myasthenic syndromes (2023) — https://doi.org/10.1177/17562864231213240\nMyasthenic crisis (2023) — https://pubmed.ncbi.nlm.nih.gov/37114503/\nCDC / NIOSH Tetrodotoxin: Biotoxin — https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750019.html\nTetrodotoxin Toxicity — https://www.ncbi.nlm.nih.gov/books/NBK507714/"
   },
   "영양·대사질환": {
     "title": "영양불량 및 급성 대사 이상",
@@ -39,5 +39,17 @@ window.caseReference = {
   "신경·심폐 감별": {
     "title": "의식 변화와 호흡곤란의 감별",
     "body": "급성 뇌졸중은 갑작스러운 국소 신경학적 이상이나 의식 변화를 일으킬 수 있습니다. 혈당·신경학적 진찰과 적절한 영상 평가를 병행하며 초기 비조영 CT가 정상이어도 허혈성 뇌졸중은 배제되지 않습니다.\n\n급성 심부전\n심장 기능 이상으로 호흡곤란, 폐울혈, 부종과 관류 저하가 나타날 수 있습니다. 심전도·영상·체액 상태와 심장 기능을 종합 평가합니다. 부종만 보고 이뇨제를 일률적으로 사용하지 않습니다.\n\n호흡근 약화 및 대사성 의식 변화\n전해질 및 대사 이상은 의식, 심장 리듬과 호흡에 영향을 미칠 수 있습니다. 기도 보호와 호흡·순환 안정화가 우선이며, 의식이 저하된 환자는 경구 섭취의 흡인 위험을 고려합니다."
+  },
+  "신경근접합부·근력 저하": {
+    "title": "신경근 전달 장애와 마비",
+    "body": "중증근무력증\n자가항체에 의한 신경근접합부 전달 장애로 안검하수, 복시, 연하·구음장애, 변동성 근력 저하 등이 발생할 수 있습니다. 반복 사용으로 악화되고 휴식 후 호전되는 병력이 단서입니다. 감각은 대체로 보존되고 심부건반사는 보통 유지됩니다. 항아세틸콜린 수용체(AChR) 항체, MuSK 항체 및 신경생리검사가 진단에 도움이 됩니다. 항체 음성만으로 질환을 배제하지 않습니다. 위기 또는 임박한 위기에서는 호흡·구근 기능 평가, 기도 보호, 집중치료 및 급성 면역치료를 병행하며 확증 검사 결과를 기다리지 않습니다.\n\n길랭-바레 증후군\n말초신경의 급성 면역매개 질환입니다. 흔히 양측성 근력 저하와 심부건반사 저하가 나타나며 감각 및 자율신경 이상이 동반될 수 있습니다. 변이형도 있습니다. 호흡 및 연하 기능을 추적하고 전문팀이 면역치료를 평가합니다.\n\n뇌간 뇌졸중\n복시, 구음장애, 연하곤란, 보행 이상 등이 갑자기 발생할 수 있습니다. 신경학적 진찰과 적절한 영상으로 평가하며 초기 CT에서 허혈성 병변이 보이지 않을 수 있습니다.\n\n전해질 관련 근력 저하\n칼륨, 인산염 등의 이상은 근력 저하와 호흡 기능 장애의 원인이 될 수 있습니다. 혈액화학 검사와 심전도, 임상 양상에 따라 평가합니다."
+  },
+  "독성학·식품 매개 질환": {
+    "title": "식품 매개 신경독과 감별",
+    "body": "테트로도톡신(TTX) 중독\n전압개폐성 나트륨 통로를 차단해 신경·근육의 흥분 전달에 장애를 일으킵니다. 입 주위 감각 이상, 구음·연하장애, 이완성 마비 및 호흡부전이 나타날 수 있습니다. 급성기에는 증상이 진행할 수 있고 특이 해독제는 확립되어 있지 않습니다. 기도 보호·기계환기 등 지지치료와 중독 전문팀 평가가 핵심입니다. 동반 섭취자의 무증상이나 과거의 안전했던 경험만으로 중독 가능성을 판단하지 않습니다. 자격 없는 복어 손질 및 섭취를 피해야 합니다.\n\n보툴리눔 독소 중독\n신경근접합부의 아세틸콜린 방출 장애로 뇌신경 증상 및 하행성 이완성 마비, 자율신경 증상이 발생할 수 있습니다. 임상적으로 의심되면 응급 전문팀과 공중보건 당국에 연계하여 호흡 지원과 항독소 치료를 평가합니다. 복어독과 달리 보툴리눔 독소에는 항독소가 사용됩니다.\n\n특수 독성검사\n일반 혈구검사나 혈액화학 검사로 특정 독소를 검출할 수는 없습니다. 전문기관에서는 혈청·소변 등의 검체를 대상으로 LC-MS/MS 등 특수 분석을 시행할 수 있습니다. ELISA는 항원·항체 반응을 이용하는 분석법입니다. 검체 종류, 채취 시간, 검출한계, 교차반응 등 검사 특성을 고려하여 해석합니다. 게임 내 응급검사실 TTX ELISA와 압축된 보고 시간은 가상 설정이며 일반 응급실의 표준 검사를 뜻하지 않습니다."
+  },
+  "호흡근·급성 면역치료": {
+    "title": "환기 평가, 기도 보호와 면역치료",
+    "body": "산소화와 환기\nSpO₂는 혈액의 산소포화도이며 이산화탄소 배출이나 기도 보호 능력을 직접 측정하지 않습니다. 호흡근 약화에서는 포화도가 양호해 보여도 환기가 저하될 수 있습니다. 호흡 양상, 기침, 분비물 처리, 의식과 혈액가스를 함께 평가합니다.\n\nFVC·NIF\n노력성 폐활량(FVC)과 최대 흡기압(NIF)은 호흡근 기능 평가에 도움이 됩니다. 체중, 환자 협조도, 연하 및 안면 근력의 영향과 수치의 변화 추세를 고려합니다. 임상적으로 기도 보호나 환기 지원이 필요할 경우 검사 때문에 지연하지 않습니다.\n\n반복신경자극검사(RNS)\n반복 자극 시 복합근육활동전위의 감소 반응을 평가합니다. 신경근 전달 장애의 진단에 도움이 되지만 임상 상태, 검사 부위, 약물과 검사 조건을 함께 고려합니다. 위기에서는 안정화를 먼저 합니다.\n\n정맥 면역글로불린(IVIG)·혈장교환술(PLEX)\n중증근무력증 위기 등에서 전문팀이 사용하는 급성 면역치료입니다. IVIG는 면역반응을 조절하며 혈장교환술은 순환하는 항체 등을 제거합니다. 환자의 동반 질환 및 치료 위험에 따라 선택하며 즉시 근력이 정상화되지는 않습니다. 기계환기, 연하·영양 및 분비물 관리와 지속적인 평가가 필요합니다.\n\n피리도스티그민\n아세틸콜린에스터라제를 억제해 신경근 전달을 개선하는 증상조절제입니다. 급성 위기에는 분비물 증가와 연하·기도 문제 등을 고려해 전문팀이 투약을 조절합니다. 응급 호흡 지원이나 면역치료를 대신하지 않습니다."
   }
 };
