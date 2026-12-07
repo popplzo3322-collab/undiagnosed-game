@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미확진 | CASE 016 바다가 준 선물</title>
+<link rel="stylesheet" href="./shared-ui.css?v=3">
+<link rel="stylesheet" href="./case-prologue.css">
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf3fc}
+*{box-sizing:border-box}body{margin:0}button,textarea,select{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:none!important}
+.ug-shell #speech{font-size:14px;line-height:1.9;white-space:pre-wrap}
+.ug-shell #actions .ug-action{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;border-radius:10px;border:1px solid #3d546a;background:#1b3042;color:#eaf3fc;padding:12px;min-height:58px;font-size:13px}
+.ug-shell #actions .ug-action:hover:not(:disabled){border-color:#7abfd0;background:#24485b}
+.ug-action strong{display:block;font-size:13px;line-height:1.6}.ug-action small{display:block;color:#afc3d2;font-size:11px;line-height:1.65;margin-top:3px}
+.ug-action .action-cost{color:#91d9ea;font-size:12px;font-weight:800;white-space:nowrap}
+.ug-shell .ug-bookbody{white-space:pre-wrap}
+.ug-shell .ug-card .note{white-space:pre-wrap;line-height:1.85;background:#1b3244;padding:15px;border-left:3px solid #6bc0d4;border-radius:0 10px 10px 0;margin:11px 0}
+.ug-shell #reports{display:flex;gap:7px;flex-wrap:wrap}
+.ug-shell #reports button{border:1px solid #44667e;color:#dff1fc;background:#22394a;padding:8px 11px;border-radius:9px;font-size:12px}
+.ug-shell #flags{display:flex;gap:6px;flex-wrap:wrap}
+.ug-shell #flags span{font-size:11px;background:#23475b;border-radius:7px;padding:5px 8px;color:#d5eefa}
+.ug-shell #evidence span{display:inline-flex;background:#25465c;border-radius:7px;padding:5px 9px;font-size:11px}
+.ug-shell #journal .entry{white-space:normal}
+.ug-shell #journal .entry p{white-space:pre-wrap}
+.ug-shell .ug-final .ending-text{white-space:pre-wrap;line-height:2;font-size:14px}
+.ug-shell .ug-final .ending-note{font-size:12px;color:#aac5d1;line-height:1.9}
+.ug-shell .final-options{margin:14px 0;max-width:580px;display:grid;gap:10px}
+.ug-shell .final-options select{background:#0e1f2e;color:#ecf7ff;border:1px solid #466782;border-radius:9px;padding:12px}
+.ug-shell .final-options label{font-size:12px;color:#b9d0de}
+.ug-shell .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .track .dot.on{background:#51bfd2}
+.modal{position:fixed;z-index:1800;inset:0;display:grid;place-items:center;padding:15px;background:#02060bd9}
+.modal-box{background:#f7fafc;border:1px solid #c8d9e3;color:#132637;border-radius:15px;max-width:680px;width:100%;max-height:min(88vh,790px);overflow:auto;box-shadow:0 20px 65px #0009}
+.modal-head{background:#e8f0f5;padding:17px 20px;border-bottom:1px solid #c9d8e2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head small{display:block;font-size:11px;color:#486274}.modal-head strong{font-size:16px}
+.modal-head button{background:#fff;color:#263f50;border:1px solid #9aafbc;border-radius:8px;padding:7px 11px}
+.modal-meta{padding:13px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px;background:#f7fafc}
+.modal-meta div{font-size:11px;color:#5c6f7b}.modal-meta strong{display:block;font-size:12px;color:#21394b;margin-top:3px}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px}
+.lab-table th{background:#e8f0f6;color:#3c5767;text-align:left;padding:10px 15px}
+.lab-table td{border-bottom:1px solid #dce5eb;padding:10px 15px}
+.lab-table .abnormal{color:#b33528;font-weight:800}
+.modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
+@media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}}
+
+/* CASE 016 mobile interaction improvements; leave shared cases unchanged. */
+body.case-intro-open{overflow:hidden}
+.ug-shell #actions .ug-action>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.ug-shell #actions .action-cost{flex:0 0 auto}
+.ug-shell #tabs button,.ug-shell .ug-booknav button,.ug-shell .ug-nav .ug-btn,.ug-shell .ug-actions-footer button,.ug-shell .ug-final button,.cover-btn{min-height:44px}
+.ug-shell #reports button{max-width:100%;overflow-wrap:anywhere}
+.ug-shell .final-options select{min-width:0;min-height:48px;font-size:16px}
+.ug-shell .ug-notes{font-size:16px}
+.ug-shell .case-action-meter{flex:1 0 100%;font-size:12px;color:#a5d6e6;font-weight:700;padding:2px 0}
+.ug-shell #latestDialogue{scroll-margin-top:110px;margin:12px 0 0;padding:12px;border-radius:9px;background:#1b3445;border-left:3px solid #71c2d6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85}
+.ug-shell .ug-final #final{margin:16px 0;padding:13px;background:#0e1f2e;border-radius:10px;overflow-wrap:anywhere}
+.ug-shell .ug-final .ending-text{overflow-wrap:anywhere;font-size:15px}
+.ug-shell #journal .entry p{font-size:14px}
+@media(max-width:820px){
+ .ug-shell #actions{max-height:none;overflow:visible;padding:0}
+ .ug-shell #journal{max-height:none;overflow:visible}
+ .ug-shell #tabs{position:sticky;top:0;z-index:4;background:#121f2e;padding:6px 0;margin-bottom:10px}
+ .ug-shell #tabs button{flex:1;min-width:0}
+ .ug-shell .ug-actions-footer{position:sticky;bottom:0;z-index:3;background:#121f2e;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:12px}
+ .ug-shell #actions .ug-action strong{font-size:14px}
+ .ug-shell #actions .ug-action small{font-size:13px}
+ .ug-shell .ug-bookbody{font-size:14px}
+ .ug-shell #reports button{width:100%}
+ .cover{padding:12px;overscroll-behavior:contain}
+ .cover-inner{margin:5px auto 12px;padding:18px}
+ .cover-foot .cover-btn{flex:1 1 130px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:360px){.ug-shell .ug-card{padding:12px}.cover{padding:8px}.cover-inner{padding:15px}.ug-shell #actions .ug-action{padding:10px;gap:8px}}
+
+.ug-shell #tabs{flex-wrap:wrap}.ug-shell #tabs button{white-space:normal;min-width:62px}.ug-shell #turn{font-size:clamp(14px,2.2vw,21px)}
+
+#videoModal{z-index:2900;align-items:center;padding:10px}
+#videoModal .video-panel{width:min(810px,100%);max-height:calc(100dvh - 20px);overflow:auto;background:#121e2a;color:#eaf3fc;border:1px solid #496277;border-radius:14px;overscroll-behavior:contain}
+#videoModal .video-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#192d3e;padding:12px 14px;gap:10px}
+#videoModal button{min-height:44px;color:#eaf3fc;background:#21384a;border:1px solid #526d80;border-radius:8px;padding:8px 12px;font:inherit}
+#videoModal .video-body{padding:14px}
+#videoModal .profile{display:flex;gap:12px;align-items:center}
+#videoModal .profile-icon{border-radius:50%;width:52px;height:52px;background:#345c72;display:grid;place-items:center;font-size:24px;flex-shrink:0}
+#videoModal small{color:#adc4d3}#videoModal p{line-height:1.7;white-space:pre-wrap}
+#videoStage{background:#09131c;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+#videoStage svg{display:block;width:100%;height:100%}
+#videoCaption{background:#07101a;padding:10px 12px;min-height:62px;text-align:center;line-height:1.6;white-space:pre-wrap}
+#videoModal .video-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#videoSeek{width:100%;accent-color:#59b9ce;min-height:32px}
+#videoModal .video-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#videoModal .video-item{text-align:left;min-width:0;overflow-wrap:anywhere;line-height:1.6}
+#videoModal .video-item.active{border-color:#74d7ed;background:#285163}
+#videoModal .comment{border-top:1px solid #30475a;padding:9px 0;font-size:13px;line-height:1.6}
+#videoModal .video-disclaimer{font-size:11px;color:#b7c8d2}
+@media(max-width:540px){#videoModal .video-list{grid-template-columns:1fr}#videoModal .video-body{padding:10px}#videoCaption{font-size:13px}}
+</style>
+</head>
+<body>
+<section class="cover" id="intro" aria-label="CASE 016 프롤로그">
+ <div class="cover-inner">
+  <small class="cover-kicker">UNDIAGNOSED · 미확진 / CASE 016</small>
+  <h1>바다가 준 선물</h1>
+  <p>낚시 경력 15년, 구독자 18.2만 명의 바다낚시 유튜버 김태성 씨(42세). 3일 전, 평소와 다를 것 없는 촬영 도중 황당한 사고가 일어났습니다.</p>
+  <div class="cover-speaker">바다낚시 김선장 · 최신 영상</div><blockquote>“자, 오늘도 바다가 어떤 선물을 줄지 기대해 보겠습니다.”</blockquote>
+  <p>아직 입질도 오지 않았습니다. 릴을 만지던 오른손이 흔들리더니 낚싯대가 그대로 바다에 빠졌습니다.</p>
+  <blockquote>촬영자: “형! 낚싯대!!”<br>김선장: “아!! 저거 120만 원짜린데!!”</blockquote>
+  <p>영상은 평소보다 많은 조회수를 기록했습니다. 하지만 몇몇 오래된 구독자들은 최근 그의 움직임이 예전과 다르다는 것을 눈치챘습니다. 아내의 권유로 병원을 찾은 김태성 씨.</p>
+  <blockquote>“낚시 15년 하면서 부러뜨린 적은 있어도 그냥 놓친 적은 없거든요. 요즘 좀 피곤한가 봐요.”</blockquote>
+  <p><b>초기 기록</b> · 체온 36.6°C · 혈압 128/82 mmHg · 심박수 76회/분 · 호흡수 16회/분 · SpO₂ 99% · GCS 15/15.</p>
+  <p>4턴 × 4 AP. 검사 최대 2회/턴. 이번 증례는 외래 진료에서 수개월 뒤 추적 진료까지 진행됩니다.</p>
+  <div class="cover-foot">
+   <a class="cover-btn" href="./?cases">전체 사건 목록</a>
+   <button type="button" class="cover-btn" id="start">진료 시작 →</button>
+  </div>
+ </div>
+</section>
+<main class="ug-shell">
+<header class="ug-header">
+ <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 016</div><h1>바다가 준 선물</h1><p class="ug-subtitle">SEASON II · 4턴 · 매 턴 4 AP · 문진·기록 1 AP / 기본 진찰 1 AP / 정밀검사 2 AP</p></div>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
+</header>
+<div class="ug-stats">
+ <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
+ <div class="ug-stat"><small>남은 행동력</small><strong id="ap">4 AP</strong><div class="track" id="apTrack"></div></div>
+ <div class="ug-stat"><small>이번 턴 검사</small><strong id="count">0 / 2</strong></div>
+ <div class="ug-stat"><small>진료 상태</small><strong id="status" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 처치</small></div>
+</div>
+<div class="ug-grid">
+ <section class="ug-card ug-patient">
+  <div class="ug-eyebrow" id="statecode">S1 · 신경과 외래</div>
+  <h2 id="statetitle">손떨림 및 감각 이상</h2>
+  <div id="speech" class="note"></div><div id="vitals" class="vitals"></div>
+  <p class="ug-hint" id="statehint">진료 중 직접 확인한 증상과 검사만 공개됩니다.</p>
+  <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
+ </section>
+ <section class="ug-card ug-actions">
+  <h2>행동 선택</h2><div class="tabs" id="tabs" aria-label="행동 분류"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
+  <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
+ </section>
+ <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><button type="button" id="reopenChannel" class="ug-btn hidden">▶ 영상 채널 다시 열기 · 무료</button><p class="ug-hint">검사 또는 의무기록 열람을 시행한 경우 결과지를 다시 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
+ <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
+ <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진과 의무기록으로 확보한 정보를 비교하세요. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
+ <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">시즌 2 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
+ <section class="ug-final hidden" id="ending">
+   <span class="ug-eyebrow">CASE 016 · 마지막 기록</span><h2 id="endingTitle">바다가 준 선물</h2>
+   <p class="ending-text" id="endingBody"></p>
+   <div class="final-options hidden" id="diagnosisForm">
+    <label for="guess">최종 진단</label>
+    <select id="guess"><option value="">진단 선택</option><option value="pd">파킨슨병</option><option value="b12">비타민 B12 결핍</option><option value="mercury">만성 메틸수은 중독</option><option value="neuropathy">말초신경병증</option><option value="cerebellar">소뇌 구조적 질환</option><option value="lead">납 중독</option></select>
+    <label for="plan">이후 치료 방침</label>
+    <select id="plan"><option value="">처치 선택</option><option value="observe">증상 치료 후 기존 생활 유지</option><option value="follow">노출 차단 유지 · 독성학 협진 · 재활 및 추적</option><option value="bal">무조건 킬레이트 치료 시행</option><option value="dialysis">수은 농도만으로 혈액투석 시행</option></select>
+    <button type="button" class="ug-btn-primary" id="submit">최종 소견 제출</button>
+   </div>
+   <div id="final" class="ending-text hidden"></div>
+   <button type="button" class="ug-btn" id="replay">다시 플레이</button>
+  </section>
+</div>
+<p class="ug-footer">본 게임의 인물·검사 수치·치료 반응 및 턴별 결과는 가상입니다. 실제 응급진료를 위한 지침이 아닙니다.</p>
+<div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<div class="modal hidden" id="labmodal" role="dialog" aria-modal="true" aria-labelledby="labtitle">
+ <div class="modal-box">
+  <div class="modal-head"><div><small>UNDIAGNOSED · 가상 임상검사실</small><strong id="labtitle">검사 결과지</strong></div><button id="closeReport" type="button">닫기 ✕</button></div>
+  <div id="labbody"></div>
+ </div>
+</div>
+<div class="modal hidden" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoHeading">
+ <div class="video-panel"><div class="video-head"><strong id="videoHeading">TIDE · 영상 기록</strong><button id="videoClose" type="button">닫기 ✕</button></div><div class="video-body">
+ <div class="profile"><div class="profile-icon" aria-hidden="true">⚓</div><div><strong>바다낚시 김선장</strong><br><small>@CaptainKim · 구독자 18.2만 명 · 영상 427개</small></div></div>
+ <p>바다가 허락하는 만큼 잡고, 바다가 내어주는 양식에 감사하며 살아갑니다. 오늘도 바다가 준 선물을 즐겁게 먹겠습니다.</p>
+ <div id="videoStage" aria-label="가상의 영상 재현 장면"></div><div id="videoCaption" aria-live="off"></div>
+ <input id="videoSeek" type="range" min="0" max="24" step="0.1" value="0" aria-label="영상 재생 위치">
+ <div class="video-controls"><button id="videoBack" type="button">−5초</button><button id="videoPlay" type="button">▶ 재생</button><button id="videoForward" type="button">+5초</button><small id="videoTime"></small></div>
+ <strong id="videoTitle"></strong><p id="videoMeta"></p><p class="video-disclaimer">가상의 채널 및 인물. 실제 촬영 영상이 아닌 게임용 움직이는 삽화·자막 재현입니다. 소리는 제공되지 않습니다. 영상은 무료로 반복 열람할 수 있습니다.</p>
+ <h3>댓글</h3><div id="videoComments"></div><h3>열람 가능한 업로드 6개</h3><div class="video-list" id="videoList"></div>
+ </div></div>
+</div>
+<script src="./case-reference-season2.js"></script>
+<script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
+<script>
+"use strict";
+const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
+
+
+
+
+
+
+
+const TIMES=["최초 내원","2일 후","1주 후","4개월 후"];
+const H=[
+{title:"증상 발생 시점",q:"언제부터 불편했습니까?",a:"한 6개월 전부터 손발이 조금 저렸어요. 요즘은 손이 뜻대로 안 움직여요."},
+{title:"직업과 생활",q:"평소 어떤 일을 하세요?",a:"바다낚시 영상 찍는 게 일이죠. 원정도 자주 가요. 15년 넘게 낚시했어요."},
+{title:"평소 식습관",q:"평소 식사는 어떻게 하십니까?",a:"건강하게 먹죠. 배달 음식이나 가공식품은 거의 안 먹어요. 제 채널 보시면 제 생활이 거의 다 나와요."},
+{title:"음주 및 흡연",q:"술이나 담배는요?",a:"담배 안 피우고 술도 거의 안 마셔요."},
+{title:"가족력",q:"가족 중 신경질환이 있나요?",a:"파킨슨병이나 그런 병은 없어요."},
+{title:"시야 변화",q:"눈이 불편한 적 있습니까?",a:"정면은 괜찮은데 옆에 있는 장비나 문틀에 자꾸 부딪혀요."},
+{title:"청력 변화",q:"소리가 잘 안 들리나요?",a:"배 엔진 소리 때문인지 사람 말을 자꾸 되물어요. 집에서도 아내 말을 잘 못 알아들을 때가 있어요."},
+{title:"복용 약물 및 영양제",q:"복용 중인 약이 있습니까?",a:"종합비타민 정도만 먹습니다."},
+{title:"직업성·생활 화학물질 노출",q:"금속·약품을 다루거나 특이한 제품을 쓰나요?",a:"그런 일은 없어요. 미백제나 민간약도 안 씁니다."},
+{title:"구체적인 어류 섭취 이력",q:"영상 속 식사와 냉동 보관한 생선에 대해 더 알려주세요.",a:"지난 2년 원정이 늘었어요. 잡은 대형 참치나 다른 큰 물고기를 남겨 집에서도 자주 먹었죠. 저 혼자 먹는 날이 많았고 최근까지 계속 먹었어요.",cost:0},
+{title:"배우자 진술",q:"집에서도 증상이 나타나나요?",a:"배에서만 그런 줄 알았는데 집에서도 휘청거리고 단추를 채우는 데 시간이 오래 걸려요. 최근엔 가끔 발음이 어눌해요."}
+];
+const X=[
+{key:"neuro",title:"종합 신경학적 진찰",desc:"근력·감각·운동 협응·보행·대면 시야 평가",cost:1,delay:0},
+{key:"basic",title:"CBC 및 생화학 검사",desc:"혈구·간·신장·전해질",delay:1},
+{key:"a1c",title:"당화혈색소",desc:"장기 혈당 상태",delay:1},
+{key:"tsh",title:"갑상선 기능 검사",desc:"내분비성 떨림 감별",delay:1},
+{key:"b12",title:"비타민 B12 검사",desc:"영양성 신경장애 평가",delay:1},
+{key:"mri",title:"뇌 MRI",desc:"구조적 병변 평가",delay:1},
+{key:"field",title:"정밀 시야검사",desc:"양측 시야 분포 평가",delay:1},
+{key:"hearing",title:"청력검사",desc:"청력 역치 및 어음 분별 평가",delay:1},
+{key:"ncs",title:"신경전도·침근전도검사 (NCS·EMG)",desc:"말초신경과 근육의 전기생리학적 평가",delay:1},
+{key:"blood",title:"전혈 중금속 검사",desc:"수은·납 및 수은 화학종 분석 포함",delay:1},
+{key:"urine",title:"24시간 요중 중금속 검사",desc:"요중 수은 및 비소 등 평가",delay:1},
+{key:"follow",title:"전혈 수은 추적검사",desc:"이전 채혈 결과와 장기 경과 비교",delay:1}
+];
+const T=[
+{key:"stop",title:"노출 의심 식품 중단·식단 조정",desc:"노출원 평가와 함께 의심 식품의 추가 섭취 중단",cost:1},
+{key:"toxic",title:"임상독성학 전문의 협진",desc:"노출원·화학종·증상 및 치료 적응증 평가",cost:1},
+{key:"rehab",title:"신경학적 재활 및 안전관리",desc:"낙상 예방, 단독 조업·운전 제한, 시각 및 청각 재활",cost:1},
+{key:"dmsa",title:"DMSA 킬레이트 치료 적응증 검토",desc:"전문의와 치료 위험 및 기대 이득 평가",cost:2},
+{key:"bal",title:"BAL (Dimercaprol) 킬레이트 치료",desc:"약제 선택 및 투여 결정",cost:2},
+{key:"dialysis",title:"수은 제거 목적의 혈액투석",desc:"혈중 중금속 제거를 위한 신대체요법 검토",cost:2},
+{key:"levo",title:"도파민 전구체 경구 투여",desc:"운동장애에 대한 약물치료 검토",cost:2},
+{key:"vit",title:"비타민 B12 보충",desc:"영양결핍 가능성에 대한 치료",cost:1},
+{key:"motion",title:"멀미약 경구 투여",desc:"어지럼 증상 완화",cost:1},
+{key:"observe",title:"경과 관찰만 시행",desc:"추가적인 원인 치료 없이 경과 확인",cost:1}
+];
+const V=[
+{title:"낚시 인생 15년, 이런 실수는 처음입니다.",date:"3일 전",views:"24만",duration:25,kind:"rod",scenes:[[0,"김선장: 오늘도 바다가 어떤 선물을 줄지 기대해 보겠습니다."],[6,"(오른손이 흔들린다. 아직 입질은 없다.)"],[13,"촬영자: 형! 낚싯대!!"],[17,"김선장: 아!! 저거 120만 원짜린데!!"],[21,"김선장: 이상하네. 내가 이런 적이 없었는데."]],comments:["@낚시인생30년 · 낚싯대 부러지는 건 봤어도 입질도 없는데 놓치는 건 처음 봄ㅋㅋㅋ","@바다사랑 · 형님 저번 영상에서도 손 떨리던데 괜찮으세요?","@대물헌터 · 120만원짜리 아닌가요?","@오래된구독자 · 움직임이 예전과 좀 달라요. 병원 한번 가보세요.","@김선장 · 앞으로 손목 스트랩 꼭 착용하겠습니다. ㅠㅠ"]},
+{title:"오늘은 장비가 말을 안 듣네요",date:"2주 전",views:"8.2만",duration:20,kind:"collision",scenes:[[0,"김선장: 저쪽에 장비 좀 가져올게요."],[7,"(김선장이 옆에 놓인 상자에 부딪힌다.)"],[13,"김선장: 이거 누가 여기다 놨어요?"],[17,"촬영자: 형이 아까 거기 뒀잖아요."]],comments:["@장비덕후 · 저 상자 완전 잘 보이는데 ㅋㅋ","@오래된구독자 · 지난번에도 옆에 있는 걸 못 보시더라고요."]},
+{title:"바람 소리가 너무 심하네요",date:"1개월 전",views:"6.7만",duration:20,kind:"hear",scenes:[[0,"촬영자: 형, 다음 포인트로 갈까요?"],[5,"김선장: 뭐라고?"],[10,"촬영자: 다음 포인트요!"],[15,"김선장: 바람 소리 때문에 잘 안 들려요."]],comments:["@파도소리 · 마이크에는 말 잘 들리는데요?","@낚시친구 · 배 엔진 소리가 워낙 크긴 하죠."]},
+{title:"요즘따라 낚싯줄 묶기가 어렵네요",date:"2개월 전",views:"9.1만",duration:24,kind:"knot",scenes:[[0,"김선장: 오늘은 평소 쓰던 매듭을 보여드릴게요."],[7,"(줄 끝을 잡으려다 여러 번 놓친다.)"],[13,"김선장: 손끝이 좀 저려서 그런가."],[19,"김선장: 아이고, 다시 해볼게요."]],comments:["@초보낚시 · 저도 매듭이 제일 어려워요.","@15년팬 · 형님이 원래 저 매듭 5초면 하셨는데."]},
+{title:"15년 만에 다시 찾아온 뱃멀미",date:"4개월 전",views:"11만",duration:20,kind:"gait",scenes:[[0,"김선장: 오늘따라 중심이 잘 안 잡히네요."],[7,"(촬영 장소는 항구. 배에서 내려 걸어가다 휘청거린다.)"],[14,"김선장: 멀미가 아직 안 가셨나 봐요."]],comments:["@항구친구 · 바다 멀미가 육지까지 가나요?","@초보선장 · 쉬엄쉬엄 촬영하세요."]},
+{title:"바다가 주는 양식으로 살아보기",date:"1년 전",views:"32만",duration:28,kind:"food",scenes:[[0,"김선장: 오늘 잡은 큰 참치입니다. 직접 먹을 몫도 남겼어요."],[7,"(능숙하게 낚싯줄을 묶고 손질을 마친다.)"],[13,"김선장: 배에서도 먹고 남은 건 냉동해서 집으로 가져갑니다."],[21,"김선장: 집에서도 거의 매일 이렇게 먹어요. 바다가 준 선물이죠."]],comments:["@바다밥상 · 원정마다 생선 드시는 거 부러워요.","@단골구독자 · 지난번에도 큰 참치 먹방 하셨죠?","@건강낚시 · 생선 종류도 다양하게 드세요!"]}
+];
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let g,tab="history",bookTab="활력징후",vi=0,vt=0,playing=false,timer=null,videoOpened=false,oldOverflow="",previousFocus=null;
+function reset(){closeVideo();window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],viewed:new Set(),channel:false,ended:false,submitted:false,outcome:null,latest:"",harm:false};tab="history";bookTab="활력징후";for(const k of ["ending","diagnosisForm","final"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","손떨림과 감각 이상을 호소합니다. 활력징후는 안정적입니다.");render();}
+function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn});}
+function can(cost,test=false){return !g.ended&&g.ap>=cost&&(!test||g.count<2)}
+function spend(cost,test=false){g.ap-=cost;g.used+=cost;if(test)g.count++}
+function done(key){return g.labs.some(r=>r.key===key&&r.status==="done")}
+function historyVisible(i){return !!H[i]&&(i!==9||g.viewed.has(5))}
+function history(i){const h=H[i],cost=h?.cost??1;if(!h||!historyVisible(i)||!can(cost)||g.h.has(i))return;spend(cost);g.h.add(i);g.latest="의료진: "+h.q+"\n"+(i===10?"배우자":"김태성")+": "+h.a;log("문진 · "+h.title,g.latest);render();}
+function unlockChannel(){if(!g.h.has(2)||g.channel||!can(1))return;spend(1);g.channel=true;log("영상 채널 열람","환자의 동의를 얻어 공개 영상 기록을 열람합니다.");render();openVideo();}
+function markViewed(){if(!g.channel||g.viewed.has(vi))return;g.viewed.add(vi);if(vi===5)log("영상 기록 · 식사 장면","과거 영상의 식사 및 보관 식품에 대한 추가 문진이 가능합니다.");renderActions();renderEvidence();}
+function pauseVideo(){playing=false;if(timer!==null){clearInterval(timer);timer=null;}if($("videoPlay"))$("videoPlay").textContent="▶ 재생";}
+function closeVideo(){pauseVideo();if(!videoOpened)return;videoOpened=false;$("videoModal").classList.add("hidden");document.body.style.overflow=oldOverflow;previousFocus?.focus?.({preventScroll:true});}
+function openVideo(){if(!g.channel)return;UGReports.close();if(!videoOpened){videoOpened=true;oldOverflow=document.body.style.overflow;previousFocus=document.activeElement;document.body.style.overflow="hidden";$("videoModal").classList.remove("hidden");selectVideo(vi);$("videoClose").focus?.();}}
+function selectVideo(i){if(!g.channel||!V[i])return;pauseVideo();vi=i;vt=0;const v=V[i];$("videoTitle").textContent=v.title;$("videoMeta").textContent=v.date+" · 조회수 "+v.views+"회";$("videoComments").innerHTML=v.comments.map(c=>'<div class="comment">'+esc(c)+'</div>').join("");$("videoList").innerHTML="";V.forEach((x,j)=>{const b=document.createElement("button");b.type="button";b.className="video-item"+(i===j?" active":"");b.textContent="▶ "+x.title+" · "+x.date;b.onclick=()=>selectVideo(j);$("videoList").appendChild(b);});$("videoSeek").max=String(v.duration);paintVideo();}
+function seekVideo(t){vt=Math.max(0,Math.min(V[vi].duration,Number(t)||0));if(vt>=V[vi].duration)pauseVideo();paintVideo();if(vt>=V[vi].scenes.at(-1)[0])markViewed();}
+function toggleVideo(){if(!videoOpened)return;if(playing){pauseVideo();return;}if(vt>=V[vi].duration)vt=0;playing=true;$("videoPlay").textContent="Ⅱ 정지";timer=setInterval(()=>seekVideo(vt+0.2),200);}
+function paintVideo(){const v=V[vi],t=vt,scene=v.scenes.filter(a=>a[0]<=t).at(-1)||v.scenes[0];$("videoCaption").textContent=scene[1];$("videoSeek").value=String(t);$("videoTime").textContent=Math.floor(t)+"초 / "+v.duration+"초";$("videoStage").innerHTML=illustrate(v.kind,t);}
+function illustrate(kind,t){
+ const shake=kind==="rod"&&t>=6&&t<13||kind==="knot"&&t>=7?Math.sin(t*19)*3:0;
+ const walk=kind==="collision"?Math.min(t/7,1)*78:kind==="gait"?Math.min(t/14,1)*70:0;
+ const tilt=kind==="gait"?Math.sin(t*3)*8:kind==="collision"&&t>=7&&t<9?-12:0;
+ const x=144+walk,y=kind==="food"?-8:0;
+ const person=(px,py,rot=0)=>'<g transform="translate('+px+' '+py+') rotate('+rot+' 0 48)"><path d="M-21 79 L-28 120 L-16 151 L-3 151 L0 116 L15 151 L29 151 L19 79" fill="#314757"/><path d="M-27 31 Q0 20 28 31 L29 91 H-27Z" fill="#bf7448"/><path d="M-18 39 L-24 80 M18 38 L34 59" stroke="#bf7448" stroke-width="13" stroke-linecap="round"/><circle cx="0" cy="10" r="19" fill="#d6a984"/><path d="M-21 4 Q-22 -17 0 -17 Q19 -17 22 2 H-22 M-6 2 H32" stroke="#243c54" stroke-width="6" fill="#243c54"/><circle cx="7" cy="9" r="1.6" fill="#282323"/><path d="M8 19 h7" stroke="#744d39" stroke-width="1.5"/><circle cx="34" cy="59" r="6" fill="#d6a984"/></g>';
+ let extra="";
+ if(kind==="rod"){const r=t<13?0:Math.min((t-13)*38,145);extra='<g transform="translate('+(178+shake+r*.8)+' '+(108+r)+') rotate('+(t<13?shake:Math.min((t-13)*18,95))+')"><path d="M-17 19 L78 -89" stroke="#202a30" stroke-width="4"/><path d="M78 -89 Q89 -105 90 -113" stroke="#364957" stroke-width="2" fill="none"/><circle cx="-2" cy="1" r="7" stroke="#d8dfde" stroke-width="3" fill="#334d56"/></g>';if(t>=15)extra+='<ellipse cx="300" cy="179" rx="'+(8+Math.sin(t*4)*4)+'" ry="4" fill="none" stroke="#d7e8e8" stroke-width="2"/>';}
+ if(kind==="collision")extra='<rect x="235" y="156" width="48" height="36" rx="4" fill="#d4b65e" stroke="#483d23"/><path d="M243 156 v-9 h30 v9" fill="none" stroke="#483d23" stroke-width="3"/>';
+ if(kind==="hear")extra=person(310,48,-3)+'<path d="M280 65 q-18 12 0 24 M273 59 q-27 18 0 35" stroke="#e4e9ee" stroke-width="2" fill="none"/>';
+ if(kind==="knot"||kind==="food"&&t>=7&&t<13){const dx=kind==="knot"?shake:Math.sin(t*3);return '<svg viewBox="0 0 400 225" role="img" aria-label="손으로 낚싯줄을 묶는 장면"><rect width="400" height="225" fill="#59798a"/><rect y="42" width="400" height="183" fill="#66757a"/><path d="M0 127 L110 78 Q147 70 174 105 L190 125 Q185 143 172 135 L154 122 L117 146 L0 182" fill="#d6a984"/><path transform="translate('+dx+' 0)" d="M400 116 L287 76 Q248 67 226 99 L206 122 Q209 141 222 134 L243 116 L281 144 L400 175" fill="#d6a984"/><path d="M171 120 Q200 '+(105+dx*3)+' 220 124 Q240 145 193 150 Q168 145 198 130 L270 47" stroke="#f8e4a6" stroke-width="2.5" fill="none"/><path d="M207 150 q15 8 4 18 q-12 4 -12 -10" stroke="#202a30" stroke-width="3" fill="none"/><text x="12" y="23" font-size="11" fill="#fff">TIDE · 재현 영상</text></svg>';}
+ if(kind==="food")extra='<rect x="207" y="127" width="171" height="63" rx="5" fill="#a48c70"/><ellipse cx="275" cy="153" rx="51" ry="18" fill="#768b96"/><path d="M321 153 l29 -19 v38Z" fill="#768b96"/><circle cx="238" cy="150" r="3" fill="#16222b"/><path d="M242 158 h54" stroke="#d9e5e7" stroke-width="3"/><rect x="311" y="170" width="49" height="13" rx="3" fill="#d57878"/>';
+ const deck=kind==="gait"?'<rect y="130" width="400" height="95" fill="#8c9390"/><path d="M0 140 H400 M0 184 H400" stroke="#b8beba" stroke-width="3"/>':'<path d="M0 130 H400 L400 225 H0Z" fill="#82949b"/><path d="M0 135 H400 M20 105 V150 M380 105 V150 M0 105 H400" stroke="#c8d7d9" stroke-width="4" fill="none"/>';
+ return '<svg viewBox="0 0 400 225" role="img" aria-label="김선장의 가상 낚시 영상"><rect width="400" height="225" fill="#94b9ce"/><rect y="68" width="400" height="98" fill="#3e7189"/><path d="M0 86 Q25 81 50 86 T100 86 T150 86 T200 86 T250 86 T300 86 T350 86 T400 86 M0 102 Q25 97 50 102 T100 102 T150 102 T200 102 T250 102 T300 102 T350 102 T400 102" stroke="#a7cbd5" fill="none"/>'+deck+person(x,48+y,tilt)+extra+'<text x="12" y="23" fill="#fff" font-size="11">TIDE · 재현 영상</text><text x="388" y="23" text-anchor="end" fill="#fff" font-size="11">'+Math.floor(t)+' s</text></svg>';
+}
+const row=(a,b,c,d="")=>[a,String(b),c,d];
+function waveform(){return '<figure style="background:#fff;color:#203647"><svg viewBox="0 0 500 150" role="img" aria-label="교육용 운동신경 반응 모식 파형"><defs><pattern id="grid016" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#dce6eb"/></pattern></defs><rect width="500" height="150" fill="url(#grid016)"/><path d="M12 80 H62 L65 28 L69 111 L73 80 H150 Q166 78 178 48 Q194 4 216 37 Q230 60 246 104 Q263 127 287 97 Q302 80 330 80 H488" stroke="#285e68" fill="none" stroke-width="2.4"/><text x="12" y="18" font-size="11">Motor response · 모식도</text><text x="12" y="138" font-size="10">자극 및 복합근육활동전위 (실측 파형 아님)</text></svg></figure>';}
+function visualField(){return '<figure style="background:#fff;color:#203647"><svg viewBox="0 0 500 220" role="img" aria-label="양안 동심성 시야 협착 모식도"><rect width="500" height="220" fill="#f3f6f7"/>'+[125,375].map((x,i)=>'<g transform="translate('+x+' 107)"><circle r="83" fill="#9cabb1"/><circle r="57" fill="#c3cbcf"/><circle r="28" fill="#fff" stroke="#566d76"/><path d="M-83 0H83 M0 -83V83" stroke="#536670" stroke-width=".7"/><circle r="4" fill="#283944"/><text x="0" y="105" text-anchor="middle" font-size="12">'+(i?"우안":"좌안")+'</text></g>').join("")+'</svg><figcaption>동심성 주변 시야 저하를 단순화한 가상 모식도. 실제 시야검사 출력 아님.</figcaption></figure>';}
+function valueHg(){if(g.turn===4)return g.t.stop&&g.t.stop<=3?28:g.t.stop===4?128:128;return g.turn===3?g.t.stop?92:98:96;}
+function data(k){
+if(k==="neuro")return {rows:[row("근력","양측 상·하지 5/5","정상"),row("손떨림","동작 시 뚜렷","안정 시보다 동작 시 증가"),row("Finger-to-nose","양측 측정이상","협응 평가"),row("빠른 교대운동","서투르고 불규칙","협응 평가"),row("Tandem gait","일직선 보행 어려움","보행 평가"),row("심부건반사","경도 항진","임상 소견과 함께"),row("감각","손발 및 입 주변 감각 저하","분포 확인"),row("대면 시야","양측 주변 시야 감소 의심","정밀검사 고려")],note:"근력 저하보다는 운동 협응 및 감각 이상이 두드러집니다. 신경학적 위치를 종합 평가합니다."};
+if(k==="basic")return {rows:[row("WBC","6,800 /μL","4,000–10,000"),row("Hb","14.8 g/dL","13–17"),row("Platelet","248,000 /μL","150,000–400,000"),row("AST","26 U/L","≤40"),row("ALT","29 U/L","≤40"),row("Creatinine","0.92 mg/dL","0.7–1.3"),row("Na","140 mmol/L","135–145"),row("K","4.2 mmol/L","3.5–5.1")],note:"증상을 설명할 뚜렷한 혈구·간·신장·전해질 이상 없음."};
+if(k==="a1c")return {rows:[row("HbA1c","5.3%","<5.7%")]};
+if(k==="tsh")return {rows:[row("TSH","2.1 mIU/L","0.4–4.0"),row("Free T4","1.2 ng/dL","0.8–1.8")]};
+if(k==="b12")return {rows:[row("Vitamin B12","482 pg/mL","200–900")]};
+if(k==="mri")return {rows:[row("Brain MRI","증상을 설명할 뚜렷한 구조적 병변 없음","급성 경색·종괴 없음")],note:"정상에 가까운 MRI만으로 중추성 독성·기능성 장애를 배제할 수 없습니다."};
+if(k==="field")return {rows:[row("시야검사","양안 동심성 주변 시야 협착","안과 평가 필요")],figure:visualField(),figureLabel:"시야검사 모식도"};
+if(k==="hearing")return {rows:[row("순음청력","양측 경도 저하","소음 노출 등 감별"),row("어음 분별","양측 저하","청각경로 평가")],note:"청각 이상은 노출 이력과 다른 신경학적 소견을 종합합니다."};
+if(k==="ncs")return {rows:[row("정중신경 운동전도","56 m/s","검사실 정상 범위"),row("척골신경 운동전도","58 m/s","검사실 정상 범위"),row("경골신경 운동전도","46 m/s","검사실 정상 범위"),row("비복신경 감각전도","48 m/s","검사실 정상 범위"),row("CMAP / SNAP","정상 진폭","검사 조건에 따른 참고치"),row("침근전도 자발전위","섬유자발전위·양성예파 없음","정상"),row("운동단위전위·동원","특이 이상 없음","정상")],figure:waveform(),figureLabel:"NCS 파형 모식도",note:"검사한 신경과 근육에서 뚜렷한 대섬유 말초신경병증 또는 근병증 소견 없음. 모든 말초질환을 배제하거나 중추질환을 확진하는 검사는 아닙니다."};
+if(k==="blood"||k==="follow"){const hg=valueHg();return {rows:[row("전혈 총수은",hg+" μg/L","검사실 참고 <10","HIGH"),row("전혈 메틸수은",Math.round(hg*.92)+" μg/L","총수은과 화학종 함께 해석"),row("전혈 납","1.8 μg/dL","노출력과 함께 해석")],note:k==="follow"?"이전 검체와 비교합니다. 혈중 농도 감소와 신경학적 회복은 일치하지 않을 수 있습니다.":"전혈 수은 및 화학종은 식이 유기수은 노출 평가에 유용합니다. 농도만으로 증상의 원인·예후를 확정하지 않습니다."};}
+if(k==="urine")return {rows:[row("24시간 요중 수은","4.2 μg/day","검사실 참고 <10"),row("요중 무기비소 및 대사체","참고범위 이내","검체 및 식이 고려")],note:"요중 수은은 주로 무기·원소 수은 노출 평가에 유용합니다. 낮은 요중 수은만으로 메틸수은 노출을 배제하지 않습니다."};
+return {rows:[]};}
+function testVisible(x){return x.key!=="follow"||g.turn===4&&done("blood")&&g.labs.some(r=>r.key==="blood"&&r.taken<=3);}
+function study(i){const x=X[i],cost=x?.cost??2;if(!x||!testVisible(x)||g.x.has(i)||!can(cost,true))return;spend(cost,true);g.x.add(i);const d=data(x.key),r={key:x.key,title:x.title,patient:"김태성 · 42세 남성",sample:x.key==="blood"||x.key==="follow"?"전혈":x.key==="urine"?"24시간 소변":"진찰·검사",time:TIMES[g.turn-1],taken:g.turn,status:x.delay?"pending":"done",ready:g.turn+x.delay,...(x.delay?{note:"검사 결과 대기 중입니다.",answer:d}:d)};g.labs.push(r);log("검사 · "+x.title,r.status==="done"?"결과가 등록되었습니다.":"검체 및 검사 시점을 기록했습니다. 결과 대기.");render();openReport(g.labs.length-1);}
+function release(force=false){for(const r of g.labs)if(r.status==="pending"&&(force||g.turn>=r.ready)){Object.assign(r,r.answer,{status:"done"});delete r.answer;log("결과 회신 · "+r.title,"보관함에서 검사 결과를 확인할 수 있습니다.");}}
+function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
+function treatmentVisible(t){if(t.key==="dmsa")return !!g.t.toxic&&done("blood");return true;}
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;const msgs={stop:"의심 고수은 식품의 섭취를 중단하고 영양 상담을 진행합니다. 모든 생선을 일률적으로 금지하지 않고 안전한 식단과 노출원 평가를 안내합니다.",toxic:"임상독성학 전문의가 노출력, 수은 화학종, 신경학적 상태 및 치료 위험을 종합 평가합니다. 킬레이트 여부는 개별 결정하며, 기존 신경손상 회복을 보장하지 않습니다.",rehab:"낙상 예방 및 단독 조업·운전 제한을 안내합니다. 신경과·재활·안과·청각 평가와 기능 중심 추적 계획을 마련합니다.",dmsa:"Succimer(DMSA)의 기대 이득과 부작용을 전문가와 평가합니다. 만성 식이 메틸수은 노출에서 일률적 투여 근거가 부족해 이 사례에서는 노출 차단과 추적을 우선하기로 합니다.",bal:"게임의 잘못된 처치 선택입니다. Dimercaprol(BAL)은 유기수은 중독에서 뇌로의 재분포 위험이 있어 피해야 합니다. 이 가상 경로에서 신경학적 악화가 발생합니다.",dialysis:"수은 농도만을 근거로 한 투석은 적절하지 않습니다. 신대체요법의 표준 적응증을 평가하며 시행하지 않습니다.",levo:"Levodopa 치료는 파킨슨병 진단 및 적응증 평가 후 고려합니다. 이번 환자의 증상을 설명할 근거가 부족해 투여 보류.",vit:"비타민 B12 결핍 근거를 평가합니다. 보충만으로 신경학적 증상이 해결되지는 않습니다.",motion:"증상 완화만으로 원인을 치료할 수 없습니다. 졸림 및 활동 안전성을 고려해 약제 사용을 평가합니다.",observe:"추가 노출원 조사가 없으면 노출이 지속될 수 있습니다."};if(t.key==="bal")g.harm=true;log("처치 · "+t.title,msgs[t.key],t.key==="bal"?"alert":"");render();}
+function next(){if(g.ended)return;closeVideo();UGReports.close();if(g.turn===4){release(true);g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="진단과 장기 관리 방침을 제출하세요. 획득한 영상 및 검사 기록을 다시 확인할 수 있습니다.";render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});return;}g.turn++;g.ap=4;g.count=0;g.latest="";release();if(g.turn===4)log("추적 내원",g.t.stop&&g.t.stop<=3?"식단 조정 이후 시간이 경과했습니다. 일부 증상은 남아 있어 추적 평가가 필요합니다.":"이전 식습관이 이어졌습니다. 균형 및 감각 문제가 더 불편해졌습니다.");render();}
+function submitFinal(){if(!g.ended||g.submitted)return;const d=$("guess").value,p=$("plan").value;if(!d||!p){alert("진단과 관리 방침을 선택해 주세요.");return;}g.submitted=true;$("submit").disabled=true;const correct=d==="mercury"&&p==="follow",proof=g.h.has(9)&&g.channel&&done("neuro")&&done("ncs")&&done("blood"),early=g.t.stop&&g.t.stop<=2,managed=g.t.toxic&&g.t.toxic<=3&&g.t.rehab&&g.t.rehab<=3&&done("follow");let out,title,body;
+if(g.harm){out="F";title="잘못된 치료";body="가상의 부적절한 치료 경로에서 신경학적 상태가 악화되었습니다. 전문적인 재평가와 치료가 필요합니다. 모든 중금속 중독에 같은 약제가 적합한 것은 아닙니다.";}
+else if(correct&&proof&&early&&managed){out="A";title="다시 만난 바다";body="치료를 시작한 지 6개월. 혈중 수은 농도는 낮아졌고, 재활로 일상생활 능력도 개선되었습니다. 하지만 손끝의 저림과 주변 시야 저하는 일부 남았습니다. 의료진과 상의한 안전한 범위에서 활동을 재개한 김태성 씨가 오랜만에 영상을 올립니다.\n\n[TIDE · 구독자 여러분, 다시 바다에 나왔습니다.]\n“그동안 걱정해 주셔서 감사합니다. 예전처럼 낚시할 수 있을지는 아직 모르겠습니다.”\n“그래도 바다는 여전히 좋네요.”\n\n채널 소개글이 바뀌었습니다.\n바다가 내어주는 양식에 감사하며 살아갑니다. 이제는 제 건강도 함께 챙기면서 오래도록 바다를 만나고 싶습니다.";}
+else if(correct&&g.t.stop&&g.t.stop>=3){out="B";title="놓쳐버린 시간";body="노출원은 뒤늦게 차단되었지만 신경학적 증상이 남았습니다. 장기 추적과 재활을 이어갑니다.";}
+else if(d==="mercury"){out="C";title="원인을 찾았습니다";body="원인을 의심했지만 진단 근거 또는 치료·추적 계획이 충분하지 않았습니다. 추가 전문진료가 필요하며 회복 정도는 아직 판단하기 어렵습니다.";}
+else{out="D";title="마지막 낚시";body="정확한 원인이 해결되지 않아 증상이 지속됩니다. 김태성 씨는 한동안 촬영을 중단하고 추가 진료를 받기로 합니다.";}
+g.outcome=out;$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("diagnosisForm").classList.add("hidden");$("final").textContent=out==="A"?"최종 진단: 만성 메틸수은 중독\n장기간 편중된 대형 어류 섭취와 신경학적 소견, 전혈 수은 및 화학종 분석이 진단을 뒷받침합니다. 정상에 가까운 NCS·EMG는 검사한 말초신경·근육의 이상 가능성을 낮춥니다. 요중 수은은 유기수은 평가에 제한적입니다. 노출 차단과 전문 치료, 안전관리 및 재활을 통해 추가 손상을 줄이는 것이 중요하며 완전한 신경학적 회복을 보장할 수 없습니다. 역사적 미나마타병과 동일한 공해 사건이 아니라 현대 식이 노출을 각색한 가상 증례입니다.":"";
+$("final").classList.toggle("hidden",out!=="A");window.UGSFX?.ending(out);}
+function actionButton(label,subtitle,cost,disabled,fn){const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;const l=document.createElement("span"),n=document.createElement("strong"),h=document.createElement("small"),v=document.createElement("span");n.textContent=label;h.textContent=subtitle;v.textContent=cost+" AP";v.className="action-cost";l.appendChild(n);l.appendChild(h);b.appendChild(l);b.appendChild(v);b.onclick=fn;return b;}
+function renderActions(){const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";const meter=document.createElement("span");meter.className="case-action-meter";meter.textContent=g.turn+"턴 · "+g.ap+" AP · 검사 "+g.count+"/2";nav.appendChild(meter);
+for(const [k,l] of [["history","문진"],["records","영상·기록"],["test","검사"],["therapy","처치"]]){const b=document.createElement("button");b.textContent=l;b.className=tab===k?"active":"";b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;renderActions();};nav.appendChild(b);}
+$("latestDialogue").textContent=g.latest;$("latestDialogue").classList.toggle("hidden",!g.latest||tab!=="history"||g.ended);if(g.ended)return;
+if(tab==="history")H.forEach((h,i)=>{if(historyVisible(i))a.appendChild(actionButton(h.title,h.q,h.cost??1,!can(h.cost??1)||g.h.has(i),()=>history(i)));});
+if(tab==="records"){if(g.channel)a.appendChild(actionButton("영상 채널 다시 열기","영상 및 댓글 반복 열람",0,false,openVideo));else if(g.h.has(2))a.appendChild(actionButton("환자의 영상 채널 열람","환자의 동의 하에 공개 영상 및 댓글 조사",1,!can(1),unlockChannel));else a.textContent="추가 문진을 통해 열람할 기록을 확보하세요.";}
+if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x.title,x.desc,x.cost??2,!can(x.cost??2,true)||g.x.has(i),()=>study(i)));});
+if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
+function renderBook(){const nav=$("books");nav.innerHTML="";for(const k of Object.keys(BOOK)){const b=document.createElement("button");b.textContent=k;b.className=k===bookTab?"on":"";b.onclick=()=>{bookTab=k;renderBook();};nav.appendChild(b);}$("book").textContent=BOOK[bookTab];}
+function renderEvidence(){const ev=[...g.h].map(i=>H[i].title).concat(g.channel?["공개 영상 채널"]:[],[...g.viewed].map(i=>"영상 · "+V[i].date),g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");}
+function render(){const state=g.harm?"신경학적 악화":g.turn===4?(g.t.stop&&g.t.stop<=3?"추적 진료 · 증상 일부 지속":"추적 진료 · 기능 저하"):"신경학적 평가";
+$("turn").textContent=g.turn+" / 4 · "+TIMES[g.turn-1];$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,n] of [["turnTrack",g.turn],["apTrack",g.ap]])$(id).innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<n?"on":"")+'"></span>').join("");$("status").textContent=g.ended?"진료 종료":state;$("stateDesc").textContent="외래 · 추적 관리";$("statecode").textContent="S"+g.turn+" · "+TIMES[g.turn-1];$("statetitle").textContent=state;$("speech").textContent=g.harm?"손떨림과 균형 장애가 악화되었습니다.":g.turn===4?(g.t.stop&&g.t.stop<=3?"손끝은 아직 저리지만 일상에서 조금씩 나아지고 있어요.":"집에서도 자꾸 넘어질 뻔해요. 촬영을 계속하기 어려워요."):"손이 뜻대로 안 움직이고 손끝이 저려요. 요즘 좀 피곤한가 봐요.";$("statehint").textContent="활력징후는 안정적입니다. 급성 사망 카운트다운 대신 장기 기능 변화와 노출 이력을 평가합니다.";window.UGSFX?.observe(g.turn,76,g.ended);
+$("vitals").innerHTML=[["체온","36.6°C"],["혈압","128/82 mmHg"],["심박수","76 bpm"],["호흡수","16/min"],["SpO₂","99%"],["GCS","15/15"]].map(v=>'<div><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join("");
+const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+TIMES[v.turn-1]+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");renderEvidence();const box=$("reports");box.innerHTML="";for(let i=0;i<g.labs.length;i++){const r=g.labs[i],b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);}if(!g.labs.length)box.textContent="아직 검사하거나 열람한 기록이 없습니다.";$("reopenChannel").classList.toggle("hidden",!g.channel);$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 · "+TIMES[g.turn]+" →";$("next").disabled=g.ended;renderActions();renderBook();}
+$("videoClose").onclick=closeVideo;$("videoPlay").onclick=toggleVideo;$("videoBack").onclick=()=>seekVideo(vt-5);$("videoForward").onclick=()=>seekVideo(vt+5);$("videoSeek").oninput=()=>seekVideo($("videoSeek").value);$("reopenChannel").onclick=openVideo;document.addEventListener("keydown",e=>{if(videoOpened&&e.key==="Escape"){e.preventDefault();closeVideo();}});
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
+$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
+reset();
+</script>
+</body>
+</html>
