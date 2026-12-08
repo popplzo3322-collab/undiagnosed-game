@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미확진 | CASE 020 너(와)의 첫 기억</title>
+<link rel="stylesheet" href="./shared-ui.css?v=3">
+<link rel="stylesheet" href="./case-prologue.css">
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf3fc}
+*{box-sizing:border-box}body{margin:0}button,textarea,select{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:none!important}
+.ug-shell #speech{font-size:14px;line-height:1.9;white-space:pre-wrap}
+.ug-shell #actions .ug-action{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;border-radius:10px;border:1px solid #3d546a;background:#1b3042;color:#eaf3fc;padding:12px;min-height:58px;font-size:13px}
+.ug-shell #actions .ug-action:hover:not(:disabled){border-color:#7abfd0;background:#24485b}
+.ug-action strong{display:block;font-size:13px;line-height:1.6}.ug-action small{display:block;color:#afc3d2;font-size:11px;line-height:1.65;margin-top:3px}
+.ug-action .action-cost{color:#91d9ea;font-size:12px;font-weight:800;white-space:nowrap}
+.ug-shell .ug-bookbody{white-space:pre-wrap}
+.ug-shell .ug-card .note{white-space:pre-wrap;line-height:1.85;background:#1b3244;padding:15px;border-left:3px solid #6bc0d4;border-radius:0 10px 10px 0;margin:11px 0}
+.ug-shell #reports{display:flex;gap:7px;flex-wrap:wrap}
+.ug-shell #reports button{border:1px solid #44667e;color:#dff1fc;background:#22394a;padding:8px 11px;border-radius:9px;font-size:12px}
+.ug-shell #flags{display:flex;gap:6px;flex-wrap:wrap}
+.ug-shell #flags span{font-size:11px;background:#23475b;border-radius:7px;padding:5px 8px;color:#d5eefa}
+.ug-shell #evidence span{display:inline-flex;background:#25465c;border-radius:7px;padding:5px 9px;font-size:11px}
+.ug-shell #journal .entry{white-space:normal}
+.ug-shell #journal .entry p{white-space:pre-wrap}
+.ug-shell .ug-final .ending-text{white-space:pre-wrap;line-height:2;font-size:14px}
+.ug-shell .ug-final .ending-note{font-size:12px;color:#aac5d1;line-height:1.9}
+.ug-shell .final-options{margin:14px 0;max-width:580px;display:grid;gap:10px}
+.ug-shell .final-options select{background:#0e1f2e;color:#ecf7ff;border:1px solid #466782;border-radius:9px;padding:12px}
+.ug-shell .final-options label{font-size:12px;color:#b9d0de}
+.ug-shell .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .track .dot.on{background:#51bfd2}
+.modal{position:fixed;z-index:1800;inset:0;display:grid;place-items:center;padding:15px;background:#02060bd9}
+.modal-box{background:#f7fafc;border:1px solid #c8d9e3;color:#132637;border-radius:15px;max-width:680px;width:100%;max-height:min(88vh,790px);overflow:auto;box-shadow:0 20px 65px #0009}
+.modal-head{background:#e8f0f5;padding:17px 20px;border-bottom:1px solid #c9d8e2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head small{display:block;font-size:11px;color:#486274}.modal-head strong{font-size:16px}
+.modal-head button{background:#fff;color:#263f50;border:1px solid #9aafbc;border-radius:8px;padding:7px 11px}
+.modal-meta{padding:13px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px;background:#f7fafc}
+.modal-meta div{font-size:11px;color:#5c6f7b}.modal-meta strong{display:block;font-size:12px;color:#21394b;margin-top:3px}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px}
+.lab-table th{background:#e8f0f6;color:#3c5767;text-align:left;padding:10px 15px}
+.lab-table td{border-bottom:1px solid #dce5eb;padding:10px 15px}
+.lab-table .abnormal{color:#b33528;font-weight:800}
+.modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
+@media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}}
+
+/* CASE 020 mobile interaction improvements; leave shared cases unchanged. */
+body.case-intro-open{overflow:hidden}
+.ug-shell #actions .ug-action>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.ug-shell #actions .action-cost{flex:0 0 auto}
+.ug-shell #tabs button,.ug-shell .ug-booknav button,.ug-shell .ug-nav .ug-btn,.ug-shell .ug-actions-footer button,.ug-shell .ug-final button,.cover-btn{min-height:44px}
+.ug-shell #reports button{max-width:100%;overflow-wrap:anywhere}
+.ug-shell .final-options select{min-width:0;min-height:48px;font-size:16px}
+.ug-shell .ug-notes{font-size:16px}
+.ug-shell .case-action-meter{flex:1 0 100%;font-size:12px;color:#a5d6e6;font-weight:700;padding:2px 0}
+.ug-shell #latestDialogue{scroll-margin-top:110px;margin:12px 0 0;padding:12px;border-radius:9px;background:#1b3445;border-left:3px solid #71c2d6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85}
+.ug-shell .ug-final #final{margin:16px 0;padding:13px;background:#0e1f2e;border-radius:10px;overflow-wrap:anywhere}
+.ug-shell .ug-final .ending-text{overflow-wrap:anywhere;font-size:15px}
+.ug-shell #journal .entry p{font-size:14px}
+@media(max-width:820px){
+ .ug-shell #actions{max-height:none;overflow:visible;padding:0}
+ .ug-shell #journal{max-height:none;overflow:visible}
+ .ug-shell #tabs{position:sticky;top:0;z-index:4;background:#121f2e;padding:6px 0;margin-bottom:10px}
+ .ug-shell #tabs button{flex:1;min-width:0}
+ .ug-shell .ug-actions-footer{position:sticky;bottom:0;z-index:3;background:#121f2e;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:12px}
+ .ug-shell #actions .ug-action strong{font-size:14px}
+ .ug-shell #actions .ug-action small{font-size:13px}
+ .ug-shell .ug-bookbody{font-size:14px}
+ .ug-shell #reports button{width:100%}
+ .cover{padding:12px;overscroll-behavior:contain}
+ .cover-inner{margin:5px auto 12px;padding:18px}
+ .cover-foot .cover-btn{flex:1 1 130px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:360px){.ug-shell .ug-card{padding:12px}.cover{padding:8px}.cover-inner{padding:15px}.ug-shell #actions .ug-action{padding:10px;gap:8px}}
+
+.ug-shell #tabs{flex-wrap:wrap}.ug-shell #tabs button{white-space:normal;min-width:62px}.ug-shell #turn{font-size:clamp(14px,2.2vw,21px)}
+
+.ug-shell .speaker-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}.ug-shell .speaker-tabs button{min-height:44px;flex:1;border:1px solid #44667e;background:#1b3042;color:#dff1fc;border-radius:8px;padding:8px}.ug-shell .speaker-tabs button.active{background:#315c72;border-color:#86d5e6}.ug-shell .speaker-tabs button:disabled{opacity:.45} #achievement{margin:16px 0;padding:16px;border:1px solid #b99a50;background:#2a2921;border-radius:12px;color:#ffe5a3;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere} .ug-shell #status.critical{color:#ff9292}.ug-shell #status.stable{color:#83d9b0}.case20-en{letter-spacing:.04em;color:#a6cdd8}.case20-organs{display:grid;gap:9px;margin:14px 0}.case20-organ{padding:9px 10px;background:#152535;border-radius:9px}.case20-organ>div:first-child{display:flex;justify-content:space-between;gap:6px;font-size:12px}.case20-organ small{display:block;font-size:11px;color:#bdcbd5;margin:5px 0}.case20-track{height:7px;background:#304253;border-radius:6px;overflow:hidden}.case20-track i{display:block;height:100%;border-radius:6px}.case20-credits{text-align:center;margin:30px auto 16px;background:#0d1715;padding:30px 16px;border-radius:12px;max-width:570px}.case20-credits img{display:block;margin:18px auto 12px;max-width:100%;height:auto}.case20-credits small{display:block;color:#9eb3a5}.case20-credits p:first-child{font-weight:bold;letter-spacing:.17em;font-size:20px}.case20-credits h3{font-size:14px;letter-spacing:.08em}.case20-record{white-space:pre-wrap;line-height:1.85}.case20-credits.reveal{animation:case20-reveal 2.2s ease-out both}@keyframes case20-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.case20-credits.reveal{animation:none}}</style>
+</head>
+<body>
+<section class="cover" id="intro" aria-label="CASE 020 프롤로그"><div class="cover-inner"><small class="cover-kicker">UNDIAGNOSED · SEASON II FINALE / CASE 020</small><h1>너(와)의 첫 기억</h1><p class="case20-en">(Y)our First Memory</p>
+<p>2026년 12월 20일. 크리스마스를 닷새 앞둔 저녁, 한지윤 씨(30세)와 남편 윤재현 씨(32세)는 거실에 작은 트리를 꾸밉니다. 생후 4개월인 첫아이 하늘이와 함께 보낼 첫 크리스마스입니다.</p>
+<blockquote>남편: “여보, 하늘이한테 이 옷 입히고 사진 찍으면 진짜 귀엽겠다.”<br>지윤: “내년에는 걸어 다니면서 트리 다 망가뜨리는 거 아니야?”<br>남편: “그것도 재밌겠다. 내년에는 더 큰 트리 사자.”</blockquote>
+<p>지윤 씨가 웃다가 기침을 합니다. 휴지에는 붉은 피가 묻어 있습니다.</p>
+<blockquote>남편: “당신 또 피 나와? 병원 가보자니까.”<br>지윤: “그러게… 오늘은 머리도 좀 많이 아프네.”</blockquote>
+<p>잠시 후, 지윤 씨는 갑작스러운 심한 두통을 호소하며 쓰러집니다. 전신 경련이 발생하고 남편은 119에 신고합니다.</p>
+<p><b>19:25 응급실</b> · 30세 여성 / 164cm, 52kg · 체온 37.2°C · 혈압 96/62 mmHg · 맥박 132/min · 호흡수 30/min · SpO₂ 89%(실내 공기) · GCS 9/15(E2V2M5, 경련 사이). 반복 경련, 창백한 결막, 혈성 객담.</p>
+<p>4턴 × 6 AP · 검사 최대 2회/턴. 응급진료에서 초기 치료 반응 평가까지 진행합니다. 보호자 구조화 문진 1 AP, 세부 기록 열람 무료.</p><div class="cover-foot"><a class="cover-btn" href="./?cases">전체 사건 목록</a><button type="button" class="cover-btn" id="start">진료 시작 →</button></div></div></section>
+<main class="ug-shell">
+<header class="ug-header">
+ <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 020</div><h1>너(와)의 첫 기억</h1><p class="ug-subtitle">SEASON II · 4턴 · 매 턴 6 AP · 다장기 응급진료 · 최고 난이도</p></div>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
+</header>
+<div class="ug-stats">
+ <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
+ <div class="ug-stat"><small>남은 행동력</small><strong id="ap">6 AP</strong><div class="track" id="apTrack"></div></div>
+ <div class="ug-stat"><small>이번 턴 검사</small><strong id="count">0 / 2</strong></div>
+ <div class="ug-stat"><small>진료 상태</small><strong id="status" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 처치</small></div>
+</div>
+<div class="ug-grid">
+ <section class="ug-card ug-patient">
+  <div class="ug-eyebrow" id="statecode">S1 · 응급실</div>
+  <h2 id="statetitle">의식 저하 및 호흡곤란</h2>
+  <div id="speech" class="note"></div><div id="vitals" class="vitals"></div><div id="organPanel" class="case20-organs" aria-label="장기별 게임 상태"></div>
+  <p class="ug-hint" id="statehint">진료 중 직접 확인한 증상과 검사만 공개됩니다.</p>
+  <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
+ </section>
+ <section class="ug-card ug-actions">
+  <h2>행동 선택</h2><div class="tabs" id="tabs" aria-label="행동 분류"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
+  <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
+ </section>
+ <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><p class="ug-hint">검사 또는 의무기록 열람을 시행한 경우 결과지를 다시 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
+ <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
+ <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진과 의무기록으로 확보한 정보를 비교하세요. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
+ <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">시즌 2 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
+ <section class="ug-final hidden" id="ending">
+   <span class="ug-eyebrow">CASE 020 · 마지막 기록</span><h2 id="endingTitle">너(와)의 첫 기억</h2>
+   <p class="ending-text" id="endingBody"></p>
+   <div class="final-options hidden" id="diagnosisForm">
+    <label for="guess">최종 진단</label>
+    <select id="guess"><option value="">진단 선택</option><option value="stroke">원발성 뇌내출혈과 흡인성 폐렴</option><option value="pe">산후 폐색전증</option><option value="ecl">산후 전자간증·자간증</option><option value="infection">감염성 심내막염과 색전증</option><option value="gt">임신성 융모상피암 및 출혈성 원격 전이</option><option value="lung">원발성 폐암 및 뇌 전이</option><option value="rpo">잔류 임신 조직 및 산후 출혈</option></select>
+    
+<label for="plan">이후 치료 방침</label><select id="plan"><option value="">관리 방침 선택</option><option value="observe">증상 안정 후 일반 외래 추적</option><option value="single">단일 약제 항암치료</option><option value="curative">위험도별 복합항암·공고치료·hCG 추적</option><option value="brain">뇌 병변 국소 치료만 시행</option></select>
+    <button type="button" class="ug-btn-primary" id="submit">최종 소견 제출</button>
+   </div>
+   <div id="final" class="ending-text hidden"></div><div id="achievement" class="hidden" role="status"></div><div id="credits" class="case20-credits hidden"><p>UNDIAGNOSED</p><h3>SEASON II — COMPLETE</h3><p>Thank you for playing.</p><img src="./studio-pinetree-hill.svg" width="250" height="133" alt="Studio Pinetree Hill"><small>© 2026 Studio Pinetree Hill</small></div>
+   <button type="button" class="ug-btn" id="replay">다시 플레이</button>
+  </section>
+</div>
+<p class="ug-footer">본 게임의 인물·검사 수치·치료 반응 및 턴별 결과는 가상입니다. 실제 응급진료를 위한 지침이 아닙니다.</p>
+<div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<div class="modal hidden" id="labmodal" role="dialog" aria-modal="true" aria-labelledby="labtitle">
+ <div class="modal-box">
+  <div class="modal-head"><div><small>UNDIAGNOSED · 가상 임상검사실</small><strong id="labtitle">검사 결과지</strong></div><button id="closeReport" type="button">닫기 ✕</button></div>
+  <div id="labbody"></div>
+ </div>
+</div>
+<script src="./case-reference-season2.js"></script>
+<script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
+<script>
+
+"use strict";
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BOOK=Object.fromEntries(Object.entries(window.caseReference||{}).map(([k,v])=>[k,v.title+"\n\n"+v.body]));
+const TIMES=["12월 20일 19:25 · 초기 소생","12월 20일 · 초기 응급진료","12월 21~22일 · 안정화 및 치료","2027년 1월 초 · 유도치료 후 평가"];
+const pat="한지윤 · 30세 여성",row=(a,b,c="",d="")=>[a,b,c,d];
+const H=[
+["임신·출산 기록","2026년 8월 20일, 임신 39주 자연분만. 첫아이 윤하늘 출생. 분만 기록상 특별한 합병증이나 포상기태 의심 소견 없음."],
+["질 출혈","남편: 출산 후 줄었다가 10월 초부터 간헐적으로 다시 피가 나왔다고 했어요. 생리가 시작된 줄 알았고요."],
+["두통과 경련","남편: 12월 들어 머리가 자주 아프다고 했어요. 17일에는 토하기도 했고 오늘은 갑자기 쓰러져서 온몸이 떨렸어요."],
+["근력 이상","남편: 며칠 전 왼손으로 젖병을 잡다가 떨어뜨렸어요. 잠깐 그러고 말았는데…"],
+["호흡곤란","남편: 11월 중순부터 계단을 조금만 올라가도 숨이 찼어요."],
+["객혈","남편: 12월 초부터 기침할 때 가끔 피가 묻어 나왔어요."],
+["체중과 피로","남편: 출산하고 살이 계속 빠졌어요. 최근에는 식사도 잘 못 했고요."],
+["임신 가능성","남편: 출산 후 새 임신 여부는 확인한 적 없어요. 수유 중이고 생리인지 출혈인지 잘 모르겠다고 했어요."],
+["과거력·가족력","남편: 고혈압이나 당뇨 같은 병은 없었어요. 특별한 가족력도 없습니다."],
+["약물","철분제와 간헐적인 진통제. 항응고제 및 항암치료 이력 없음."],
+["분만 합병증","분만 기록상 태반 만출 완료. 출산 후 경과는 당시 안정적이었음."],
+["최근 생활","남편: 이번 크리스마스에 처음으로 세 식구 사진을 찍기로 했어요. 하늘이가 엄마만 보면 얼마나 잘 웃는데요…"]
+];
+const X=[
+{key:"head",title:"비조영 뇌 CT",desc:"급성 두개내 출혈 및 구조적 병변 확인",cost:1},
+{key:"blood",title:"혈액·응고·수혈 전 검사",desc:"혈구·장기기능·응고·교차시험·젖산",cost:1},
+{key:"hcg",title:"혈청 정량 hCG",desc:"임신 관련 상태 및 비정상 상승 여부 평가",cost:1},
+{key:"body",title:"흉부·복부 CT",desc:"폐 병변, 출혈 및 복부 장기 평가",cost:2},
+{key:"brain",title:"조영증강 뇌 MRI",desc:"혈종의 기저 병변과 추가 병소 평가",cost:2},
+{key:"pelvis",title:"골반 영상 및 산부인과 평가",desc:"초음파·도플러 및 필요한 골반 MRI",cost:1},
+{key:"response",title:"치료 반응 및 전신 상태 평가",desc:"hCG 추세·영상·혈구·장기기능·신경학적 경과",cost:1},
+{key:"culture",title:"혈액배양",desc:"균혈증·감염성 색전 가능성 평가",cost:2,delay:2},
+{key:"echo",title:"심장 초음파",desc:"심기능 및 판막 이상 평가",cost:1},
+{key:"thyroid",title:"갑상선 기능 검사",desc:"빈맥과 체중 감소의 내분비적 원인 평가",cost:1},
+{key:"abg",title:"동맥혈가스 검사",desc:"채혈 당시 산소화와 환기 상태",cost:1}
+];
+const T=[
+{key:"air",title:"기도 확보·경련 응급처치",desc:"산소화·환기·항경련제 및 집중 감시",cost:2},
+{key:"blood",title:"수혈 및 순환 안정화",desc:"활동성 출혈·관류 저하에 대한 응급 대응",cost:2},
+{key:"neuro",title:"신경외과 응급 대응",desc:"두개내 출혈과 뇌압 관리",cost:2},
+{key:"gyn",title:"부인종양 전문의 협진",desc:"임신력·영상·검사 결과와 위험도 종합",cost:1},
+{key:"induct",title:"저강도 유도항암치료",desc:"전문팀의 단계적 항암치료 전략",cost:2},
+{key:"multi",title:"뇌 병변을 고려한 복합항암치료",desc:"전문센터에서 전신 및 중추신경계 치료 계획",cost:3},
+{key:"follow",title:"공고치료 및 장기 추적 계획",desc:"관해 확인·재발 감시·재활과 생식 건강 상담",cost:1},
+{key:"antibiotic",title:"경험적 항균제 치료 검토",desc:"감염성 질환 가능성 평가",cost:1},
+{key:"anticoag",title:"치료용 항응고제 투여 검토",desc:"혈전색전증 가설에 따른 전문팀 평가",cost:2},
+{key:"biopsy",title:"폐 결절 조직검사 의뢰",desc:"조직학적 진단 목적의 침습적 검사",cost:2},
+{key:"single",title:"단일 약제 항암치료 계획",desc:"위험도에 따른 약제 치료 검토",cost:2},
+{key:"direct",title:"즉시 표준 강도 복합항암치료 계획",desc:"초기 유도치료 없이 복합요법 시작 검토",cost:3}
+];
+let g,tab="history",bookTab;
+const time=()=>TIMES[g.turn-1],done=k=>g.labs.some(r=>r.key===k&&r.status==="done"),has=k=>g.labs.some(r=>r.key===k);
+function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function can(c,x=false){return !g.ended&&g.ap>=c&&(!x||g.count<2);}
+function spend(c,x=false){g.ap-=c;g.used+=c;if(x)g.count++;}
+function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:6,count:0,used:0,history:false,h:new Set(),x:new Set(),t:{},labs:[],logs:[],latest:"",ended:false,submitted:false,outcome:null,neuroLate:false,respLate:false,circLate:false,unsafe:new Set(),credits:false};tab="history";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement","credits"])$(k).classList.add("hidden");$("credits").classList.remove("reveal");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","반복 경련과 의식 저하, 저산소증, 관류 저하. 응급팀이 즉시 평가합니다. 응급처치는 확진 검사보다 우선합니다.");render();}
+function interview(){if(g.history||!can(1))return;spend(1);g.history=true;g.h.add(0);g.h.add(1);g.h.add(2);g.h.add(4);g.h.add(5);g.latest=H.filter((_,i)=>g.h.has(i)).map(h=>h[0]+"\n"+h[1]).join("\n\n");log("구조화 보호자 문진","임신·출산 기록, 출혈, 신경계 및 호흡기 증상을 확인했습니다. 세부 진술은 무료로 열람 가능합니다.");render();}
+function readHistory(i){if(!g.history||!H[i])return;if(!g.h.has(i)){g.h.add(i);log("보호자 문진 · "+H[i][0],H[i][1]);}g.latest=H[i][0]+"\n"+H[i][1];render();}
+function stable(){return !!g.t.air&&!!g.t.blood;}
+function testVisible(x){if(x.key==="head")return !!g.t.air&&g.turn<=2;if(x.key==="blood"||x.key==="abg")return g.turn<=3;if(x.key==="response")return g.turn===4;if(x.key==="brain")return done("head")&&!!g.t.neuro&&stable()&&g.turn>=2&&g.turn<=3;if(x.key==="body")return stable()&&g.turn>=2&&g.turn<=3;if(x.key==="pelvis")return stable()&&done("hcg")&&g.turn>=2&&g.turn<=3;if(x.key==="hcg")return g.turn<=3;return stable()&&g.turn<=3;}
+function treatmentVisible(t){switch(t.key){case"air":case"blood":return g.turn<=2;case"neuro":return done("head")&&g.turn<=2;case"gyn":return g.turn<=3&&done("hcg")&&done("pelvis")&&done("brain")&&done("body")&&g.history;case"induct":case"single":case"direct":return !!g.t.gyn&&stable()&&!!g.t.neuro&&g.turn===3;case"multi":return !!g.t.gyn&&g.turn===4&&done("response");case"follow":return !!g.t.gyn&&g.turn===4;case"biopsy":return done("body")&&g.turn<=3;case"anticoag":return g.turn<=2;default:return g.turn<=3;}}
+function figure(kind){
+const svg0='<svg viewBox="0 0 360 220" role="img" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="220" rx="8" fill="#101820"/>';
+if(kind==="head"||kind==="brain"){return svg0+'<ellipse cx="180" cy="108" rx="100" ry="89" fill="#c7cdd0"/><ellipse cx="180" cy="108" rx="91" ry="80" fill="#747e85"/><path d="M180 30V185 M164 91 Q147 111 165 132 M196 91 Q214 111 195 132" stroke="#353f49" stroke-width="4" fill="none"/><ellipse cx="125" cy="76" rx="34" ry="28" fill="#9da4a7"/><ellipse cx="125" cy="76" rx="22" ry="20" fill="#e3e5e6"/>'+(kind==="brain"?'<circle cx="229" cy="144" r="10" fill="#dce1e4" stroke="#aebac5" stroke-width="4"/><circle cx="125" cy="76" r="26" fill="none" stroke="#eef1f4" stroke-width="3"/>':'')+'<g fill="#dbe4e9" font-size="12"><text x="25" y="28">R</text><text x="320" y="28">L</text><text x="180" y="210" text-anchor="middle">'+(kind==="head"?"비조영 CT · 축상면 모식도":"조영 MRI · 병변 위치 모식도")+'</text></g></svg>';}
+if(kind==="body"){return svg0+'<ellipse cx="180" cy="105" rx="145" ry="88" fill="#77818a"/><path d="M150 35 C70 16 52 80 61 136 Q70 181 142 176 L153 120Z M210 35 C290 16 308 80 299 136 Q290 181 218 176 L207 120Z" fill="#202a34"/><ellipse cx="180" cy="115" rx="28" ry="42" fill="#a2aab0"/><g fill="#cbd3d9"><circle cx="104" cy="69" r="16"/><circle cx="85" cy="130" r="8"/><circle cx="133" cy="149" r="9"/><circle cx="248" cy="61" r="10"/><circle cx="272" cy="118" r="18"/><circle cx="230" cy="150" r="7"/></g><g fill="#dbe4e9" font-size="12"><text x="25" y="25">R</text><text x="320" y="25">L</text><text x="180" y="208" text-anchor="middle">폐 병변 위치 · 여러 단면 통합 모식도</text></g></svg>';}
+return svg0+'<path d="M125 48 Q180 20 235 48 Q250 95 213 143 L191 177 H169 L147 143 Q110 95 125 48Z" fill="#727d89" stroke="#b2bcc6" stroke-width="3"/><ellipse cx="177" cy="91" rx="43" ry="35" fill="#b7a2a4"/><path d="M145 85L205 103 M156 60L195 119 M159 106L201 75" stroke="#d8a2a2" stroke-width="3"/><text x="180" y="207" text-anchor="middle" font-size="12" fill="#e3eaf0">골반 병변 · 교육용 모식도</text></svg>';
+}
+function data(k){
+if(k==="head")return {rows:[row("우측 전두엽","약 3 cm 뇌내 혈종","주변 부종"),row("정중선","경미한 이동","기저 병변 평가 필요"),row("뇌실","급성 수두증 없음","신경외과 긴급 평가")],figure:figure(k),figureLabel:"비조영 뇌 CT 개념도",note:"교육용 모식도이며 실제 환자 영상이 아닙니다. 영상 확인과 동시에 신경외과에 긴급 연락합니다. 안정화 이후 기저 병변을 평가합니다."};
+if(k==="blood"){const post=!!g.t.blood;return {rows:[row("WBC","12,800 /μL","4,000–10,000","HIGH"),row("Hb",post?"8.2 g/dL (수혈 후)":"6.8 g/dL","12–16","LOW"),row("Hct",post?"25.6%":"21.4%","36–46","LOW"),row("MCV","76 fL","80–100","LOW"),row("PLT","286,000 /μL","150,000–400,000"),row("PT-INR","1.13","0.8–1.2"),row("Fibrinogen","310 mg/dL","200–400"),row("Cr","0.78 mg/dL","0.5–1.1"),row("AST / ALT","32 / 24 U/L","0–40"),row("Na / K","137 / 3.9 mmol/L","135–145 / 3.5–5.1"),row("Glucose","108 mg/dL","비공복"),row("Lactate",post?"2.5 mmol/L":"3.4 mmol/L","0.5–2.0","HIGH"),row("혈액형·교차시험","응급 혈액은행 연계","응급 수혈 지연 금지")],note:post?"처치 후 채혈 결과. 응급 수혈 전 확보한 초기 검체의 기록은 처치 기록에 포함됩니다.":"중증 빈혈과 관류 저하를 확인합니다. 출혈 원인 평가와 소생을 병행합니다."};}
+if(k==="hcg")return {rows:[row("Serum quantitative hCG","486,200 mIU/mL","비임신 일반적 <5","HIGH"),row("고농도 검체 확인","희석 재검 결과 일치","검사실 확인 완료")],note:"임신, 임신 관련 질환 및 일부 종양 등에서 상승할 수 있습니다. 임신력·골반 영상·다른 장기 병변과 함께 해석합니다."};
+if(k==="body")return {rows:[row("폐","양측 결절 6개, 1.2–3.8 cm","일부 주변 간유리음영·출혈 의심"),row("폐·종격동","원발성 단일 종괴 뚜렷하지 않음","다발성 병변 감별"),row("간·복부 장기","뚜렷한 추가 원격 병변 없음","골반은 별도 평가")],figure:figure(k),figureLabel:"흉부 CT 통합 모식도",note:"실제 영상 아님. 일반 조영 CT는 폐동맥 전용 검사를 대체하지 않습니다. 활동성 출혈이 있어 항응고 전 전문 평가가 필요합니다."};
+if(k==="brain")return {rows:[row("우측 전두엽","출혈성 조영증강 종괴","혈종 주변 부종"),row("좌측 두정엽","별도 조영증강 병변","다발성 병변"),row("판독","출혈성 전이성 병변 의심","원발 부위 평가 필요")],figure:figure(k),figureLabel:"조영 MRI 위치 모식도",note:"실제 영상이 아닙니다. 원발 종양 종류는 영상만으로 확정하지 않습니다."};
+if(k==="pelvis")return {rows:[row("자궁","5.8 cm 고혈관성 종괴","근층 침범 의심"),row("초음파","정상 임신낭 확인되지 않음","부속기 및 임신 가능성 전문 평가"),row("도플러·MRI","풍부한 혈류 및 이질적인 병변","침습적 검사 시 출혈 위험")],figure:figure(k),figureLabel:"골반 영상 모식도",note:"산부인과 전문 평가에서 현재 정상 자궁내·외 임신에 합당한 소견은 확인되지 않습니다. 영상·임신력·hCG를 종합합니다. 자궁 고혈관성 병변의 맹목적 소파술은 피합니다."};
+if(k==="response"){const good=!!g.t.induct;return {rows:[row("hCG",good?"86,400 mIU/mL":"지속 고농도","치료 반응은 연속 추세로 평가","HIGH"),row("Hb",g.t.blood?"9.1 g/dL":"빈혈 지속","12–16","LOW"),row("혈구·장기기능",good?"집중 감시하에 다음 치료 가능":"전문 재평가 필요","치료 관련 독성 감시"),row("뇌 영상",g.t.neuro?"혈종 안정, 종괴 잔존":"출혈 경과 추가 관리","신경학적 재평가"),row("폐 병변",good?"일부 감소, 병변 잔존":"지속","전신 치료 필요"),row("신경 기능",g.neuroLate||g.respLate?"근력 저하 및 재활 필요":"각성 및 호흡 안정, 재활 평가","치료 및 경과에 따라 변동")],note:"가상 2주 시점 결과. hCG는 아직 정상화되지 않았습니다. 유도치료 이후 전문팀이 본 치료를 계획합니다. 관해나 완치를 의미하지 않습니다."};}
+if(k==="culture")return {rows:[row("혈액배양","현재까지 성장 없음","최종 배양 및 임상 판단 필요")],note:"음성 결과만으로 감염을 배제하지 않습니다."};
+if(k==="echo")return {rows:[row("LVEF","62%","좌심실 수축 기능 보존"),row("판막","뚜렷한 증식물 없음","필요 시 추가 평가")]};
+if(k==="thyroid")return {rows:[row("TSH","0.18 mIU/L","0.4–4.0","LOW"),row("Free T4","1.6 ng/dL","검사실 정상 상한 부근")],note:"매우 높은 hCG는 갑상선 자극과 연관될 수 있으나 이 결과만으로 갑상선 폭풍을 확정하지 않습니다."};
+if(k==="abg"){let a=!!g.t.air;return {rows:[row("pH",a?"7.39":"7.33","7.35–7.45"),row("PaCO₂",a?"39":"32","35–45 mmHg"),row("PaO₂",a?"105":"56","산소 조건에 따라 해석"),row("HCO₃⁻",a?"23":"17","22–26 mmol/L")],note:a?"기도 확보 및 산소 보조 중.":"실내 공기, 경련 사이 채혈."};}return {rows:[]};}
+function addReport(key,title,d,sample="임상 기록",delay=0){if(has(key))return;g.labs.push({key,title,patient:pat,sample,time:time(),taken:g.turn,status:delay?"pending":"done",ready:Math.min(4,g.turn+delay),...(delay?{note:"결과 회신 대기 중.",answer:d}:d)});}
+function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
+function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true);g.x.add(i);addReport(x.key,x.title,data(x.key),["blood","hcg","thyroid","culture"].includes(x.key)?"혈액":x.key==="abg"?"동맥혈":"영상·임상 평가",x.delay||0);log("검사 · "+x.title,x.delay?"전문검사 의뢰, 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
+function release(force=false){for(const r of g.labs)if(r.status==="pending"&&(force||g.turn>=r.ready)){Object.assign(r,r.answer,{status:"done"});delete r.answer;log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.");}}
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;
+const messages={
+air:"응급팀이 산소 공급, 정맥 벤조디아제핀(로라제팜 등)으로 진행성 경련을 중단하고, 기도 보호가 불충분해 기관삽관·인공호흡기 치료를 시행합니다. 레비티라세탐 등 후속 항경련제를 전문팀이 검토합니다. 산소화·혈압·혈당·신경 상태를 연속 평가합니다.",
+blood:"활동성 출혈과 관류 저하에 대응해 정맥로 확보, 응급 혈액은행 연계, 농축적혈구 수혈 및 반복 혈액·응고 검사, 출혈원 평가를 병행합니다. 필요한 응급 수혈은 교차시험 결과를 기다리지 않습니다. 산부인과에서 질 출혈을 평가하며 지속 출혈 시 중재적 지혈을 준비합니다. 수액 과부하를 피하며 관류와 산소화를 평가합니다.",
+neuro:"뇌 CT 확인 직후 긴급 연락한 신경외과가 이어서 두개내압·출혈을 평가합니다. 머리 올림, 산소화 및 관류 유지, 필요 시 고삼투압 치료와 응급 혈종 제거 등 전문 대응을 시행합니다. 이 가상 환자에서는 혈종 안정과 뇌압 관리에 성공했습니다. 종양 진단 목적의 무리한 생검과 생명구조 수술은 구분합니다.",
+gyn:"부인종양 전문센터에서 임신력·hCG·영상 및 현재 정상 임신 배제 평가를 종합합니다. 출혈 위험 때문에 불필요한 전이 병변 생검을 피하고 임상 진단을 내립니다. FIGO IV기, 위험도 15점, 초고위험군으로 분류합니다. 다발성 출혈성 병변과 높은 종양 부담 때문에 초기 치료 합병증을 고려해야 합니다. 전문의가 위험도 점수를 산정했으며 플레이어가 계산할 필요는 없습니다.",
+induct:"전문센터에서 저강도 에토포사이드·시스플라틴(EP) 유도항암치료를 시작합니다. 이 환자는 약 2주간 주기적 평가를 받으며 출혈, 종양 붕괴, 골수억제, 신장 및 전해질 이상을 감시합니다. 초기 안정화 후 뇌 병변을 고려한 복합치료로 전환할 계획입니다.",
+multi:"치료 반응 및 장기 기능을 확인하고 전문팀이 뇌 전이에 맞춘 복합요법(예: 중추신경계 침투를 고려한 메토트렉세이트 포함 EMA/EP 계열)을 선택합니다. 약제·용량·시점은 전문센터에서 개별 결정합니다. 유도치료 후 전환이 이루어졌다면 계속 치료하며, 유도치료를 누락했다면 위험을 재평가하여 계획을 보완합니다.",
+follow:"연속 hCG 정상화 및 영상·임상 반응을 확인할 때까지 치료를 지속하고, 초고위험군에 맞는 추가 공고요법을 계획합니다. 이후 정기 hCG 추적, 피임·향후 임신 상담, 치료 독성 및 신경 재활, 가족 지원을 시행합니다. 관해 이후에도 추적이 필요합니다.",
+antibiotic:"감염성 원인에 대한 평가를 요청합니다. 감염 증거 및 중증도에 따라 항균제 적응증을 전문팀이 판단하며, 현재의 응급처치와 출혈 평가를 대신하지 않습니다.",
+anticoag:"치료용 항응고제 요청은 활동성 두개내·기타 출혈 위험 때문에 전문팀에서 보류합니다. 혈전색전증의 객관적 근거와 출혈 위험을 먼저 평가합니다.",
+biopsy:"폐 결절의 침습적 생검 의뢰가 접수되었지만 다발성 출혈성 고혈관성 병변 가능성 때문에 중재팀이 시행을 보류하고 비침습적 진단과 전문 협진을 권고합니다.",
+single:"단일 약제 항암치료 요청은 현재 초고위험 분류에 맞지 않아 전문센터가 시행을 보류하고 치료 전략을 재논의합니다.",
+direct:"초기 유도치료 없이 표준 강도 복합항암을 요청했으나 출혈 및 종양 붕괴 위험이 커 전문팀이 시작을 보류하고 치료 전략을 재논의합니다."
+};log("처치 · "+t.title,messages[t.key]);if(t.key==="blood"&&!done("blood"))log("응급 혈액은행","응급 수혈 전 가능한 검체를 채취했습니다. 초기 Hb 6.8 g/dL; 처치와 정식 검사 기록을 병행합니다.");if(t.key==="gyn")addReport("consult","부인종양 협진 회신",{rows:[row("FIGO 병기","IV","뇌 원격 병변"),row("위험도","15점 · 초고위험군","전문의 산정, 2026 분류"),row("임상 진단","임신성 영양막종양, 융모상피암 가능성 높음","임신력·hCG·영상 종합"),row("치료 전략","초기 출혈·종양 부담 고려","전문센터 단계적 항암치료")],note:"정확한 위험도 계산은 요구하지 않습니다. 확정 조직학적 아형은 생검 없이 임상적으로 판단한 가상 사례입니다."});if(["anticoag","biopsy","single","direct"].includes(t.key))g.unsafe.add(t.key);render();}
+function finish(out,title,body){g.ended=true;g.submitted=true;g.outcome=out;$("ending").classList.remove("hidden");$("diagnosisForm").classList.add("hidden");$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("final").classList.toggle("hidden",out!=="A");$("final").textContent=out==="A"?"최종 임상 진단: 임신성 융모상피암을 강하게 시사하는 초고위험 임신성 영양막종양(FIGO IV기, 15점), 출혈성 뇌 및 폐 전이, 자궁 출혈과 중증 빈혈.\n응급 기도·경련·순환 및 두개내 출혈 관리 후, 전문센터에서 저강도 EP 유도치료와 뇌 전이를 고려한 복합항암·공고치료를 시행했습니다. 가상 경과상 연속 hCG 정상화 및 임상적 관해에 도달했습니다. 조직학적 확진을 위해 고위험 병변을 무리하게 생검하지 않았으며 실제 환자에서는 전문의 판단이 필요합니다.":"";
+if(out==="A"){$("achievement").textContent="♥ ACHIEVEMENT UNLOCKED\n네가 태어나던 날, 엄마의 세상이 시작되었단다.\nThe day you were born, my world began.\n\n이제 두 사람은 함께 기억할 내일을 맞이합니다.";$("achievement").classList.remove("hidden");$("credits").classList.remove("hidden");$("credits").classList.add("reveal");try{window.localStorage?.setItem("undiagnosed.achievement.case020.firstmemory","1");}catch(e){}g.credits=true;window.UGFinaleMusic?.play?.("our-first-memory");}else{$("achievement").classList.add("hidden");$("credits").classList.add("hidden");}window.UGSFX?.ending(out);render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});}
+function next(){if(g.ended)return;UGReports.close();
+if(g.turn===1){if(!g.t.air){g.respLate=true;log("호흡·신경 응급 악화","반복 경련 및 저산소증이 지속됩니다. 즉시 기도 보호와 경련 조절이 필요합니다.","alert");}if(!g.t.blood){g.circLate=true;log("순환 악화","출혈과 빈혈에 대한 소생이 지연되어 관류 저하가 진행합니다.","alert");}}
+if(g.turn===2){if(!g.t.air||!g.t.blood||!g.t.neuro){finish("F","사진 속의 기억","중대한 출혈과 반복되는 경련, 저산소증 또는 순환부전에 대한 초기 대응이 충분히 이루어지지 않았습니다. 이 가상 경과에서 응급 전문팀의 소생에도 회복하지 못했습니다.\n\n크리스마스트리 옆에 놓인 세 식구의 사진 예약표. 하늘이는 아직 그날을 기억할 수 없습니다.");return;}g.neuroLate=!done("head")||g.respLate||g.circLate;}
+if(g.turn===4){release(true);g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="진단과 이후 치료 전략을 선택하세요. 회신된 검사·협진 결과를 다시 확인할 수 있습니다.";render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});return;}
+g.turn++;g.ap=6;g.count=0;g.latest="";release();if(g.turn===2)log("초기 응급진료","응급팀의 소생과 신경외과 대응을 같은 초기 진료 시간대에서 병행합니다. 검사 이외의 진료도 계속됩니다.");if(g.turn===3)log("안정화 이후","신경·호흡·순환을 집중 감시하며 기저 질환의 원인을 종합합니다.");if(g.turn===4)log("약 2주 후",g.t.induct?"유도항암치료 후 치료 반응을 평가합니다.":"원인 치료 전략이 확립되지 않았거나 지연되었습니다. 전문팀 재평가가 필요합니다.");tab=g.turn===4?"test":!stable()?"therapy":tab;render();}
+function submitFinal(){if(!g.ended||g.submitted)return;const d=$("guess").value,p=$("plan").value;if(!d||!p){alert("진단과 이후 치료 방침을 선택해 주세요.");return;}
+const early=g.t.air===1&&g.t.blood===1&&g.t.neuro<=2,proof=g.history&&["head","blood","hcg","body","brain","pelvis","consult","response"].every(done),therapy=g.t.induct===3&&g.t.multi===4&&g.t.follow===4;
+if(d==="gt"&&p==="curative"&&early&&proof&&therapy)finish("A","함께 맞이한 첫 생일","2027년 8월 20일.\n\n길었던 항암치료를 마친 지윤 씨는 관해 상태에서 정기 추적관찰을 받고 있습니다. 오늘은 하늘이의 첫 번째 생일입니다.\n\n남편이 작은 케이크에 초 하나를 꽂습니다.\n남편: 여보, 사진 찍자. 하늘아, 여기 봐야지.\n\n하늘이는 카메라 대신 엄마를 바라봅니다.\n하늘: 엄… 마.\n\n지윤 씨는 잠시 움직이지 못합니다.\n지윤: 여보… 방금 들었어?\n남편: 응.\n\n지윤 씨는 아이를 품에 안습니다.");
+else if(g.respLate||g.circLate||g.neuroLate)finish("C","다시 너를 안을 수 있도록","응급 위기는 넘겼지만 초기 저산소증·관류 저하와 뇌 병변의 영향으로 장기간 신경학적 재활이 필요한 가상 경과입니다. 전문팀은 종양 치료와 재활을 이어갑니다.\n\n하늘이의 사진을 바라보며 지윤 씨는 조금씩 움직임을 되찾기 위한 훈련을 시작합니다.");
+else finish("B","조금 더 기다려 줘","초기 생명 위기는 넘겼습니다. 그러나 원인 규명 또는 적절한 단계적 항암·추적 계획이 충분하지 않아 전문센터에서 치료를 보완하며 추가 평가와 치료가 필요합니다. 이 경로에서도 관해 가능성은 남아 있습니다.\n\n남편은 하늘이의 사진을 보여줍니다. 지윤 씨는 사진을 오래 바라봅니다.")}
+function actionButton(label,sub,cost,disabled,fn){const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;const l=document.createElement("span"),n=document.createElement("strong"),h=document.createElement("small"),v=document.createElement("span");n.textContent=label;h.textContent=sub;v.textContent=cost===0?"무료":cost+" AP";v.className="action-cost";l.appendChild(n);l.appendChild(h);b.appendChild(l);b.appendChild(v);b.onclick=fn;return b;}
+function renderActions(){const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";const m=document.createElement("span");m.className="case-action-meter";m.textContent=g.turn+"턴 · "+g.ap+" AP · 검사 "+g.count+"/2";nav.appendChild(m);for(const [k,l] of [["history","문진"],["test","검사·진찰"],["therapy","처치·협진"]]){const b=document.createElement("button");b.textContent=l;b.className=tab===k?"active":"";b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;renderActions();};nav.appendChild(b);}
+$("latestDialogue").textContent=g.latest;$("latestDialogue").classList.toggle("hidden",!g.latest||tab!=="history");if(tab==="history"){if(!g.history&&!g.ended)a.appendChild(actionButton("보호자 구조화 문진","임신·출산 및 주요 증상의 시간 흐름 확인",1,!can(1),interview));if(g.history)H.forEach((h,i)=>a.appendChild(actionButton(h[0],g.h.has(i)?"기존 기록 재열람":"세부 진술 추가 확인",0,false,()=>readHistory(i))));}
+if(g.ended)return;if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x.title,x.desc,x.cost,!can(x.cost,true)||g.x.has(i),()=>study(i)));});if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
+function renderBook(){const nav=$("books");nav.innerHTML="";for(const k of Object.keys(BOOK)){const b=document.createElement("button");b.textContent=k;b.className=k===bookTab?"on":"";b.onclick=()=>{bookTab=k;renderBook();};nav.appendChild(b);}$("book").textContent=BOOK[bookTab]||"참고서를 불러오지 못했습니다.";}
+function render(){const a=!!g.t.air,b=!!g.t.blood,n=!!g.t.neuro,dead=g.outcome==="F";$("turn").textContent=g.turn+" / 4 · "+time();$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,len,v] of [["turnTrack",4,g.turn],["apTrack",6,g.ap]])$(id).innerHTML=Array.from({length:len},(_,i)=>'<span class="dot '+(i<v?"on":"")+'"></span>').join("");const state=dead?"소생 실패":a&&b&&n?"집중치료 · 원인 평가":a&&b?"초기 소생 중":"응급 안정화 필요";$("status").textContent=g.ended?"진료 종료":state;$("status").classList.toggle("critical",!(a&&b&&n)&&!g.ended);$("status").classList.toggle("stable",a&&b&&n&&!g.ended);$("stateDesc").textContent="신경 · 호흡 · 순환";$("statecode").textContent="S"+g.turn+" · "+time();$("statetitle").textContent=state;$("speech").textContent=dead?"소생술 종료.":!a?"환자는 경련 사이에도 의식이 저하되어 정상적인 문진이 불가능합니다. 남편이 응급실에 함께 있습니다.":g.turn===4?"각성 및 신경 기능을 반복 평가하고 있습니다. 보호자 문진 기록을 다시 확인할 수 있습니다.":"기도 보호 및 집중 감시 중입니다. 현재 음성 문진 대신 보호자 진술을 확인할 수 있습니다.";$("statehint").textContent="응급처치는 검사 결과를 기다리지 않습니다. 장기 상태 표시는 실제 임상 점수가 아닌 게임용 지표입니다.";
+const vit=["37.2°C",b?"112/72 mmHg":g.circLate?"82/51 mmHg":"96/62 mmHg",b?"102 bpm":"132 bpm",a?(g.turn===4?"자발호흡 평가":"기계환기"):"30/min",a?"97% (보조)":g.respLate?"84% (실내 공기)":"89% (실내 공기)",a?(g.turn===4?"신경학적 재평가":"E/V/M 삽관·진정 영향"):"9/15 (E2V2M5)"];$("vitals").innerHTML=dead?'<div><small>상태</small><b>소생 실패</b></div>':["체온","혈압","심박수","호흡수","SpO₂","GCS"].map((k,i)=>'<div><small>'+k+'</small><b>'+vit[i]+'</b></div>').join("");const organ=[["신경계",n?(g.neuroLate?58:76):a?43:g.respLate?15:30,n?"두개내 출혈 관리·신경 평가":"경련·의식 저하"],["호흡기계",a?78:g.respLate?17:40,a?"기도 및 산소화 보조":"저산소증·혈성 객담"],["순환계",b?76:g.circLate?19:45,b?"수혈 및 관류 관리":"빈혈·관류 저하"]];if(g.t.gyn)organ.push(["종양 관련 상태",g.t.multi?70:g.t.induct&&g.turn===4?55:25,g.t.multi?"복합치료 계획":g.t.induct?"유도치료·반응 평가":"전문 치료 필요"]);$("organPanel").innerHTML=organ.map(([k,v,d])=>{v=dead?0:v;return '<div class="case20-organ"><div><b>'+esc(k)+'</b><span>'+(dead?"소생 실패":v<50?"위험":v<70?"집중 관리":"안정화 중")+'</span></div><small>'+esc(d)+'</small><div class="case20-track"><i style="width:'+v+'%;background:'+(v<50?"#c7656e":v<70?"#c6a16a":"#69ad98")+'"></i></div></div>';}).join("");window.UGSFX?.observe(g.turn,b?102:132,g.ended);
+const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+esc(v.time)+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");const ev=[...g.h].map(i=>H[i][0]).concat(g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});if(!g.labs.length)box.textContent="아직 확보한 검사 및 의무기록이 없습니다.";$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
+</script>
+</body>
+</html>
