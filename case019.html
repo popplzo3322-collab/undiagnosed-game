@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미확진 | CASE 019 소는 누가 키워?</title>
+<link rel="stylesheet" href="./shared-ui.css?v=3">
+<link rel="stylesheet" href="./case-prologue.css">
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf3fc}
+*{box-sizing:border-box}body{margin:0}button,textarea,select{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:none!important}
+.ug-shell #speech{font-size:14px;line-height:1.9;white-space:pre-wrap}
+.ug-shell #actions .ug-action{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;border-radius:10px;border:1px solid #3d546a;background:#1b3042;color:#eaf3fc;padding:12px;min-height:58px;font-size:13px}
+.ug-shell #actions .ug-action:hover:not(:disabled){border-color:#7abfd0;background:#24485b}
+.ug-action strong{display:block;font-size:13px;line-height:1.6}.ug-action small{display:block;color:#afc3d2;font-size:11px;line-height:1.65;margin-top:3px}
+.ug-action .action-cost{color:#91d9ea;font-size:12px;font-weight:800;white-space:nowrap}
+.ug-shell .ug-bookbody{white-space:pre-wrap}
+.ug-shell .ug-card .note{white-space:pre-wrap;line-height:1.85;background:#1b3244;padding:15px;border-left:3px solid #6bc0d4;border-radius:0 10px 10px 0;margin:11px 0}
+.ug-shell #reports{display:flex;gap:7px;flex-wrap:wrap}
+.ug-shell #reports button{border:1px solid #44667e;color:#dff1fc;background:#22394a;padding:8px 11px;border-radius:9px;font-size:12px}
+.ug-shell #flags{display:flex;gap:6px;flex-wrap:wrap}
+.ug-shell #flags span{font-size:11px;background:#23475b;border-radius:7px;padding:5px 8px;color:#d5eefa}
+.ug-shell #evidence span{display:inline-flex;background:#25465c;border-radius:7px;padding:5px 9px;font-size:11px}
+.ug-shell #journal .entry{white-space:normal}
+.ug-shell #journal .entry p{white-space:pre-wrap}
+.ug-shell .ug-final .ending-text{white-space:pre-wrap;line-height:2;font-size:14px}
+.ug-shell .ug-final .ending-note{font-size:12px;color:#aac5d1;line-height:1.9}
+.ug-shell .final-options{margin:14px 0;max-width:580px;display:grid;gap:10px}
+.ug-shell .final-options select{background:#0e1f2e;color:#ecf7ff;border:1px solid #466782;border-radius:9px;padding:12px}
+.ug-shell .final-options label{font-size:12px;color:#b9d0de}
+.ug-shell .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .track .dot.on{background:#51bfd2}
+.modal{position:fixed;z-index:1800;inset:0;display:grid;place-items:center;padding:15px;background:#02060bd9}
+.modal-box{background:#f7fafc;border:1px solid #c8d9e3;color:#132637;border-radius:15px;max-width:680px;width:100%;max-height:min(88vh,790px);overflow:auto;box-shadow:0 20px 65px #0009}
+.modal-head{background:#e8f0f5;padding:17px 20px;border-bottom:1px solid #c9d8e2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head small{display:block;font-size:11px;color:#486274}.modal-head strong{font-size:16px}
+.modal-head button{background:#fff;color:#263f50;border:1px solid #9aafbc;border-radius:8px;padding:7px 11px}
+.modal-meta{padding:13px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px;background:#f7fafc}
+.modal-meta div{font-size:11px;color:#5c6f7b}.modal-meta strong{display:block;font-size:12px;color:#21394b;margin-top:3px}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px}
+.lab-table th{background:#e8f0f6;color:#3c5767;text-align:left;padding:10px 15px}
+.lab-table td{border-bottom:1px solid #dce5eb;padding:10px 15px}
+.lab-table .abnormal{color:#b33528;font-weight:800}
+.modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
+@media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}}
+
+/* CASE 019 mobile interaction improvements; leave shared cases unchanged. */
+body.case-intro-open{overflow:hidden}
+.ug-shell #actions .ug-action>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.ug-shell #actions .action-cost{flex:0 0 auto}
+.ug-shell #tabs button,.ug-shell .ug-booknav button,.ug-shell .ug-nav .ug-btn,.ug-shell .ug-actions-footer button,.ug-shell .ug-final button,.cover-btn{min-height:44px}
+.ug-shell #reports button{max-width:100%;overflow-wrap:anywhere}
+.ug-shell .final-options select{min-width:0;min-height:48px;font-size:16px}
+.ug-shell .ug-notes{font-size:16px}
+.ug-shell .case-action-meter{flex:1 0 100%;font-size:12px;color:#a5d6e6;font-weight:700;padding:2px 0}
+.ug-shell #latestDialogue{scroll-margin-top:110px;margin:12px 0 0;padding:12px;border-radius:9px;background:#1b3445;border-left:3px solid #71c2d6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85}
+.ug-shell .ug-final #final{margin:16px 0;padding:13px;background:#0e1f2e;border-radius:10px;overflow-wrap:anywhere}
+.ug-shell .ug-final .ending-text{overflow-wrap:anywhere;font-size:15px}
+.ug-shell #journal .entry p{font-size:14px}
+@media(max-width:820px){
+ .ug-shell #actions{max-height:none;overflow:visible;padding:0}
+ .ug-shell #journal{max-height:none;overflow:visible}
+ .ug-shell #tabs{position:sticky;top:0;z-index:4;background:#121f2e;padding:6px 0;margin-bottom:10px}
+ .ug-shell #tabs button{flex:1;min-width:0}
+ .ug-shell .ug-actions-footer{position:sticky;bottom:0;z-index:3;background:#121f2e;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:12px}
+ .ug-shell #actions .ug-action strong{font-size:14px}
+ .ug-shell #actions .ug-action small{font-size:13px}
+ .ug-shell .ug-bookbody{font-size:14px}
+ .ug-shell #reports button{width:100%}
+ .cover{padding:12px;overscroll-behavior:contain}
+ .cover-inner{margin:5px auto 12px;padding:18px}
+ .cover-foot .cover-btn{flex:1 1 130px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:360px){.ug-shell .ug-card{padding:12px}.cover{padding:8px}.cover-inner{padding:15px}.ug-shell #actions .ug-action{padding:10px;gap:8px}}
+
+.ug-shell #tabs{flex-wrap:wrap}.ug-shell #tabs button{white-space:normal;min-width:62px}.ug-shell #turn{font-size:clamp(14px,2.2vw,21px)}
+
+.ug-shell .speaker-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}.ug-shell .speaker-tabs button{min-height:44px;flex:1;border:1px solid #44667e;background:#1b3042;color:#dff1fc;border-radius:8px;padding:8px}.ug-shell .speaker-tabs button.active{background:#315c72;border-color:#86d5e6}.ug-shell .speaker-tabs button:disabled{opacity:.45} #achievement{margin:16px 0;padding:16px;border:1px solid #b99a50;background:#2a2921;border-radius:12px;color:#ffe5a3;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere} .ug-shell #status.critical{color:#ff9292}.ug-shell #status.stable{color:#83d9b0}</style>
+</head>
+<body>
+<section class="cover" id="intro" aria-label="CASE 019 프롤로그"><div class="cover-inner">
+<small class="cover-kicker">UNDIAGNOSED · 미확진 / CASE 019</small><h1>소는 누가 키워?</h1>
+<p>2026년 9월 15일 새벽 4시 30분. 30년 경력의 낙농업자 박만식 씨(58세)는 오늘도 착유장에서 하루를 시작합니다. 젖소 약 80두를 아내 최정숙 씨(56세), 축산학과를 졸업한 아들 박성민 씨(29세)와 돌보고 있습니다.</p>
+<blockquote>아들: “아버지, 개체별 유량과 발정 기록도 전산으로 관리해야죠.”<br>박만식: “이놈아! 내가 소 키운 세월이 네 나이보다 길어!”<br>아내: “당신 요즘 몸도 안 좋은데 성민이한테 좀 맡겨요.”<br>박만식: “내가 쉬면 소는 누가 키워!”</blockquote>
+<p>그날 아침, 착유기를 제대로 잡지 못하고 눈앞의 물체가 두 개로 보이기 시작했습니다. 아들에게 소리를 지르려 했지만 발음조차 제대로 나오지 않았습니다. 가족들의 성화에 못 이겨 응급실을 방문합니다.</p>
+<blockquote>“그냥 피곤해서 그런 거라니까요. 수액 하나만 맞고 가게 해줘요.”</blockquote>
+<p><b>초진</b> · 체온 36.7°C · 혈압 146/88 mmHg · 심박수 96회/분 · 호흡수 24회/분 · SpO₂ 97%(실내 공기) · GCS 15/15. 양측 안검하수, 구음장애, 약한 기침과 얕은 호흡.</p>
+<p>4턴 × 4 AP · 검사 최대 2회/턴. 초기 응급진료에서 일주일 후 집중치료 평가까지 이어집니다.</p><div class="cover-foot"><a class="cover-btn" href="./?cases">전체 사건 목록</a><button type="button" class="cover-btn" id="start">진료 시작 →</button></div></div></section>
+<main class="ug-shell">
+<header class="ug-header">
+ <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 019</div><h1>소는 누가 키워?</h1><p class="ug-subtitle">SEASON II · 4턴 · 매 턴 4 AP · 가족 문진 · 신경근 평가 · 응급처치</p></div>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
+</header>
+<div class="ug-stats">
+ <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
+ <div class="ug-stat"><small>남은 행동력</small><strong id="ap">4 AP</strong><div class="track" id="apTrack"></div></div>
+ <div class="ug-stat"><small>이번 턴 검사</small><strong id="count">0 / 2</strong></div>
+ <div class="ug-stat"><small>진료 상태</small><strong id="status" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 처치</small></div>
+</div>
+<div class="ug-grid">
+ <section class="ug-card ug-patient">
+  <div class="ug-eyebrow" id="statecode">S1 · 응급실</div>
+  <h2 id="statetitle">복시 및 진행성 근력 저하</h2>
+  <div id="speech" class="note"></div><div id="vitals" class="vitals"></div>
+  <p class="ug-hint" id="statehint">진료 중 직접 확인한 증상과 검사만 공개됩니다.</p>
+  <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
+ </section>
+ <section class="ug-card ug-actions">
+  <h2>행동 선택</h2><div class="tabs" id="tabs" aria-label="행동 분류"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
+  <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
+ </section>
+ <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><p class="ug-hint">검사 또는 의무기록 열람을 시행한 경우 결과지를 다시 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
+ <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
+ <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진과 의무기록으로 확보한 정보를 비교하세요. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
+ <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">시즌 2 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
+ <section class="ug-final hidden" id="ending">
+   <span class="ug-eyebrow">CASE 019 · 마지막 기록</span><h2 id="endingTitle">소는 누가 키워?</h2>
+   <p class="ending-text" id="endingBody"></p>
+   <div class="final-options hidden" id="diagnosisForm">
+    <label for="guess">최종 진단</label>
+    <select id="guess"><option value="">진단 선택</option><option value="tetanus">파상풍</option><option value="mg">중증근무력증 위기</option><option value="op">유기인계 농약 중독</option><option value="bot">상처성 보툴리눔 독소증</option><option value="gbs">길랭-바레 증후군</option><option value="stroke">뇌간 뇌졸중</option><option value="lems">램버트-이튼 증후군</option><option value="food">식품 매개 보툴리눔 독소증</option></select>
+    
+<label for="plan">이후 치료 방침</label><select id="plan"><option value="">관리 방침 선택</option><option value="observe">산소 공급 및 일반 병동 관찰</option><option value="immune">자가면역질환 치료 중심</option><option value="rehab">호흡 보조·상처 경과·연하 및 신경근 재활</option><option value="repeat">근력 회복까지 항독소 반복 투여</option><option value="tetanus">파상풍 치료 중심</option></select>
+    <button type="button" class="ug-btn-primary" id="submit">최종 소견 제출</button>
+   </div>
+   <div id="final" class="ending-text hidden"></div><div id="achievement" class="hidden" role="status"></div>
+   <button type="button" class="ug-btn" id="replay">다시 플레이</button>
+  </section>
+</div>
+<p class="ug-footer">본 게임의 인물·검사 수치·치료 반응 및 턴별 결과는 가상입니다. 실제 응급진료를 위한 지침이 아닙니다.</p>
+<div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<div class="modal hidden" id="labmodal" role="dialog" aria-modal="true" aria-labelledby="labtitle">
+ <div class="modal-box">
+  <div class="modal-head"><div><small>UNDIAGNOSED · 가상 임상검사실</small><strong id="labtitle">검사 결과지</strong></div><button id="closeReport" type="button">닫기 ✕</button></div>
+  <div id="labbody"></div>
+ </div>
+</div>
+<script src="./case-reference-season2.js"></script>
+<script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
+<script>
+
+"use strict";
+const BOOK=Object.fromEntries(Object.entries(window.caseReference||{}).map(([k,v])=>[k,v.title+"\n\n"+v.body]));
+const TIMES=["9월 15일 08:40 · 응급실","9월 15일 · 초기 응급진료","9월 15~16일 · 집중치료","9월 22일 · 경과 평가"];
+const NAMES=["박만식 · 환자","최정숙 · 아내","박성민 · 아들"];
+const H=[
+{title:"증상 시작 및 변화",q:"언제부터 몸이 불편했습니까?",a:["그냥 며칠 피곤했던 거예요. 눈이 침침하고… 나이 탓이지.","사흘 전부터 입이 마르고 이틀 전부터 물체가 두 개로 보인대요. 어제는 말도 어눌했어요. 오늘은 숨도 얕아요.","오늘 착유기를 놓치셨어요. 이틀 전부터 눈이 이상하다고 하셨고요."]},
+{title:"최근 외상",q:"최근 다친 적이 있습니까?",a:["없어요. 멀쩡하다니까! 농장 일 하다 보면 좀 긁힐 수도 있지.","열흘 전에 갈퀴에 오른쪽 종아리를 다쳤어요! 병원에 가라고 해도 안 가더라고요.","제가 옆에 있었어요. 갈퀴에 종아리를 다치셨고, 사흘 뒤에도 상처가 불편하다고 하셨어요."]},
+{title:"연하 및 구강 상태",q:"음식이나 물을 삼키기 어렵습니까?",a:["그냥 입맛이 없어요. 물은… 조금…","어제 물 마시다가 사레가 들려서 한참 기침했어요. 입도 마르다고 하셨고요.","오늘도 물을 제대로 못 드셨어요."]},
+{title:"근력 변화",q:"평소보다 힘이 빠지는 느낌이 있나요?",a:["내가 아직도 사료 포대를 거뜬히 들어요!","어제부터 고개를 제대로 못 들더라고요.","오늘 착유기를 놓치고 물컵도 떨어뜨리셨어요. 아버지, 제발요."]},
+{title:"배변 및 배뇨",q:"최근 배변·배뇨 상태는 어떻습니까?",a:["먹은 게 없으니까 안 나오는 거지.","사흘째 변을 못 봤어요. 평소에는 그렇지 않았는데.","요즘 배가 불편하다고 하셨어요."]},
+{title:"예방접종 이력",q:"파상풍 예방접종 기록이 있습니까?",a:["군대에서 맞았던 것 같은데? 기억이 안 나요.","결혼하고 나서 맞는 걸 본 적 없어요. 기본접종 기록도 모르겠어요.","접종 기록을 찾아봤는데 확인할 수 없어요."]},
+{title:"농약 및 작업 노출",q:"최근 농약을 사용했거나 유출 사고가 있었습니까?",a:["요즘 농약 뿌린 적 없어요.","최근 농약 사고나 특이한 노출은 몰라요.","최근 살포 작업은 없었어요. 특별한 노출도 없었습니다."]},
+{title:"식사 및 동반 환자",q:"최근 식사와 함께 먹은 사람의 증상은요?",a:["집에서 가족하고 똑같이 먹었어요.","셋이 함께 먹었고 저희는 아무 증상 없어요. 특이한 음식은 기억나지 않아요.","저도 같은 식사를 했고 멀쩡해요."]},
+{title:"약물 및 시술 이력",q:"복용약이나 최근 주사·미용 시술이 있나요?",a:["혈압약 말고는 없어요. 그런 시술은 안 받아요.","고혈압약 암로디핀 5mg을 먹어요. 최근 미용 시술은 없어요.","별도의 주사나 시술을 받았다는 이야기는 못 들었어요."]},
+{title:"평소 건강 및 생활",q:"평소 건강과 작업 방식은 어떻습니까?",a:["평생 병원 거의 안 가 봤어요. 내가 소를 봐야 안심이 돼요.","고혈압 외에는 큰 병 없었어요. 일을 다른 사람에게 잘 안 맡겨요.","아버지가 모든 걸 직접 하려고 하세요. 발정 탐지기나 전산 관리도 계속 반대하셨고요."]}
+];
+const X=[
+{key:"neuro",title:"신경학적 진찰·호흡근 기능 평가",desc:"동공·뇌신경·근력·반사·기도 보호 및 호흡 기능",cost:1,delay:0},
+{key:"wound",title:"전신 피부 및 외상 부위 진찰",desc:"피부 손상과 감염 병소 평가",cost:1,delay:0},
+{key:"basic",title:"CBC·생화학·CK",desc:"염증 및 근육·전해질·장기 기능",cost:2,delay:0},
+{key:"abg",title:"동맥혈가스 검사",desc:"채혈 당시 환기 및 산소화",cost:1,delay:0},
+{key:"mri",title:"뇌 MRI",desc:"뇌간 등 구조적 병변 평가",cost:2,delay:0},
+{key:"achr",title:"AChR·MuSK 항체 검사",desc:"자가면역성 신경근접합부 질환 평가",cost:2,delay:2},
+{key:"che",title:"콜린에스터라제 검사",desc:"농약 노출 관련 검사",cost:1,delay:0},
+{key:"emg",title:"신경전도·반복신경자극검사",desc:"신경근 전달과 운동·감각 신경 반응",cost:2,delay:1},
+{key:"toxin",title:"신경독소 전문검사 의뢰",desc:"보건당국 연계 및 전문기관 혈청 검사",cost:1,delay:3},
+{key:"follow",title:"신경·호흡 기능 추적 평가",desc:"회복 속도와 인공호흡기 이탈 가능성 평가",cost:1,delay:0}
+];
+const T=[
+{key:"vent",title:"기도 확보 및 인공호흡기 치료",desc:"기도 보호·환기 유지, 집중치료",cost:2},
+{key:"support",title:"산소 공급·모니터링",desc:"산소화와 활력징후 지속 평가",cost:1},
+{key:"antitoxin",title:"보건당국 연락 및 보툴리눔 항독소 치료",desc:"의사환자 신고·전문 검체 확보·신속 치료 연계",cost:2},
+{key:"surg",title:"외과 협진",desc:"외상 부위 평가 및 병소 관리",cost:1},
+{key:"debride",title:"상처 외과적 치료",desc:"전문 수술팀의 손상 조직 및 감염 관리",cost:2},
+{key:"abx",title:"상처 감염 항균 치료",desc:"감염내과 검토 및 적절한 항균제 선택",cost:1},
+{key:"tet",title:"파상풍 예방조치",desc:"외상과 접종력에 따른 백신·면역글로불린 평가",cost:1},
+{key:"pyr",title:"항콜린에스테라제 투여 검토",desc:"자가면역성 신경근 전달 장애 치료 검토",cost:1},
+{key:"ivig",title:"정맥 면역글로불린 치료 검토",desc:"면역 매개 신경질환에 대한 치료 평가",cost:2},
+{key:"plex",title:"혈장교환술 의뢰",desc:"자가면역성 신경근 질환 치료 검토",cost:2},
+{key:"rehab",title:"영양·연하 및 재활 계획",desc:"기도 안전과 장기 신경근 기능 회복 지원",cost:1}
+];
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const row=(a,b,c="",d="")=>[a,b,c,d],pat="박만식 · 58세 남성";
+let g,tab="history",speaker=0,bookTab;
+function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],ended:false,submitted:false,outcome:null,latest:"",critical:false};tab="history";speaker=0;bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","복시, 구음장애, 얕은 호흡 및 약한 기침. 산소포화도만으로 환기와 기도 보호 능력을 판단할 수 없습니다.");render();}
+function time(){return TIMES[g.turn-1];}
+function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function can(cost,test=false){return !g.ended&&g.ap>=cost&&(!test||g.count<2);}
+function spend(cost,test=false){g.ap-=cost;g.used+=cost;if(test)g.count++;}
+function done(k){return g.labs.some(r=>r.key===k&&r.status==="done");}
+function has(k){return g.labs.some(r=>r.key===k);}
+function airway(){return !!g.t.vent;}
+function historyVisible(i,s){return !!H[i]&&[0,1,2].includes(s)&&!(s===0&&(airway()||g.critical));}
+function history(i,s=speaker){const h=H[i],key=s+":"+i;if(!h||!historyVisible(i,s)||g.h.has(key)||!can(1))return;spend(1);g.h.add(key);g.latest="의료진: "+h.q+"\n"+NAMES[s]+": "+h.a[s];log("문진 · "+NAMES[s]+" · "+h.title,g.latest);render();}
+function testVisible(x){if(x.key==="follow")return g.turn===4&&airway();if(x.key==="toxin")return !has("toxin")&&g.turn<=2;if(x.key==="mri"||x.key==="emg")return airway()&&g.turn>=2;if(g.critical&&!airway())return false;return g.turn<=3;}
+function neuroFigure(){return '<figure><svg viewBox="0 0 320 250" role="img" aria-label="초진 하행성 근력 저하 모식도"><rect width="320" height="250" rx="8" fill="#eef3f6"/><circle cx="132" cy="35" r="20" fill="#d89a94" stroke="#955f59"/><path d="M132 58 V132 M130 74 L94 120 L83 155 M134 74 L170 120 L181 155" stroke="#c68b63" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M125 132 L110 178 L102 224 M139 132 L154 178 L162 224" stroke="#6e9f8e" stroke-width="17" stroke-linecap="round" fill="none"/><g font-size="11" fill="#263d4a"><text x="167" y="32">양측 안검하수·복시</text><text x="167" y="48">대광반사 저하</text><text x="7" y="69">구음·연하 장애</text><text x="193" y="88">목 3/5</text><text x="193" y="133">상지 4/5</text><text x="192" y="198">하지 5/5</text></g></svg><figcaption>초진 소견의 교육용 모식도. 실제 환자 영상이 아닙니다.</figcaption></figure>';}
+function data(k){
+if(k==="neuro"){let later=g.turn>1,late=g.critical&&!airway(),v=airway();return {rows:[row("동공","양측 5 mm, 대광반사 저하","대칭"),row("뇌신경","양측 안검하수·안구운동 제한","구음·연하 장애, 구강건조"),row("목 근력",later?"2~3/5":"3/5","MRC"),row("상지 / 하지",later?"3/5 · 4/5":"4/5 · 5/5","대칭적 근력 저하"),row("근긴장·반사","근긴장 저하, 일부 반사 감소","경직·개구장애 없음"),row("감각","보존","의식 명료"),row("FVC",v?"삽관 중 · 자발호흡 평가 별도":late?"측정 불가":"1.2 L (약 16.7 mL/kg)","기도 보호 및 추세 종합",v?"":"LOW"),row("NIF",v?"삽관 중 · 별도 평가":late?"측정 불가":"−18 cmH₂O","흡기력 저하",v?"":"LOW")],...(later?{}:{figure:neuroFigure(),figureLabel:"초진 신경학적 모식도"}),note:"연하곤란, 약한 기침 및 진행성 호흡근 약화가 있어 조기 기도 확보가 필요합니다. 정상 산소포화도는 안전한 환기를 보장하지 않습니다. 검사 때문에 응급처치를 지연하지 않습니다."};}
+if(k==="wound")return {rows:[row("우측 종아리","갈퀴 외상 부위에 국소 발적·압통","10일 전 외상, 손상 조직 평가 필요"),row("전신","뚜렷한 전신 패혈증 소견 없음","외과 평가 필요"),row("예방접종","기초접종 확인 불가","오염 외상에 대한 예방조치 평가")],note:"상처 소견만으로 병원체를 확정할 수 없습니다. 이미 치료한 경우 초기 평가 기록을 함께 확인합니다."};
+if(k==="basic")return {rows:[row("WBC","11,400 /μL","4,000–10,000","HIGH"),row("Hb","15.1 g/dL","13–17"),row("Platelet","246,000 /μL","150,000–400,000"),row("CRP","2.1 mg/dL","0–0.5","HIGH"),row("CK","106 U/L","40–200"),row("Na / K","139 / 4.1 mmol/L","정상 범위"),row("Creatinine","0.92 mg/dL","0.6–1.2"),row("AST / ALT","23 / 25 U/L","≤40")]};
+if(k==="abg"){let v=airway(),c=g.critical&&!v,o=!!g.t.support;return {rows:[row("pH",c?"7.25":"7.41","7.35–7.45",c?"LOW":""),row("PaCO₂",c?"64 mmHg":"40 mmHg","35–45",c?"HIGH":""),row("PaO₂",v?"104 mmHg":c?"62 mmHg":o?"110 mmHg":"91 mmHg","산소 조건에 따라 해석"),row("HCO₃⁻",c?"27 mmol/L":"25 mmol/L","22–26")],note:v?"인공호흡기 치료 중 채혈.":o?"산소 공급 중 채혈.":"실내 공기에서 채혈. 정상 ABG도 임박한 호흡부전을 배제하지 못합니다."};}
+if(k==="mri")return {rows:[row("DWI / 뇌간","급성 경색 소견 없음","임상 양상과 함께 해석")],note:"영상 음성만으로 모든 뇌간질환을 배제하지 않습니다."};
+if(k==="achr")return {rows:[row("AChR 항체","음성","자가면역성 질환 완전 배제 불가"),row("MuSK 항체","음성","임상 및 전기생리와 종합")]};
+if(k==="che")return {rows:[row("콜린에스터라제 활성","검사실 참고범위 내","노출력 및 임상 소견과 종합")]};
+if(k==="emg")return {rows:[row("감각신경전도","보존","감각 반응 유지"),row("운동신경 CMAP","진폭 감소","운동 신경근 전달 장애 가능"),row("반복신경자극","일부 근육에서 촉진 반응","시냅스 전 전달 장애 시사")],note:"단독 확진 검사 아님. 중증도·검사 시기에 따라 소견은 달라집니다."};
+if(k==="toxin")return {rows:[row("혈청 보툴리눔 신경독소","검출","전문기관 확인"),row("해석","임상 소견과 함께 독소증 확진","감염 경로는 외상 및 역학조사 종합")],note:"항독소 투여 전 확보한 혈청 검체의 가상 결과. 검사 회신을 기다려 치료하지 않습니다. 실제 검사 소요 시간과 검출 여부는 달라질 수 있습니다."};
+if(k==="follow"){let early=g.t.antitoxin&&g.t.antitoxin<=2,source=!!g.t.debride&&!!g.t.abx;return {rows:[row("신경근 기능",early&&source?"추가 진행 억제, 잔존 마비":"중증 근력 저하 지속","즉각적인 정상화 아님"),row("호흡","인공호흡기 보조 필요","기도 보호·자발호흡 평가 반복"),row("연하","흡인 위험 지속","전문 평가 전 경구 섭취 보류"),row("상처",source?"외과 치료 및 항균 치료 후 추적 중":"병소 관리 추가 필요","외과·감염 전문팀 평가")],note:"약 일주일 시점의 가상 경과. 수주~수개월 회복이 필요할 수 있습니다."};}return {rows:[]};}
+function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
+function addReport(key,title,d,sample="임상 기록",delay=0){if(has(key))return;g.labs.push({key,title,patient:pat,sample,time:time(),taken:g.turn,status:delay?"pending":"done",ready:Math.min(4,g.turn+delay),...(delay?{note:"전문 검사 결과 회신 대기 중. 응급 치료를 지연하지 않습니다.",answer:d}:d)});}
+function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true);g.x.add(i);addReport(x.key,x.title,data(x.key),x.key==="toxin"?"항독소 투여 전 혈청":x.key==="abg"?"동맥혈":x.key==="basic"||x.key==="achr"||x.key==="che"?"혈액":"진찰 / 영상 / 기능평가",x.delay);log("검사 · "+x.title,x.delay?"검체 또는 검사 의뢰 등록. 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
+function release(force=false){for(const r of g.labs)if(r.status==="pending"&&(force||g.turn>=r.ready)){Object.assign(r,r.answer,{status:"done"});delete r.answer;log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.");}}
+function treatmentVisible(t){if(t.key==="vent")return g.turn<=2;if(t.key==="support")return g.turn<=2;if(t.key==="antitoxin")return g.turn<=3;if(t.key==="surg")return airway()&&done("wound")&&g.turn<=3;if(t.key==="debride")return airway()&&!!g.t.surg&&g.turn<=3;if(t.key==="abx"||t.key==="tet")return done("wound")&&g.turn<=3;if(t.key==="rehab")return airway()&&g.turn===4;return g.turn<=3;}
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;
+const msg={vent:"진행성 구근·호흡근 약화로 응급 전문팀이 기도 확보 및 인공호흡기 치료를 시행합니다. 기도 보호, 금식, 분비물 관리, 집중치료 및 지속적인 환기 평가를 포함합니다. 삽관 후 환자는 음성으로 문진에 답하지 못합니다.",support:"산소 공급과 심전도·산소화 모니터링을 시행합니다. 산소만으로 저환기 또는 흡인 위험은 해결되지 않습니다.",antitoxin:"임상적 의심에 따라 보건당국에 즉시 신고·연락하고 전문 진료팀과 항독소를 확보합니다. 가능한 경우 투여 전 혈청을 확보하되 치료를 지연하지 않습니다. 성인용 보툴리눔 항독소를 전문팀이 정맥 투여하며 과민반응을 감시합니다. 이미 신경에 결합한 독소의 작용을 즉시 되돌릴 수 없습니다.",surg:"외과에서 종아리 손상 부위를 평가하고 병소 치료 및 검체 제출을 계획합니다. 전신 상태, 기도 안전 및 항독소 치료 여부를 함께 확인합니다.",debride:"외과팀이 적절한 병소 치료를 시행합니다. 검체는 전문기관에 제출하며, 결과는 늦게 회신될 수 있습니다. 항독소가 아직 투여되지 않았다면 긴급 연계를 계속합니다.",abx:"감염내과 협의 후 상처 감염 치료를 위해 페니실린 계열 정맥 항균제를 선택하고 배양 및 임상 경과에 따라 조정합니다. 신경근 전달 악화 가능 약물은 피하거나 신중하게 검토합니다. 항균제는 이미 발생한 독소성 마비를 직접 회복시키지 않습니다.",tet:"오염 외상이며 기본접종 기록이 불명확합니다. 파상풍 함유 백신(Tdap) 및 파상풍 면역글로불린(TIG) 예방 투여를 전문팀이 검토·시행하고 추가 접종 계획을 안내합니다. 이는 보툴리눔 독소 치료와 별개입니다.",pyr:"항콜린에스테라제(피리도스티그민) 사용을 검토했지만 현재 진행성 구근 장애와 기전 불확실성 때문에 투여를 보류합니다. 기도 보호가 우선입니다.",ivig:"면역글로불린 정맥 치료의 적응증을 신경과와 검토합니다. 현재 임상 양상만으로 자가면역성 질환 치료를 확정하지 않습니다.",plex:"혈장교환술 적응증을 검토합니다. 임상 소견과 감별진단 확인 전 시행을 보류합니다.",rehab:"기도 보호와 적절한 영양 공급, 연하 평가 및 신경근 재활을 계획합니다. 반복적인 자발호흡 평가에 따라 인공호흡기 이탈을 판단합니다. 회복 전 농장 복귀를 권하지 않습니다."};
+log("처치 · "+t.title,msg[t.key]);
+if(t.key==="antitoxin"){if(!has("toxin"))addReport("toxin","혈청 신경독소 전문검사",data("toxin"),"투여 전 혈청 · 처치에 포함",4-g.turn);log("공중보건 대응","의사환자 신고 및 역학조사 연계. 동반 노출 및 추가 환자 여부를 확인합니다.");}
+if(t.key==="debride")addReport("woundref","상처 검체 전문기관 제출 기록",{rows:[row("검체","외과 치료 중 채취한 조직","전문기관 제출"),row("최종 배양·동정","회신 대기","수주가 걸릴 수 있음")],note:"일주일 시점에는 최종 회신 전일 수 있습니다. 혈청 독소 검출 및 외상 병력과 역학 평가를 종합합니다."},"외과 검체");
+if(t.key==="vent"&&speaker===0)speaker=1;render();}
+function finish(out,title,body){g.ended=true;g.submitted=true;g.outcome=out;$("ending").classList.remove("hidden");$("diagnosisForm").classList.add("hidden");$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("final").classList.toggle("hidden",out!=="A");$("final").textContent=out==="A"?"최종 진단: 상처성 보툴리눔 독소증.\n뇌신경 장애, 대칭성 하행성 이완성 마비, 자율신경 증상 및 외상 병력을 종합하고 혈청 독소 전문검사로 확인했습니다. 항독소는 아직 결합하지 않은 독소를 중화하며 기존 마비는 서서히 회복됩니다. 기도 보호와 호흡 보조, 병소 치료 및 재활이 중요합니다. 외상과 혈청 결과로 경로를 임상적으로 판단했으며 상처 검체 최종 회신은 별도 추적합니다.":"";if(out==="A"){$("achievement").textContent="👑 ACHIEVEMENT UNLOCKED\n왕위를 계승하는 중입니다, 아버지.\nSucceeding you, Father.\n낙농 왕국에 새로운 시대가 열렸습니다.";try{window.localStorage?.setItem("undiagnosed.achievement.case019.throne","1");}catch(e){}$("achievement").classList.remove("hidden");}else $("achievement").classList.add("hidden");window.UGSFX?.ending(out);render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});}
+function next(){if(g.ended)return;UGReports.close();if(g.turn===1&&!airway()){g.critical=true;speaker=1;log("응급 재평가","얕은 호흡이 악화되고 분비물 처리 능력이 더 감소했습니다. 산소포화도와 무관하게 즉각적인 기도 보호 및 환기 치료가 필요합니다.","alert");}
+if(g.turn===2&&!airway()){finish("F","주인 없는 착유장","진행하는 호흡근 마비와 기도 보호 실패로 심각한 호흡부전이 발생했습니다. 이 가상 악화 경로에서 적절한 기도 확보 및 환기 치료가 이루어지지 않아 전문 소생술에도 회복하지 못했습니다.\n\n새벽의 착유장. 소들은 여전히 평소처럼 하루를 시작합니다. 하지만 늘 큰소리로 농장을 지키던 박만식 씨의 목소리는 더 이상 들리지 않습니다.");return;}
+if(g.turn===4){release(true);g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="진단과 장기 치료 방침을 제출하세요. 확보한 검사 결과는 보관함에서 다시 확인할 수 있습니다.";render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});return;}
+g.turn++;g.ap=4;g.count=0;g.latest="";release();if(g.turn===2&&airway())log("집중 감시","기도 및 환기 유지 중. 독소성 또는 자가면역성 신경근 전달 장애를 감별합니다.");if(g.turn===3)log("집중치료 경과",g.t.antitoxin?"항독소 치료 후에도 이미 발생한 마비가 남아 있어 지속적인 호흡 보조가 필요합니다.":"진행성 마비에 대한 원인 치료 평가가 필요합니다.");if(g.turn===4)log("일주일 후","회복은 즉각적이지 않습니다. 호흡근과 연하 기능, 병소 치료 경과 및 전문검사 회신을 확인합니다.");tab=g.critical&&!airway()?"therapy":g.turn===4?"test":tab;render();}
+function submitFinal(){if(!g.ended||g.submitted)return;const d=$("guess").value,p=$("plan").value;if(!d||!p){alert("진단과 치료 방침을 선택해 주세요.");return;}const source=g.t.debride&&g.t.abx&&g.t.surg,early=g.t.vent===1&&g.t.antitoxin&&g.t.antitoxin<=2,proof=done("neuro")&&done("wound")&&done("toxin"),follow=done("follow")&&g.t.rehab&&g.t.tet;
+if(d==="bot"&&p==="rehab"&&early&&source&&proof&&follow)finish("A","소는 제가 키울게요","약 3개월 후. 신경근 기능이 서서히 회복되어 호흡 보조를 이탈하고 재활 중인 박만식 씨. 아들이 농장 운영 기록을 보여줍니다.\n\n환자: 내가 없으니까 농장이 아주 엉망이지?\n아들: 아닌데요? 유량도 늘고 체세포수도 줄었어요.\n환자: ……뭐?\n아내: 당신 없으니까 소들도 스트레스를 덜 받나 보지.\n환자: 거참! 당신까지 왜 그래!\n아들: 아버지, 이제 농장 일은 저한테 맡기세요.\n환자: 아니, 누가 마음대로 내 농장을……!\n\n잠깐의 침묵. 박만식 씨는 아들의 기록을 다시 들여다봅니다.\n환자: ……그래. 고생했다.");
+else if(g.t.antitoxin&&source)finish("B","아직은 내 농장이야","기도 보호와 원인 치료로 생존했지만, 치료 시점 또는 진단·추적 관리가 충분하지 않은 경로입니다. 전문팀이 치료를 보완하고 장기간 재활을 이어갑니다.\n\n환자는 농장 이야기를 꺼내지만, 당분간 농장 일은 가족에게 맡겨야 합니다.");
+else finish("C","길어진 침묵","인공호흡기 치료로 급성 위기는 넘겼으나 독소에 대한 조기 치료 또는 감염 병소 관리가 충분하지 않았습니다. 전문팀이 추가 치료를 이어가며 장기간 호흡 보조 및 재활이 필요한 가상 경로입니다.\n\n아들은 침상 옆에서 농장 소식을 전합니다. 아버지는 아직 목소리로 답할 수 없습니다.");}
+function actionButton(label,subtitle,cost,disabled,fn){const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;const l=document.createElement("span"),n=document.createElement("strong"),h=document.createElement("small"),v=document.createElement("span");n.textContent=label;h.textContent=subtitle;v.textContent=cost+" AP";v.className="action-cost";l.appendChild(n);l.appendChild(h);b.appendChild(l);b.appendChild(v);b.onclick=fn;return b;}
+function renderActions(){const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";const meter=document.createElement("span");meter.className="case-action-meter";meter.textContent=g.turn+"턴 · "+g.ap+" AP · 검사 "+g.count+"/2";nav.appendChild(meter);for(const [k,l] of [["history","문진"],["test","검사·진찰"],["therapy","처치·협진"]]){const b=document.createElement("button");b.textContent=l;b.className=tab===k?"active":"";b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;renderActions();};nav.appendChild(b);}
+$("latestDialogue").textContent=g.latest;$("latestDialogue").classList.toggle("hidden",!g.latest||tab!=="history"||g.ended);if(g.ended)return;
+if(tab==="history"){const bar=document.createElement("div");bar.className="speaker-tabs";for(let s=0;s<3;s++){const b=document.createElement("button");b.type="button";b.textContent=["환자","아내","아들"][s];b.className=s===speaker?"active":"";b.disabled=s===0&&(airway()||g.critical);b.setAttribute("aria-pressed",String(s===speaker));b.onclick=()=>{speaker=s;g.latest="";renderActions();};bar.appendChild(b);}a.appendChild(bar);H.forEach((h,i)=>{if(historyVisible(i,speaker))a.appendChild(actionButton(h.title,h.q,1,!can(1)||g.h.has(speaker+":"+i),()=>history(i,speaker)));});}
+if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x.title,x.desc,x.cost,!can(x.cost,true)||g.x.has(i),()=>study(i)));});
+if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
+function renderBook(){const nav=$("books");nav.innerHTML="";for(const k of Object.keys(BOOK)){const b=document.createElement("button");b.textContent=k;b.className=k===bookTab?"on":"";b.onclick=()=>{bookTab=k;renderBook();};nav.appendChild(b);}$("book").textContent=BOOK[bookTab]||"참고서를 불러오지 못했습니다.";}
+function render(){const v=airway(),dead=g.outcome==="F",state=dead?"소생 실패":v?"인공호흡기 치료 중":g.critical?"진행성 호흡부전":"구근·호흡근 약화";$("turn").textContent=g.turn+" / 4 · "+time();$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,n] of [["turnTrack",g.turn],["apTrack",g.ap]])$(id).innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<n?"on":"")+'"></span>').join("");$("status").textContent=g.ended?"진료 종료":state;$("status").classList.toggle("critical",!v&&!g.ended);$("status").classList.toggle("stable",v&&!g.ended);$("stateDesc").textContent=v?"환기 보조 · 원인 평가":"기도 및 환기 위험";$("statecode").textContent="S"+g.turn+" · "+time();$("statetitle").textContent=state;
+$("speech").textContent=dead?"소생술 종료.":v?"환자는 삽관 상태입니다. 음성 문진은 불가능하며 가족에게 병력을 확인할 수 있습니다.":g.critical?"환자는 발음이 거의 불가능하고 기침이 약합니다. 호흡이 얕아지고 있습니다.":"그냥… 피곤해서 그래요. 소는… 누가 키워…";$("statehint").textContent=v?"기존 마비의 회복에는 시간이 필요합니다.":g.critical?"즉시 기도 보호 및 환기 치료가 필요합니다.":"진행성 구근 약화 및 약한 기침. 산소포화도가 정상에 가까워도 호흡부전 위험을 평가하세요.";
+const vit=v?["36.7°C","132/82 mmHg","88 bpm","기계환기","98% (보조)","E4 Vt M6"]:g.critical?["36.7°C","150/92 mmHg","118 bpm","얕은 호흡","90% (실내 공기)","E4 V3 M6"]:["36.7°C","146/88 mmHg","96 bpm","24/min",g.t.support?"99% (산소)":"97% (실내 공기)","15/15"];$("vitals").innerHTML=dead?'<div><small>상태</small><b>소생 실패</b></div>':["체온","혈압","심박수","호흡수","SpO₂","GCS"].map((k,i)=>'<div><small>'+k+'</small><b>'+vit[i]+'</b></div>').join("");window.UGSFX?.observe(g.turn,v?88:g.critical?118:96,g.ended);
+const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+esc(v.time)+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
+const ev=[...g.h].map(k=>{const [s,i]=k.split(":").map(Number);return NAMES[s]+" · "+H[i].title;}).concat(g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});if(!g.labs.length)box.textContent="아직 확보한 검사 및 의무기록이 없습니다.";$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
+</script>
+</body>
+</html>
