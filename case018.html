@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미확진 | CASE 018 우리에게도 봄이 올까요?</title>
+<link rel="stylesheet" href="./shared-ui.css?v=3">
+<link rel="stylesheet" href="./case-prologue.css">
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf3fc}
+*{box-sizing:border-box}body{margin:0}button,textarea,select{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:none!important}
+.ug-shell #speech{font-size:14px;line-height:1.9;white-space:pre-wrap}
+.ug-shell #actions .ug-action{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;border-radius:10px;border:1px solid #3d546a;background:#1b3042;color:#eaf3fc;padding:12px;min-height:58px;font-size:13px}
+.ug-shell #actions .ug-action:hover:not(:disabled){border-color:#7abfd0;background:#24485b}
+.ug-action strong{display:block;font-size:13px;line-height:1.6}.ug-action small{display:block;color:#afc3d2;font-size:11px;line-height:1.65;margin-top:3px}
+.ug-action .action-cost{color:#91d9ea;font-size:12px;font-weight:800;white-space:nowrap}
+.ug-shell .ug-bookbody{white-space:pre-wrap}
+.ug-shell .ug-card .note{white-space:pre-wrap;line-height:1.85;background:#1b3244;padding:15px;border-left:3px solid #6bc0d4;border-radius:0 10px 10px 0;margin:11px 0}
+.ug-shell #reports{display:flex;gap:7px;flex-wrap:wrap}
+.ug-shell #reports button{border:1px solid #44667e;color:#dff1fc;background:#22394a;padding:8px 11px;border-radius:9px;font-size:12px}
+.ug-shell #flags{display:flex;gap:6px;flex-wrap:wrap}
+.ug-shell #flags span{font-size:11px;background:#23475b;border-radius:7px;padding:5px 8px;color:#d5eefa}
+.ug-shell #evidence span{display:inline-flex;background:#25465c;border-radius:7px;padding:5px 9px;font-size:11px}
+.ug-shell #journal .entry{white-space:normal}
+.ug-shell #journal .entry p{white-space:pre-wrap}
+.ug-shell .ug-final .ending-text{white-space:pre-wrap;line-height:2;font-size:14px}
+.ug-shell .ug-final .ending-note{font-size:12px;color:#aac5d1;line-height:1.9}
+.ug-shell .final-options{margin:14px 0;max-width:580px;display:grid;gap:10px}
+.ug-shell .final-options select{background:#0e1f2e;color:#ecf7ff;border:1px solid #466782;border-radius:9px;padding:12px}
+.ug-shell .final-options label{font-size:12px;color:#b9d0de}
+.ug-shell .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .track .dot.on{background:#51bfd2}
+.modal{position:fixed;z-index:1800;inset:0;display:grid;place-items:center;padding:15px;background:#02060bd9}
+.modal-box{background:#f7fafc;border:1px solid #c8d9e3;color:#132637;border-radius:15px;max-width:680px;width:100%;max-height:min(88vh,790px);overflow:auto;box-shadow:0 20px 65px #0009}
+.modal-head{background:#e8f0f5;padding:17px 20px;border-bottom:1px solid #c9d8e2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head small{display:block;font-size:11px;color:#486274}.modal-head strong{font-size:16px}
+.modal-head button{background:#fff;color:#263f50;border:1px solid #9aafbc;border-radius:8px;padding:7px 11px}
+.modal-meta{padding:13px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px;background:#f7fafc}
+.modal-meta div{font-size:11px;color:#5c6f7b}.modal-meta strong{display:block;font-size:12px;color:#21394b;margin-top:3px}
+.lab-table{width:100%;border-collapse:collapse;font-size:12px}
+.lab-table th{background:#e8f0f6;color:#3c5767;text-align:left;padding:10px 15px}
+.lab-table td{border-bottom:1px solid #dce5eb;padding:10px 15px}
+.lab-table .abnormal{color:#b33528;font-weight:800}
+.modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
+@media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}}
+
+/* CASE 018 mobile interaction improvements; leave shared cases unchanged. */
+body.case-intro-open{overflow:hidden}
+.ug-shell #actions .ug-action>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.ug-shell #actions .action-cost{flex:0 0 auto}
+.ug-shell #tabs button,.ug-shell .ug-booknav button,.ug-shell .ug-nav .ug-btn,.ug-shell .ug-actions-footer button,.ug-shell .ug-final button,.cover-btn{min-height:44px}
+.ug-shell #reports button{max-width:100%;overflow-wrap:anywhere}
+.ug-shell .final-options select{min-width:0;min-height:48px;font-size:16px}
+.ug-shell .ug-notes{font-size:16px}
+.ug-shell .case-action-meter{flex:1 0 100%;font-size:12px;color:#a5d6e6;font-weight:700;padding:2px 0}
+.ug-shell #latestDialogue{scroll-margin-top:110px;margin:12px 0 0;padding:12px;border-radius:9px;background:#1b3445;border-left:3px solid #71c2d6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85}
+.ug-shell .ug-final #final{margin:16px 0;padding:13px;background:#0e1f2e;border-radius:10px;overflow-wrap:anywhere}
+.ug-shell .ug-final .ending-text{overflow-wrap:anywhere;font-size:15px}
+.ug-shell #journal .entry p{font-size:14px}
+@media(max-width:820px){
+ .ug-shell #actions{max-height:none;overflow:visible;padding:0}
+ .ug-shell #journal{max-height:none;overflow:visible}
+ .ug-shell #tabs{position:sticky;top:0;z-index:4;background:#121f2e;padding:6px 0;margin-bottom:10px}
+ .ug-shell #tabs button{flex:1;min-width:0}
+ .ug-shell .ug-actions-footer{position:sticky;bottom:0;z-index:3;background:#121f2e;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:12px}
+ .ug-shell #actions .ug-action strong{font-size:14px}
+ .ug-shell #actions .ug-action small{font-size:13px}
+ .ug-shell .ug-bookbody{font-size:14px}
+ .ug-shell #reports button{width:100%}
+ .cover{padding:12px;overscroll-behavior:contain}
+ .cover-inner{margin:5px auto 12px;padding:18px}
+ .cover-foot .cover-btn{flex:1 1 130px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:360px){.ug-shell .ug-card{padding:12px}.cover{padding:8px}.cover-inner{padding:15px}.ug-shell #actions .ug-action{padding:10px;gap:8px}}
+
+.ug-shell #tabs{flex-wrap:wrap}.ug-shell #tabs button{white-space:normal;min-width:62px}.ug-shell #turn{font-size:clamp(14px,2.2vw,21px)}
+
+.case18-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.case18-table td,.case18-table th{padding:6px 2px;text-align:center;border:1px solid #dce4ea;overflow-wrap:anywhere}.case18-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.case18-calendar article{min-width:0;padding:8px;background:#f1f5f7;border-radius:8px}.case18-calendar .period{background:#f3cfdb;color:#5f2940;font-weight:700}.case18-calendar h4{margin:0 0 8px;color:#21394b}@media(max-width:480px){.case18-calendar{grid-template-columns:1fr}}#achievement{margin:16px 0;padding:16px;border:1px solid #b99a50;background:#2a2921;border-radius:12px;color:#ffe5a3;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere} .ug-shell #status.critical{color:#ff9292}.ug-shell #status.stable{color:#83d9b0}</style>
+</head>
+<body>
+<section class="cover" id="intro" aria-label="CASE 018 프롤로그"><div class="cover-inner">
+<small class="cover-kicker">UNDIAGNOSED · 미확진 / CASE 018</small><h1>우리에게도 봄이 올까요?</h1>
+<p>2026년 1월 13일. 눈이 내리는 한겨울 저녁. 결혼 3년 차 이서연 씨(33세)는 남편 김현우 씨(35세)와 저녁 식사를 준비하고 있었습니다.</p>
+<p>갑자기 오른쪽 가슴에 익숙한 통증이 찾아왔습니다.</p>
+<blockquote>이서연: “여보… 또 그런 것 같아.”<br>김현우: “가슴이 아파?”<br>이서연: “응. 이번에는 정말 괜찮을 줄 알았는데….”</blockquote>
+<p>지난해 한동안 몸이 괜찮았기에 두 사람은 다시 아이를 맞이할 준비를 시작했습니다. 하지만 네 번째 응급실 방문. 창밖에는 눈이 내리고 있습니다.</p>
+<p><b>초진</b> · 체온 36.6°C · 혈압 112/74 mmHg · 심박수 112회/분 · 호흡수 26회/분 · SpO₂ 92%(실내 공기) · GCS 15/15. 우측 호흡음 감소.</p>
+<p>4턴 × 4 AP · 검사 최대 2회/턴. 응급실에서 수술 후 퇴원 평가까지 이어집니다.</p><div class="cover-foot"><a class="cover-btn" href="./?cases">전체 사건 목록</a><button type="button" class="cover-btn" id="start">진료 시작 →</button></div></div></section>
+<main class="ug-shell">
+<header class="ug-header">
+ <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 018</div><h1>우리에게도 봄이 올까요?</h1><p class="ug-subtitle">SEASON II · 4턴 · 매 턴 4 AP · 응급처치 · 병력 비교 · 협진</p></div>
+ <nav class="ug-nav" aria-label="사건 탐색"><a class="ug-btn" href="./?cases">전체 사건 목록</a><button type="button" class="ug-btn" id="reset">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav>
+</header>
+<div class="ug-stats">
+ <div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack"></div></div>
+ <div class="ug-stat"><small>남은 행동력</small><strong id="ap">4 AP</strong><div class="track" id="apTrack"></div></div>
+ <div class="ug-stat"><small>이번 턴 검사</small><strong id="count">0 / 2</strong></div>
+ <div class="ug-stat"><small>진료 상태</small><strong id="status" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 처치</small></div>
+</div>
+<div class="ug-grid">
+ <section class="ug-card ug-patient">
+  <div class="ug-eyebrow" id="statecode">S1 · 응급실</div>
+  <h2 id="statetitle">우측 흉통 및 호흡곤란</h2>
+  <div id="speech" class="note"></div><div id="vitals" class="vitals"></div>
+  <p class="ug-hint" id="statehint">진료 중 직접 확인한 증상과 검사만 공개됩니다.</p>
+  <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
+ </section>
+ <section class="ug-card ug-actions">
+  <h2>행동 선택</h2><div class="tabs" id="tabs" aria-label="행동 분류"></div><div id="latestDialogue" class="hidden" aria-live="polite"></div><div class="actions" id="actions"></div>
+  <div class="ug-actions-footer"><span class="ug-hint">검사: 최대 2회/턴</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div>
+ </section>
+ <section class="ug-card ug-card-wide ug-special"><h2>검사·의무기록 보관함</h2><div id="reports"></div><p class="ug-hint">검사 또는 의무기록 열람을 시행한 경우 결과지를 다시 열어볼 수 있습니다. 4턴 검사도 최종 소견을 제출하기 전에 결과를 확인할 수 있습니다.</p></section>
+ <section class="ug-card ug-journal"><h2>진료 기록</h2><div id="journal"></div></section>
+ <section class="ug-card ug-evidence"><h2>획득한 정보</h2><div id="evidence"></div><p class="ug-hint">문진과 의무기록으로 확보한 정보를 비교하세요. 증상과 결과를 종합해 판단하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상, 검사, 시간 경과를 종합해 판단 근거를 기록하세요."></textarea></section>
+ <section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav" id="books"></div><div class="ug-bookbody" id="book"></div><p class="ug-hint">시즌 2 공통 참고서입니다. 검사 수치는 임상 소견과 함께 해석해야 합니다.</p></section>
+ <section class="ug-final hidden" id="ending">
+   <span class="ug-eyebrow">CASE 018 · 마지막 기록</span><h2 id="endingTitle">우리에게도 봄이 올까요?</h2>
+   <p class="ending-text" id="endingBody"></p>
+   <div class="final-options hidden" id="diagnosisForm">
+    <label for="guess">최종 진단</label>
+    <select id="guess"><option value="">진단 선택</option><option value="primary">원발성 자연기흉</option><option value="lam">폐림프관평활근종증 (LAM)</option><option value="catamenial">흉부 자궁내막증에 의한 월경성 기흉</option><option value="bhd">Birt-Hogg-Dubé 증후군</option><option value="pe">폐색전증</option><option value="hemothorax">월경성 혈흉</option></select>
+    <label for="surgery">수술 소견에 따른 재발 방지 방침</label><select id="surgery"><option value="">수술 방침 선택</option><option value="wedge">폐첨부 쐐기절제술</option><option value="repair">횡격막 병변 절제·복원 및 흉막유착술</option><option value="pleuro">흉막유착술 단독</option><option value="drain">흉관 배액 및 추적</option></select>
+<label for="plan">수술 후 관리 방침</label><select id="plan"><option value="">관리 방침 선택</option><option value="pill">복합 경구피임약 연속 복용 및 흉부 추적</option><option value="gnrh">GnRH 작용제 치료 및 흉부 추적</option><option value="fertility">생식능력 평가와 재발 위험에 따른 호르몬 치료 시기 조정</option><option value="pregnancy">호르몬 치료 없이 즉시 임신 시도</option><option value="observe">약물치료 없이 정기 흉부 검사</option></select>
+    <button type="button" class="ug-btn-primary" id="submit">최종 소견 제출</button>
+   </div>
+   <div id="final" class="ending-text hidden"></div><div id="achievement" class="hidden" role="status"></div>
+   <button type="button" class="ug-btn" id="replay">다시 플레이</button>
+  </section>
+</div>
+<p class="ug-footer">본 게임의 인물·검사 수치·치료 반응 및 턴별 결과는 가상입니다. 실제 응급진료를 위한 지침이 아닙니다.</p>
+<div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<div class="modal hidden" id="labmodal" role="dialog" aria-modal="true" aria-labelledby="labtitle">
+ <div class="modal-box">
+  <div class="modal-head"><div><small>UNDIAGNOSED · 가상 임상검사실</small><strong id="labtitle">검사 결과지</strong></div><button id="closeReport" type="button">닫기 ✕</button></div>
+  <div id="labbody"></div>
+ </div>
+</div>
+<script src="./case-reference-season2.js"></script>
+<script src="./report-ui.js?v=3"></script>
+<script src="./game-sfx.js?v=1"></script>
+<script>
+
+"use strict";
+const BOOK=Object.fromEntries(Object.entries(window.caseReference||{}).map(([k,v])=>[k,v.title+"\n\n"+v.body]));
+const TIMES=["1월 13일 · 응급실","1월 14일 · 입원","1월 15일 · 수술 예정일","1월 20일 · 퇴원 평가"];
+const H=[
+{title:"증상 발생 시점",q:"언제부터 가슴이 아팠습니까?",a:"저녁을 준비하다 갑자기 오른쪽 가슴이 아팠어요. 숨을 깊게 들이마시면 어깨 쪽까지 아파요."},
+{title:"과거 기흉 이력",q:"이전에 비슷한 증상이 있었나요?",a:"이번이 네 번째예요. 예전에도 오른쪽이었어요. 한동안 괜찮았는데 다시 이렇게 됐네요."},
+{title:"흡연력 및 외상",q:"흡연이나 최근 가슴 부상이 있었습니까?",a:"담배는 피운 적 없고 다친 적도 없어요. 오늘 무리한 운동도 안 했어요."},
+{title:"복용약 및 피임 이력",q:"지금이나 과거에 복용한 약과 피임 방법을 알려주세요.",a:"지금은 엽산만 먹어요. 예전에 팔에 피임기구를 넣었고, 제거한 뒤 한동안 피임약을 먹었어요. 작년 여름에 끊었어요. 처방 기록을 보여드릴게요."},
+{title:"월경력",q:"최근 월경 시작일과 평소 주기는 어떻게 되나요?",a:"어제 시작했어요. 평소에는 28일 안팎이고 첫날 생리통이 조금 심해요. 앱에 기록해 둔 날짜가 있어요."},
+{title:"피임약 복용 이유",q:"피임약을 다시 복용한 이유가 있습니까?",a:"기흉으로 두 번 입원하니까 몸도 마음도 힘들었어요. 잠깐 쉬어가자고 둘이 결정했어요. 약을 먹는 동안에는 거의 생리를 안 했고 한 번도 기흉이 없었어요.",cost:0},
+{title:"피임 중단과 임신 계획",q:"언제부터 다시 임신을 준비했나요?",a:"작년 7월부터요. 이번에는 괜찮을 줄 알았는데… 계속 아프니까 제대로 준비할 수가 없어요.",cost:0},
+{title:"과거 피임기구",q:"어떤 피임기구였나요?",a:"임플라논이요. 2021년에 넣고 2024년 1월에 뺐어요.",cost:0},
+{title:"골반질환 및 생리통",q:"골반질환이나 생리통으로 진료받았나요?",a:"생리통은 예전부터 있었는데 자궁내막증 진단을 받은 적은 없어요."},
+{title:"임신·출산력",q:"과거 임신이나 출산 경험이 있나요?",a:"아직 없어요. 입원과 피임 기간이 섞여 있어서 계속 임신을 시도한 건 아니에요."},
+{title:"가족력 및 기타 증상",q:"가족 중 폐·신장 질환이나 피부질환이 있습니까?",a:"아는 한 없어요. 저는 발열이나 객혈도 없어요."},
+{title:"배우자 진술",q:"최근 생활 변화가 있었나요?",a:"작년에는 몸이 좋아서 같이 여행도 갔어요. 이번에는 둘 다 건강부터 챙기고 싶어요."}
+];
+const X=[
+{key:"cxr",title:"흉부 X-ray",desc:"폐 팽창 및 흉막강 평가",cost:1,delay:0},
+{key:"basic",title:"CBC·생화학 검사",desc:"혈구·염증·간·신장 기능",cost:2,delay:0},
+{key:"abg",title:"동맥혈가스 검사",desc:"채혈 시점의 산소화·환기",cost:1,delay:0},
+{key:"preg",title:"혈청 β-hCG 검사",desc:"임신 가능성 평가",cost:1,delay:0},
+{key:"ct",title:"흉부 CT",desc:"폐낭종·기포·흉막 및 횡격막 평가",cost:2,delay:0},
+{key:"pelvis",title:"골반 초음파",desc:"동반 골반 질환 평가",cost:2,delay:0},
+{key:"path",title:"수술 조직 H&E·면역조직화학 검사",desc:"채취 조직 형태 및 면역표지자 판독 의뢰",cost:1,delay:1},
+{key:"post",title:"수술 후 흉부 X-ray 및 배액 평가",desc:"재팽창과 공기 누출 확인",cost:1,delay:0}
+];
+const T=[
+{key:"support",title:"산소 공급·모니터링·진통",desc:"저산소증 교정과 활력징후 재평가",cost:1},
+{key:"drain",title:"우측 흉관 삽입",desc:"흉막강 배액과 폐 재팽창",cost:2},
+{key:"decompress",title:"긴장성 기흉 응급 감압",desc:"임상적 긴장성 기흉의 즉각적 응급 대응",cost:1},
+{key:"thoracic",title:"흉부외과 협진",desc:"반복 흉막질환 및 수술 적응증 평가",cost:1},
+{key:"gyn",title:"산부인과 협진",desc:"생식·월경 관련 병력과 치료 선택지 평가",cost:1},
+{key:"pulm",title:"호흡기내과 협진",desc:"기저 폐질환 및 폐낭종 감별",cost:1},
+{key:"endo",title:"내분비내과 협진",desc:"전신 내분비질환 평가",cost:1},
+{key:"heme",title:"혈액종양내과 협진",desc:"혈액 및 종양성 질환 감별",cost:1},
+{key:"infect",title:"감염내과 협진",desc:"감염성 흉막질환 평가",cost:1},
+{key:"vats",title:"흉강경 탐색 및 재발 방지 수술 의뢰",desc:"수술팀의 직접 관찰 및 소견에 따른 처치",cost:2},
+{key:"manage",title:"수술 후 장기 치료 계획 상담",desc:"예방 약물·추적 진료 및 환자 선호 확인",cost:1},
+{key:"analgesic",title:"진통제 단독 투여",desc:"통증 완화",cost:1},
+{key:"antibiotic",title:"경험적 항생제 검토",desc:"감염 가능성 평가",cost:2},
+{key:"observe",title:"배액 없이 경과 관찰",desc:"비침습적 관찰 가능성 평가",cost:1}
+];
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let g,tab="test",bookTab="활력징후";
+function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],records:new Set(),ended:false,submitted:false,outcome:null,latest:"",tension:false,criticalEnd:false};tab="test";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","surgery","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","우측 흉통, 호흡음 감소와 저산소증. 혈역학적으로 안정적이지만 신속한 평가 및 처치가 필요합니다.");render();}
+function time(){return g.turn===2&&g.tension?"1월 13일 · 응급 재평가":TIMES[g.turn-1];}
+function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function can(cost,test=false){return !g.ended&&g.ap>=cost&&(!test||g.count<2);}
+function spend(cost,test=false){g.ap-=cost;g.used+=cost;if(test)g.count++;}
+function done(key){return g.labs.some(r=>r.key===key&&r.status==="done");}
+function stable(){return !!g.t.drain;}
+function historyVisible(i){return !!H[i]&&(!g.tension||stable())&&(![5,6,7].includes(i)||g.h.has(3));}
+function history(i){const h=H[i],cost=h?.cost??1;if(!h||!historyVisible(i)||g.h.has(i)||!can(cost))return;spend(cost);g.h.add(i);g.latest="의료진: "+h.q+"\n"+(i===11?"김현우":"이서연")+": "+h.a;log("문진 · "+h.title,g.latest);render();}
+const row=(a,b,c="",d="")=>[a,b,c,d];
+const pat="이서연 · 33세 여성";
+const visits=[["2024.03.12.","우측 기흉","작은 기흉, 안정 상태에서 관찰 후 호전"],["2024.06.04.","우측 기흉","흉관 삽입. 동측 재발 방지 수술 상담 후 환자와 협의해 추적"],["2025.10.20.","우측 기흉","흉관 삽입 후 호전. 흉부외과 전문진료 연계"],["2026.01.13.","우측 흉통·호흡곤란","이번 응급실 기록"]];
+const cycles=[[2024,3,11],[2024,6,3],[2025,10,19],[2026,1,12]];
+function calendar(){return '<figure><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">'+cycles.map(([y,m,start])=>{const offset=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,days=new Date(Date.UTC(y,m,0)).getUTCDate(),cells=Array.from({length:Math.ceil((offset+days)/7)*7},(_,i)=>{let d=i-offset+1;return '<td style="text-align:center;padding:6px 2px;border:1px solid #dce4ea;'+(d>=start&&d<start+5?'background:#f3cfdb;color:#632c40;font-weight:bold':'')+'">'+(d>0&&d<=days?d:"")+'</td>';});return '<article style="min-width:0"><strong>'+y+'년 '+m+'월</strong><table style="width:100%;table-layout:fixed;font-size:12px;border-collapse:collapse"><thead><tr>'+["월","화","수","목","금","토","일"].map(k=>'<th style="text-align:center">'+k+'</th>').join("")+'</tr></thead><tbody>'+Array.from({length:cells.length/7},(_,i)=>'<tr>'+cells.slice(i*7,i*7+7).join("")+'</tr>').join("")+'</tbody></table></article>';}).join("")+'</div><figcaption>분홍색: 환자가 기록한 월경 기간. 나머지 날짜는 기록 미표시. 게임용 달력 재현.</figcaption></figure>';}
+const REC=[
+{key:"prior",title:"이전 병원 의무기록",desc:"과거 입원일 및 치료 경과",cost:1,rows:()=>visits.map(v=>row(...v)),note:"환자 동의하에 확보한 이전 진료기록입니다."},
+{key:"meds",title:"피임제 처방·시술 기록",desc:"시술일, 처방 기간 및 중단 시점",cost:0,rows:()=>[row("2021.01.20.","Etonogestrel 68 mg 피하 삽입","피임 목적"),row("2024.01.15.","피하 삽입제 제거","임신 준비"),row("2024.02.","자연 월경 회복","환자 진술"),row("2024.07.01.","Ethinylestradiol 30 μg + Levonorgestrel 150 μg","복합 경구피임제 연속 복용, 의료진 처방"),row("2024.07.~2025.06.","약 1년 복용","월경성 출혈 대부분 억제, 간헐적 부정출혈"),row("2025.07.01.","경구피임제 중단","임신 준비"),row("현재","엽산 복용","호르몬 피임제 없음")],note:"기록은 약물 사용 여부를 나타내며 혈중 호르몬 농도를 측정한 것은 아닙니다."},
+{key:"calendar",title:"개인 월경 달력",desc:"환자 동의하에 앱 기록 열람",cost:0,rows:()=>cycles.map(([y,m,d])=>row(y+"."+String(m).padStart(2,"0")+".",d+"일 시작","약 5일 지속")),figure:calendar,note:"네 달의 기록을 발췌했습니다. 다른 의무기록과 날짜를 직접 비교하세요."}
+];
+function recVisible(r){return (!g.tension||stable())&&(r.key==="prior"||r.key==="meds"&&g.h.has(3)||r.key==="calendar"&&g.h.has(4));}
+function openRec(i){const r=REC[i];if(!r)return;if(!g.records.has(r.key)){if(!recVisible(r)||!can(r.cost))return;spend(r.cost);g.records.add(r.key);log("기록 · "+r.title,"기록을 확보했습니다.");render();}UGReports.open({title:r.title,patient:pat,sample:"의무기록 / 환자 제공 기록",time:"과거 기록",status:"done",rows:r.rows(),note:r.note,...(r.figure?{figure:r.figure(),figureLabel:"월경 달력"}:{})});}
+function cxrFigure(expanded=false){const right=expanded?"M144 46 Q101 32 78 66 Q58 96 60 158 Q68 188 137 179 L148 103Z":"M145 57 Q121 61 112 92 L105 149 Q119 175 138 169 L148 104Z";return '<figure><svg viewBox="0 0 320 225" role="img" aria-label="가상 흉부 엑스선 모식도"><rect width="320" height="225" fill="#17212a"/><path d="M54 47 Q160 4 266 47 L281 173 Q160 212 39 173Z" fill="#626d76" stroke="#a1abb2" stroke-width="2"/><path d="M153 37 L167 37 L168 187 L151 187Z" fill="#b3bdc5" opacity=".75"/><path d="M174 49 Q230 28 253 72 Q273 111 260 171 Q220 198 183 175 L170 96Z" fill="#27323b"/><path d="M74 47 Q131 27 146 51 L147 176 Q85 196 61 173 Q48 106 74 47Z" fill="#111b24"/><path d="'+right+'" fill="#34434f" stroke="#e0e5e9" stroke-width="1.6"/>'+Array.from({length:7},(_,i)=>'<path d="M49 '+(54+i*19)+' Q101 '+(36+i*19)+' 151 '+(67+i*17)+' M169 '+(67+i*17)+' Q220 '+(36+i*19)+' 271 '+(54+i*19)+'" stroke="#c3cbd1" stroke-width="2" opacity=".22" fill="none"/>').join("")+'<path d="M160 90 Q172 95 191 112 Q204 136 190 173 Q177 187 149 176 L139 132Z" fill="#929da6"/><path d="M69 178 Q105 157 145 178 M175 178 Q220 157 259 177" fill="none" stroke="#b3bdc5" stroke-width="3"/><text x="17" y="25" fill="#eee" font-size="15">R</text><text x="295" y="25" fill="#eee" font-size="15">L</text></svg><figcaption>게임용 모식도 · 실제 방사선 영상 아님. 좌우는 환자 기준.</figcaption></figure>';}
+function vatsFigure(){return '<figure><svg viewBox="0 0 340 195" role="img" aria-label="횡격막 병변과 결손 모식도"><rect width="340" height="195" rx="8" fill="#29242a"/><path d="M0 115 Q170 12 340 115 V195 H0Z" fill="#bd8c83" stroke="#e2b0a0" stroke-width="2"/><path d="M0 128 Q170 35 340 128" fill="none" stroke="#99685e" stroke-width="3"/>'+[[118,86,8],[180,75,6],[227,95,9]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(r+8)+'" ry="'+(r+4)+'" fill="#974d49"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*.6)+'" fill="#321f25" stroke="#e3aaa0"/>').join("")+'<text x="15" y="25" fill="#eee" font-size="13">우측 횡격막 표면</text></svg><figcaption>결손 3개 및 주변 적갈색 병변의 가상 재현. 실제 수술 영상 아님.</figcaption></figure>';}
+function histFigure(){const panels=[["H&E","#c790bf","#69477e"],["CD10","#e6d8c7","#98572c"],["ER","#e6d8c7","#8d572f"],["PR","#e6d8c7","#8d572f"]];return '<figure><svg viewBox="0 0 320 240" role="img" aria-label="조직 및 면역조직화학 염색 모식도">'+panels.map(([label,bg,ink],i)=>{let x=(i%2)*160,y=Math.floor(i/2)*120;let cells=Array.from({length:42},(_,j)=>{let cx=8+(j*37%143),cy=23+(j*23%83);return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="2.6" ry="4" fill="'+ink+'" opacity=".8"/>';}).join("");return '<g transform="translate('+x+' '+y+')"><rect x="3" y="3" width="154" height="114" rx="5" fill="'+bg+'"/>'+cells+'<ellipse cx="80" cy="68" rx="31" ry="19" fill="#f9f4ed" stroke="'+ink+'" stroke-width="'+(i===0?7:i===1?2:6)+'"/><text x="10" y="17" font-size="13" fill="#332d39" font-weight="bold">'+label+'</text></g>';}).join("")+'</svg><figcaption>H&E의 샘·기질과 IHC 반응을 단순화한 교육용 삽화. 실제 현미경 사진 또는 염색 판독용 영상 아님.</figcaption></figure>';}
+function testVisible(x){if(x.key==="path")return !!g.t.vats&&g.turn>=3;if(x.key==="post")return !!g.t.vats&&g.turn===4;if(x.key==="ct")return stable()&&g.turn<=3&&!g.t.vats;if(x.key==="pelvis")return stable()&&!!g.t.gyn;if(x.key==="cxr")return !g.tension||stable();if(g.tension&&!stable())return false;return true;}
+function data(k){
+if(k==="cxr")return stable()?{rows:[row("흉부 X-ray","우측 폐 재팽창","촬영 당시 흉관 유치")],figure:cxrFigure(true),figureLabel:"흉부 X-ray 재현"}:{rows:[row("우측 흉막선","뚜렷함","흉막선 바깥 혈관 음영 소실"),row("우측 폐","상부 및 외측 부분 허탈","중등도 이상 기흉"),row("종격동","뚜렷한 편위 없음","긴장성 소견은 임상적으로 판단")],figure:cxrFigure(false),figureLabel:"흉부 X-ray 재현",note:"증상과 산소화 상태를 함께 평가합니다."};
+if(k==="basic")return {rows:[row("WBC","9,200 /μL","4,000–10,000"),row("RBC","4.35×10⁶ /μL","3.8–5.2"),row("Hb","12.4 g/dL","12–16"),row("Platelet","278,000 /μL","150,000–400,000"),row("CRP","0.3 mg/dL","0–0.5"),row("AST / ALT","21 / 18 U/L","≤40"),row("Creatinine","0.72 mg/dL","0.5–1.0")]};
+if(k==="abg"){let d=stable(),o=!!g.t.support;return {rows:[row("pH",d?"7.40":"7.46","7.35–7.45",d?"":"HIGH"),row("PaCO₂",d?"40 mmHg":"32 mmHg","35–45",d?"":"LOW"),row("PaO₂",d?(o?"104 mmHg":"86 mmHg"):o?"80 mmHg":"64 mmHg","산소 조건 함께 해석",d||o?"":"LOW"),row("HCO₃⁻",d?"24 mmol/L":"22 mmol/L","22–26")],note:o?"채혈 시 산소 투여 중.":"실내 공기에서 채혈."};}
+if(k==="preg")return {rows:[row("β-hCG","0.8 mIU/mL","검사실 음성 <5")],note:"극초기 임신까지 완전히 배제하지 않습니다. 응급처치를 지연하지 않습니다."};
+if(k==="ct")return {rows:[row("폐 실질","광범위한 폐낭종 없음","LAM·BHD 등 감별"),row("폐첨부","뚜렷한 기포 없음","작은 병변은 놓칠 수 있음"),row("우측 횡격막","작은 비특이적 결절성 음영","영상만으로 조직 진단 불가")],note:"비조영 흉부 CT. 폐색전증을 배제하는 검사가 아닙니다. 흉막·횡격막 병변이 영상에서 보이지 않을 수도 있습니다."};
+if(k==="pelvis")return {rows:[row("자궁·난소","뚜렷한 종괴 또는 자궁내막종 없음","정상 영상으로 자궁내막증 배제 불가")],note:"생식능력 평가 전체를 대신하지 않습니다."};
+if(k==="path")return {rows:[row("H&E","자궁내막 형태의 샘 및 기질","국소 출혈·헤모시데린 함유 대식세포"),row("CD10","기질 양성","형태와 함께 해석"),row("ER","샘·기질 핵 양성","호르몬 수용체"),row("PR","샘·기질 핵 양성","호르몬 수용체"),row("악성 소견","관찰되지 않음","제출 검체 범위"),row("최종 병리","우측 횡격막 자궁내막증","형태 및 IHC 종합")],figure:histFigure(),figureLabel:"H&E·IHC 모식도",note:"1월 15일 채취한 횡격막 절제 조직. 1월 20일 최종 판독. 단일 표지자만으로 확진하지 않습니다."};
+if(k==="post")return {rows:[row("흉부 X-ray","우측 폐 완전 재팽창","새 기흉 없음"),row("흉관 배액","유의한 공기 누출 없음","제거 후 추적 영상 안정"),row("산소화","실내 공기 SpO₂ 98%","임상 안정")],figure:cxrFigure(true),figureLabel:"수술 후 X-ray 재현",note:"수술팀의 종합 평가에 따라 흉관 제거 및 퇴원 가능 여부를 결정합니다."};return {rows:[]};}
+function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
+function addReport(key,title,d,sample="임상 기록",delay=0){g.labs.push({key,title,patient:pat,sample,time:time(),taken:g.turn,status:delay?"pending":"done",ready:g.turn+delay,...(delay?{note:"결과 회신 대기 중입니다.",answer:d}:d)});}
+function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true);g.x.add(i);addReport(x.key,x.title,data(x.key),x.key==="path"?"우측 횡격막 절제 조직":x.key==="preg"?"혈청":x.key==="basic"?"전혈·혈청":x.key==="abg"?"동맥혈":"영상 / 임상 평가",x.delay);log("검사 · "+x.title,x.delay?"검체 및 검사 의뢰 등록. 결과 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
+function release(force=false){for(const r of g.labs)if(r.status==="pending"&&(force||g.turn>=r.ready)){Object.assign(r,r.answer,{status:"done"});delete r.answer;log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.");}}
+function treatmentVisible(t){if(t.key==="support")return g.turn<=2;if(t.key==="decompress")return g.turn===2&&g.tension&&!stable();if(t.key==="drain")return g.turn<=2&&(g.tension?!!g.t.decompress:done("cxr"));if(["thoracic","gyn","pulm","endo","heme","infect"].includes(t.key))return stable()&&g.turn>=2;if(t.key==="vats")return stable()&&!!g.t.thoracic&&g.turn===3;if(t.key==="manage")return stable()&&!!g.t.vats&&g.turn===4;return g.turn<=2&&!g.tension;}
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;
+const msg={support:"산소 공급 및 지속 모니터링, 통증 조절과 정맥로 확보를 시행합니다. 환자 상태에 맞춰 산소를 조절하며 배액 적응증을 평가합니다.",drain:"우측 흉막강에 흉관을 삽입하여 폐 재팽창을 유도합니다. 공기 누출과 흉관 기능을 확인하고 추적 영상을 시행합니다. 이 가상 환자의 호흡곤란과 혈압이 개선됩니다.",decompress:"긴장성 기흉이 임상적으로 의심되어 영상 결과를 기다리지 않고 응급 전문팀이 감압을 시행합니다. 임시 조치 후 신속한 확정 배액이 필요합니다.",thoracic:"동측 기흉 반복으로 재발 방지 수술을 고려합니다. 흉막·폐첨부·횡격막을 평가하고 수술 전 환자 동의와 안전성 확인을 진행합니다.",gyn:"월경력과 호르몬 약물 이력, 현재 임신 희망을 평가합니다. 호르몬 억제 기간에는 임신 시도가 제한될 수 있으며 골반 자궁내막증과 양측 생식능력 평가를 논의합니다. 환자 선호에 따라 치료 시기를 조정합니다.",pulm:"반복 기흉과 낭성 폐질환 가능성을 평가합니다. CT 소견과 가족력 등 추가 자료를 고려합니다.",endo:"난소 호르몬 주기는 생리적 변동이며 단순 혈중 호르몬 검사로 흉부 병변의 원인을 확정할 수 없습니다.",heme:"종양성 병변의 근거를 평가합니다. 조직 판독 결과에 따라 추가 검토합니다.",infect:"감염성 흉막질환을 평가합니다. 현 상태에서 감염을 강하게 시사하는 증거는 부족합니다.",vats:"수술 전 동의·마취 평가 및 임신 가능성 확인(β-hCG 0.8 mIU/mL, 음성; 극초기 가능성은 별도 평가). 흉강경에서 우측 횡격막 결손 3개 및 적갈색 병변을 확인했습니다. 수술팀이 병변 절제·결손 봉합 복원·기계적 흉막유착술을 시행하고 검체를 즉시 보존했습니다. 조직검사 의뢰 및 최종 판독이 필요합니다.",manage:"환자와 상담합니다. 복합 호르몬제, 프로게스틴, GnRH 계열 등의 재발 억제 효과 및 부작용과 임신 시도 시기의 상충을 설명합니다. 생식의학 진료 연계, 골반 질환·부부 양측 생식능력 평가, 재발 증상 및 흉부 추적 계획을 마련합니다. 약제와 기간은 환자와 전문의가 결정합니다.",analgesic:"통증 완화만으로 흉막강 공기 저류는 해결되지 않습니다. 배액 필요성을 재평가합니다.",antibiotic:"세균 감염 근거가 부족하여 경험적 항균제는 보류합니다.",observe:"작고 증상이 거의 없는 안정된 기흉에서는 관찰을 고려할 수 있습니다. 이 가상 환자는 증상 및 저산소증이 뚜렷해 배액이 필요한 상태입니다."};
+log("처치 · "+t.title,msg[t.key]);
+if(t.key==="vats")addReport("vats","흉강경 수술 기록",{rows:[row("우측 횡격막","2–5 mm 결손 3개","주변 적갈색 병변"),row("폐첨부","뚜렷한 기포 없음","폐첨부 절제는 하지 않음"),row("수술","병변 절제·횡격막 복원·흉막유착술","검체 보존 및 병리 의뢰 준비")],figure:vatsFigure(),figureLabel:"수술 소견 모식도",note:"수술팀이 직접 소견에 따라 처치했습니다. 최종 방침에서는 이 수술의 적절성과 추가 관리 계획을 평가합니다."},"수술 기록");
+if(t.key==="gyn")addReport("gyn","산부인과 협진 회신",{rows:[row("생식 계획","임신 희망","환자와 직접 확인"),row("호르몬 억제","재발 억제에 활용 가능","임신 성공률 향상을 위한 처방은 아님"),row("추가 평가","골반 병변 및 부부 생식능력","임신 가능성 보장 불가")],note:msg.gyn},"협진 기록");
+render();}
+function finish(out,title,body){g.ended=true;g.submitted=true;g.outcome=out;$("ending").classList.remove("hidden");$("diagnosisForm").classList.add("hidden");$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("final").classList.toggle("hidden",out!=="A");$("final").textContent=out==="A"?"최종 진단: 흉부 자궁내막증에 의한 반복성 월경성 기흉.\n월경 시점과 기흉 발생일, 호르몬 피임 중단 및 재개 이력, 흉강경 소견과 조직검사를 종합했습니다. 피임 중단이 병변을 새롭게 만든다는 뜻은 아닙니다. 수술 및 호르몬 치료는 재발 위험을 낮추는 데 활용되지만 완치나 임신을 보장하지 않습니다. 환자의 목표를 존중하는 공동 의사결정이 중요합니다.":"";if(out==="A"){$("achievement").textContent="🌸 ACHIEVEMENT UNLOCKED\n늦게 피는 꽃도 아름답다\nEven Late Blooms Are Beautiful\n환자에게 다시 내일을 꿈꿀 수 있는 기회를 주었습니다.";try{window.localStorage?.setItem("undiagnosed.achievement.case018.spring","1");}catch(e){}$("achievement").classList.remove("hidden");}else $("achievement").classList.add("hidden");window.UGSFX?.ending(out);render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});}
+function next(){if(g.ended)return;UGReports.close();if(g.turn===1&&!stable()){g.tension=true;log("응급 재평가","이 가상 경로에서 수분 내 급격한 저혈압·저산소증과 우측 호흡음 소실이 나타났습니다. 긴장성 기흉을 임상적으로 의심합니다.","alert");}
+if(g.turn===2&&!stable()){g.criticalEnd=true;if(g.t.decompress)finish("E","닫힌 병실의 창문","응급 감압 후 일시적 호전이 있었지만 확정 배액이 완료되지 않았습니다. 응급 전문팀에 인계되어 중환자 치료가 필요합니다.");else finish("F","오지 못한 봄","가상의 긴장성 기흉 악화 경로에서 즉각적 응급 감압이 누락되어 순환부전이 심화되었습니다. 전문 소생술에도 회복하지 못했습니다.");return;}
+if(g.turn===2&&g.t.drain===2){g.criticalEnd=true;finish("D","길어진 입원","응급 감압과 배액으로 위기를 넘겼습니다. 초기 처치 지연으로 추가 감시와 입원 치료가 필요해 예정된 수술 및 외래 계획은 뒤로 미뤄졌습니다.");return;}
+if(g.turn===4){release(true);g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="진단과 재발 방지 방침, 장기 관리 계획을 제출하세요. 이미 시행된 수술 기록은 보관함에서 다시 확인할 수 있습니다.";render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});return;}
+g.turn++;g.ap=4;g.count=0;g.latest="";release();if(g.turn===2&&stable())log("입원 경과","흉관 기능 및 폐 팽창을 확인했습니다. 증상은 개선되었으나 반복 원인 평가가 필요합니다.");if(g.turn===3&&!g.t.thoracic)log("진료 계획","재발 예방을 위한 수술 상담이 필요합니다.");if(g.turn===4)log("퇴원 평가",g.t.vats?"수술 후 상태와 병리 회신을 평가합니다.":"급성 기흉은 호전되었습니다. 반복 기흉의 원인 및 재발 예방 계획이 필요합니다.");if(g.turn===2)tab=stable()?"history":"therapy";render();}
+function submitFinal(){if(!g.ended||g.submitted)return;const d=$("guess").value,s=$("surgery").value,p=$("plan").value;if(!d||!s||!p){alert("진단과 두 가지 치료 방침을 선택해 주세요.");return;}const proof=g.h.has(3)&&g.h.has(4)&&["prior","meds","calendar"].every(k=>g.records.has(k))&&done("path"),early=g.t.drain===1&&g.t.support===1&&done("cxr"),managed=g.t.thoracic&&g.t.gyn&&g.t.vats&&done("post")&&g.t.manage,correct=d==="catamenial"&&s==="repair";
+if(correct&&proof&&early&&managed&&p==="fertility")finish("A","따뜻할 봄을 기다리며","1월 20일. 수술 후 회복한 이서연 씨는 남편과 함께 병원을 나섭니다.\n아직 아이를 만날 수 있을지는 알 수 없습니다. 하지만 이제 무엇을 치료해야 하는지, 어떻게 준비해야 하는지 함께 고민할 수 있는 계획이 생겼습니다.\n\n남편: 여보, 우리 조금 천천히 가요. 함께할 날이 아직 많잖아요.\n환자: 그래요. 우리에게도 봄은 올 테니까.\n\n두 사람은 손을 맞잡고 병원을 나섰습니다.\n아직은 겨울이지만, 함께 기다릴 봄이 있었습니다.");
+else if(!early)finish("D","길어진 입원","초기 산소화 및 응급 처치 계획이 충분하지 않았습니다. 급성 기흉은 배액 후 회복했으나 추가 관찰과 치료가 필요합니다.");
+else if(d!=="catamenial"&&!g.t.vats)finish("B","다시 찾아온 겨울","급성 기흉은 호전되었지만 재발 원인과 예방 계획은 충분히 해결되지 않았습니다. 이후 다시 기흉이 발생하는 가상 경로입니다.");
+else finish("C","멈춰버린 계절",p==="pill"||p==="gnrh"?"호르몬 억제 치료는 재발 관리에 고려할 수 있는 방법입니다. 다만 이 환자가 원하는 임신 계획, 치료 기간, 부작용 및 재발 위험에 대한 공동 의사결정이 충분하지 않았습니다. 추가 상담이 필요합니다.":"급성 위기는 해결되었지만 원인 진단의 근거, 재발 방지 치료 또는 환자의 생식 계획이 충분히 반영되지 않았습니다. 추가 전문 진료가 필요합니다.");}
+function actionButton(label,subtitle,cost,disabled,fn){const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;const l=document.createElement("span"),n=document.createElement("strong"),h=document.createElement("small"),v=document.createElement("span");n.textContent=label;h.textContent=subtitle;v.textContent=cost+" AP";v.className="action-cost";l.appendChild(n);l.appendChild(h);b.appendChild(l);b.appendChild(v);b.onclick=fn;return b;}
+function renderActions(){const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";const meter=document.createElement("span");meter.className="case-action-meter";meter.textContent=g.turn+"턴 · "+g.ap+" AP · 검사 "+g.count+"/2";nav.appendChild(meter);for(const [k,l] of [["history","문진"],["records","의무기록"],["test","검사"],["therapy","처치·협진"]]){const b=document.createElement("button");b.textContent=l;b.className=tab===k?"active":"";b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;renderActions();};nav.appendChild(b);}$("latestDialogue").textContent=g.latest;$("latestDialogue").classList.toggle("hidden",!g.latest||tab!=="history"||g.ended);if(g.ended)return;
+if(tab==="history")H.forEach((h,i)=>{if(historyVisible(i))a.appendChild(actionButton(h.title,h.q,h.cost??1,!can(h.cost??1)||g.h.has(i),()=>history(i)));});
+if(tab==="records")REC.forEach((r,i)=>{if(recVisible(r)||g.records.has(r.key))a.appendChild(actionButton(r.title,r.desc,g.records.has(r.key)?0:r.cost,!g.records.has(r.key)&&!can(r.cost),()=>openRec(i)));});
+if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x.title,x.desc,x.cost,!can(x.cost,true)||g.x.has(i),()=>study(i)));});
+if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
+function renderBook(){const nav=$("books");nav.innerHTML="";for(const k of Object.keys(BOOK)){const b=document.createElement("button");b.textContent=k;b.className=k===bookTab?"on":"";b.onclick=()=>{bookTab=k;renderBook();};nav.appendChild(b);}$("book").textContent=BOOK[bookTab]||"참고서를 불러오지 못했습니다.";}
+function render(){const ok=stable(),dead=g.outcome==="F",state=dead?"소생 실패":g.outcome==="E"?"중환자 치료 인계":g.t.vats?"수술 후 회복":ok?"배액 후 안정":g.tension?(g.t.decompress?"감압 후 확정 배액 필요":"긴장성 기흉 의심"):"우측 흉통·호흡곤란";$("turn").textContent=g.turn+" / 4 · "+time();$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,n] of [["turnTrack",g.turn],["apTrack",g.ap]])$(id).innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<n?"on":"")+'"></span>').join("");$("status").textContent=g.ended?"진료 종료":state;$("status").classList.toggle("critical",g.tension&&!ok&&!g.ended);$("status").classList.toggle("stable",ok&&!g.ended);$("stateDesc").textContent=ok?"재발 원인 평가":"응급 평가";$("statecode").textContent="S"+g.turn+" · "+time();$("statetitle").textContent=state;
+$("speech").textContent=dead?"소생술 종료.":g.outcome==="E"?"응급 전문팀에 인계되었습니다.":g.t.vats?"이제 숨쉬기는 편해졌어요. 앞으로 어떻게 해야 할까요?":ok?"숨쉬기는 편해졌는데… 왜 자꾸 이러는 걸까요?":g.tension?(g.t.decompress?"일시적 호전. 확정 배액이 필요합니다.":"숨이 차고 어지러워요… 우측 호흡음 소실."):"오른쪽 가슴이 아파요. 숨을 깊게 못 쉬겠어요.";$("statehint").textContent=ok?"급성 기흉은 호전. 반복 발생 원인 및 재발 예방 평가가 필요합니다.":g.tension?"임상적으로 긴장성 기흉 의심. 영상검사를 기다리지 않는 응급대응이 필요합니다.":"우측 호흡음 감소 및 저산소증. 신속한 영상 평가와 필요한 처치를 시행하세요.";
+const v=ok?["36.6°C","118/76 mmHg","86 bpm","18/min",g.turn>=3?"98% (실내 공기)":g.t.support?"98% (산소)":"96% (실내 공기)","15/15"]:g.tension?g.t.decompress?["36.6°C","92/60 mmHg","122 bpm","28/min","93%","15/15"]:["36.6°C","76/48 mmHg","140 bpm","34/min","82%","13/15"]:["36.6°C","112/74 mmHg","112 bpm","26/min",g.t.support?"96% (산소)":"92% (실내 공기)","15/15"];$("vitals").innerHTML=dead?'<div><small>상태</small><b>소생 실패</b></div>':["체온","혈압","심박수","호흡수","SpO₂","GCS"].map((k,i)=>'<div><small>'+k+'</small><b>'+v[i]+'</b></div>').join("");window.UGSFX?.observe(g.turn,ok?86:g.tension?140:112,g.ended);
+const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+esc(v.time)+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
+const ev=[...g.h].map(i=>H[i].title).concat(REC.filter(r=>g.records.has(r.key)).map(r=>r.title),g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});REC.forEach((r,i)=>{if(!g.records.has(r.key))return;const b=document.createElement("button");b.type="button";b.textContent=r.title+" · 무료 재열람";b.onclick=()=>openRec(i);box.appendChild(b);});if(!g.labs.length&&!g.records.size)box.textContent="아직 확보한 검사 및 의무기록이 없습니다.";$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
+$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
+</script>
+</body>
+</html>
