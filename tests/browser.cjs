@@ -1,0 +1,126 @@
+const assert = require("node:assert/strict");
+const { existsSync } = require("node:fs");
+const { chromium } = require("playwright");
+const scenarios = require("./legacy-scenarios.cjs");
+
+const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
+const baseline = process.env.CASE_BASELINE ?? "http://127.0.0.1:3001";
+const cases = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Array.from({ length: 20 }, (_, i) => i + 1);
+const url = (base, number) => base + (number === 1 ? "/" : "/case" + String(number).padStart(3, "0") + ".html");
+
+async function open(context, base, number) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("response", response => { if (response.status() >= 400) errors.push(response.url() + " " + response.status()); });
+  await page.goto(url(base, number));
+  if (number === 1) await page.locator("#chooseCase001").click();
+  await page.locator(number === 1 ? "#startCase" : "#start").click();
+  assert.deepEqual(errors, [], "Page initialization");
+  return { page, errors };
+}
+
+async function snapshot(page) {
+  return page.evaluate(() => {
+    const ids = ["turn", "turnNo", "ap", "apNo", "count", "testsNo", "tabs", "actions", "vitals", "patientQuote", "speech",
+      "journal", "reports", "ug-report-list", "ending", "achievement", "credits", "labmodal"];
+    const nodes = Object.fromEntries(ids.map(id => {
+      const element = document.getElementById(id);
+      return [id, element && [element.className, element.textContent.trim(), [...element.querySelectorAll("button")].map(b => b.disabled)]];
+    }));
+    const state = JSON.parse(JSON.stringify(g, (_, value) => value instanceof Set ? [...value] : value));
+    return { state, nodes };
+  });
+}
+
+async function action(page, n, token) {
+  let [kind, ...parts] = token;
+  const value = parts.join("");
+  const index = Number(value);
+  const expressions = {
+    1: { h: "doHistory(value)", x: "doStudy(value)", t: "doTreatment(value)", e: "emergency(value)", "|": "nextTurn()" },
+    2: { h: "hist(index)", x: "test(index)", t: "tx(index)" },
+    3: { h: 'act("h",index)', x: 'act("x",index)', t: 'act("t",index)', d: 'act("d",index)' },
+    4: { h: "history(index)", x: "test(index)", t: "treat(index)" },
+    16: { v: "unlockChannel()", s: "selectVideo(index); seekVideo(120);closeVideo();" },
+    17: { r: "openAlbum()" },
+    18: { r: "openRec(index)" },
+    19: { f: "history(index,1)", s: "history(index,2)" },
+    20: { h: "interview()", r: "readHistory(index)" }
+  };
+  const expression = expressions[n]?.[kind] ?? {
+    h: "history(index)", x: "study(index)", t: "treat(index)", r: "record(index)", "|": "next()"
+  }[kind];
+  assert.ok(expression, token);
+  // The baseline exposes lexical globals. Use the same public handlers the buttons invoke.
+  await page.evaluate(({ expression, value, index }) => {
+    const source = "{const index=" + JSON.stringify(index) + ";const value=" + JSON.stringify(value) + ";" + expression + "}";
+    (0, eval)(source);
+  }, { expression, value, index });
+}
+
+async function submit(page, answers) {
+  const button = page.locator("#submit");
+  if (!await button.count() || !await button.isVisible() || await button.isDisabled()) return;
+  for (const field of await page.locator("#ending select:visible").all()) {
+    const id = await field.getAttribute("id");
+    const selected = answers?.[id] ?? await field.locator("option").nth(1).getAttribute("value");
+    await field.selectOption(selected);
+  }
+  await button.click();
+}
+
+async function run(browser, n, scenario) {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 860 } });
+  try {
+    const [left, right] = await Promise.all([open(context, baseline, n), open(context, target, n)]);
+    const compare = async (stage) => {
+      const [before, after] = await Promise.all([snapshot(left.page), snapshot(right.page)]);
+      assert.deepEqual(after, before, "Case " + n + " " + stage);
+      assert.ok(after.state.ap >= 0 && (after.state.count ?? after.state.testCount) <= 2);
+      assert.deepEqual([...left.errors, ...right.errors], []);
+    };
+    await compare("initial");
+    for (const token of scenario.route.split(/\s+/).filter(Boolean)) {
+      if (token === "|") {
+        for (const { page } of [left, right]) {
+          if (await page.locator("#labmodal:not(.hidden)").count()) await page.keyboard.press("Escape");
+        }
+      }
+      await Promise.all([action(left.page, n, token), action(right.page, n, token)]);
+      await compare(token);
+    }
+    await Promise.all([submit(left.page, scenario.answers), submit(right.page, scenario.answers)]);
+    await compare("ending");
+    const id = "case-" + String(n).padStart(3, "0");
+    const saved = await right.page.evaluate(id => UGProgress.read().cases[id], id);
+    assert.ok(saved?.lastEnding, "Case " + n + " completed and recorded");
+    if (scenario.ending) assert.equal(saved.lastEnding, scenario.ending, "Case " + n + " outcome");
+    if (n === 1 && saved.lastEnding === "A") assert.equal(saved.achievements.length, 5);
+    if (n >= 17 && saved.lastEnding === "A") assert.deepEqual(saved.achievements, [id + "-achievement"]);
+    await right.page.reload();
+    const reloaded = await right.page.evaluate(id => UGProgress.read().cases[id], id);
+    assert.deepEqual(reloaded, saved, "Progress after reload");
+    return saved.lastEnding;
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined), args: ["--no-sandbox"] });
+  try {
+    for (const n of cases) {
+      const results = [];
+      for (const scenario of scenarios[n] ?? []) {
+        results.push(await run(browser, n, scenario));
+      }
+      if (![1, 8, 20].includes(n)) results.push(await run(browser, n, { route: "| | | | |" }));
+      console.log("Case", n, results.join(", "));
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

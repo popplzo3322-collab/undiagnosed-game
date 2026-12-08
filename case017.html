@@ -141,111 +141,13 @@ body.case-intro-open{overflow:hidden}
 <script src="./case-reference-season2.js"></script>
 <script src="./report-ui.js?v=3"></script>
 <script src="./game-sfx.js?v=1"></script>
-<script>
-
-"use strict";
-const BOOK=Object.fromEntries(Object.entries(window.caseReference||{}).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
-const TIMES=["응급실 도착","5분 후","증상 소실 후 12시간","1주 후 외래"];
-const H=[
-{title:"당일 식사와 증상 시점",q:"오늘 무엇을 언제 드셨나요? 증상은 언제 시작됐나요?",a:"저녁 7시에 삼겹살, 상추, 버섯, 된장찌개랑 소주를 먹었어요. 10시 반쯤 잠들었는데 11시 반에 배가 아프고 손이 가려웠어요. 자기 전엔 물밖에 안 마셨어요."},
-{title:"과거 유사 증상",q:"이전에도 이런 일이 있었습니까?",a:"3주 전에는 새벽에 두드러기가 났고 일주일 전에는 새벽에 배탈이 났어요. 아내가 가족 식사 사진이랑 메시지를 보여줄 수 있대요."},
-{title:"취미 및 야외활동",q:"최근 야외활동을 하셨나요?",a:"주말마다 등산이랑 캠핑을 해요. 내려와서 고기에 소주 한잔하는 재미로 가죠."},
-{title:"벌레에 물린 경험",q:"야외활동 후 벌레에 물린 적이 있나요?",a:"두 달 전 등산하고 돌아왔는데 허벅지에 진드기가 붙어 있었어요. 떼고 나서 그 자리가 며칠 가려웠어요. 열은 없었고요.",cost:0},
-{title:"가족들의 증상",q:"같이 식사한 분들도 아픈가요?",a:"아내랑 애들은 다 멀쩡해요. 저만 이러니까 억울하죠."},
-{title:"기존 알레르기",q:"알레르기나 천식이 있었나요?",a:"아뇨. 평생 고기 잘 먹었어요. 저 고기 없으면 밥 못 먹는 사람이에요."},
-{title:"복용 약물 및 건강 상태",q:"새로운 약이나 건강식품을 먹었나요?",a:"특별히 없어요. 오늘도 평소와 다르지 않았어요."},
-{title:"최근 발열 및 감염 증상",q:"열이나 몸살이 있었나요?",a:"없어요. 저녁까지 멀쩡했어요."},
-{title:"반려동물 접촉",q:"집에 반려동물이 있나요?",a:"고양이 한 마리를 오래 키웠어요. 같이 있어도 별다른 증상은 없었는데요."},
-{title:"보호자 진술",q:"증상 발생 상황을 알려주세요.",a:"밤 11시 45분쯤 온몸에 두드러기가 나고 입술이 부었어요. 숨도 차서 바로 응급실로 왔어요."}
-];
-const X=[
-{key:"basic",title:"CBC·생화학 검사",desc:"혈구·염증·장기 기능 평가",delay:1},
-{key:"lactate",title:"혈중 젖산 검사",desc:"채혈 당시 조직 관류 평가",delay:0},
-{key:"acute",title:"급성기 혈청 Tryptase",desc:"급성 반응 중 검체 채취",cost:1,delay:1},
-{key:"blood",title:"혈액배양 검사",desc:"세균성 혈류 감염 평가",delay:2},
-{key:"sfts",title:"SFTS RT-PCR",desc:"진드기 매개 바이러스 감염 평가",delay:1},
-{key:"total",title:"Total IgE",desc:"총 IgE 농도",delay:1},
-{key:"food",title:"식품 특이 IgE 패널",desc:"소·돼지·양·닭고기 및 기타 식품 항원",delay:1},
-{key:"alpha",title:"Alpha-gal 특이 IgE",desc:"탄수화물 항원에 대한 감작 평가",delay:1},
-{key:"cat",title:"고양이·돼지 혈청 알부민 특이 IgE",desc:"교차 감작 평가",delay:1},
-{key:"baseline",title:"회복기 혈청 Tryptase",desc:"증상 소실 24시간 이후 기저치",delay:1}
-];
-const T=[
-{key:"epi",title:"에피네프린 근육주사",desc:"급성 호흡·순환 장애 대응",cost:2},
-{key:"support",title:"산소·정맥 수액 및 순환 보조",desc:"응급팀 호출, 체위, 산소, 모니터링, 정맥로와 수액",cost:1},
-{key:"repeat",title:"에피네프린 추가 근육주사",desc:"초기 투여 후 호흡·순환 장애가 지속되는 경우",cost:1},
-{key:"antih",title:"항히스타민제 투여",desc:"피부 증상 완화",cost:1},
-{key:"steroid",title:"스테로이드 투여 검토",desc:"적응증 및 보조 치료 평가",cost:1},
-{key:"antibiotic",title:"경험적 항생제 투여 검토",desc:"세균 감염 가능성 평가",cost:2},
-{key:"observe",title:"응급 관찰 및 반복 평가",desc:"위험도에 따른 관찰, 증상 재발·활력징후 감시",cost:1},
-{key:"avoid",title:"의심 식품 회피 및 영양 상담",desc:"확진 전에도 의심 음식 추가 노출 방지",cost:1},
-{key:"auto",title:"자가주사기 처방 및 응급대응 교육",desc:"재발 시 행동계획, 사용 교육과 응급 의료기관 연계",cost:1},
-{key:"allergy",title:"알레르기 전문의 추적 및 예방 교육",desc:"검사 해석, 개별 식단, 야외활동 및 진드기 예방",cost:1}
-];
-const MEALS=[
-["3주 전","19:10 · 소갈비","다음 날 00:20 · 전신 두드러기","beef"],
-["2주 전","18:40 · 프라이드치킨","이후 밤과 다음 날 · 증상 없음","chicken"],
-["1주 전","20:20 · 족발","다음 날 01:10 · 복통·설사","pork"],
-["당일","19:00 · 삼겹살","23:30 · 복통·가려움 / 23:45 부종·두드러기","belly"]
-];
-const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let g,tab="therapy",bookTab="활력징후";
-function reset(){window.UGSFX?.reset();UGReports.close();g={turn:1,ap:4,count:0,used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],album:false,ended:false,submitted:false,outcome:null,latest:"",needsRepeat:false,late:false,criticalEnd:false};tab="therapy";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","전신 두드러기, 입술 부종, 천명음, 복통 및 저혈압. 즉시 호흡·순환 상태 평가 필요.","alert");render();}
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn});}
-function can(cost,test=false){return !g.ended&&g.ap>=cost&&(!test||g.count<2);}
-function spend(cost,test=false){g.ap-=cost;g.used+=cost;if(test)g.count++;}
-function done(key){return g.labs.some(r=>r.key===key&&r.status==="done");}
-function stable(){return !!(g.t.epi&&g.t.support&&(!g.needsRepeat||g.t.repeat));}
-function historyVisible(i){return !!H[i]&&(i!==3||g.h.has(2))&&(i===9||stable());}
-function history(i){const h=H[i],cost=h?.cost??1;if(!h||!historyVisible(i)||!can(cost)||g.h.has(i))return;spend(cost);g.h.add(i);g.latest="의료진: "+h.q+"\n"+(i===9?"배우자":"박준혁")+": "+h.a;log("문진 · "+h.title,g.latest);render();}
-const row=(name,value,ref="",flag="")=>[name,value,ref,flag];
-function plate(kind){let colors=kind==="chicken"?["#b77a37","#dbad58"]:kind==="beef"?["#793b29","#b16949"]:["#c17d63","#e5bfa0"];let pieces=Array.from({length:5},(_,i)=>{let x=48+(i%3)*46,y=38+Math.floor(i/3)*35;return '<g transform="translate('+x+' '+y+') rotate('+(i%2?14:-12)+')"><rect x="-20" y="-11" width="40" height="22" rx="'+(kind==="chicken"?10:4)+'" fill="'+colors[i%2]+'" stroke="#78583d"/><path d="M-12 -6v12 M0 -6v12 M12 -6v12" stroke="#613c2a" opacity=".45"/></g>'}).join("");return '<svg viewBox="0 0 190 105" role="img" aria-label="식사 기록 재현 삽화"><rect width="190" height="105" rx="8" fill="#877666"/><ellipse cx="95" cy="54" rx="85" ry="47" fill="#e9e4d6" stroke="#b4a996"/><path d="M22 55q10-22 23-9q-1 20-23 9 M137 74q18-15 29 2q-14 13-29-2" fill="#799854"/>'+pieces+'</svg>';}
-function albumData(){return {title:"가족 식사 기록",patient:"박준혁 · 47세 남성",sample:"환자·보호자 동의하에 확인한 가족 사진첩과 메시지",time:"과거 3주 ~ 당일",status:"done",rows:MEALS.map(m=>row(m[0],m[1],m[2])),figure:'<figure><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+MEALS.map(m=>'<div>'+plate(m[3])+'<strong>'+esc(m[1])+'</strong><p style="font-size:12px">'+esc(m[0])+'</p></div>').join("")+'</div><figcaption>가상의 가족 사진첩을 재현한 삽화. 실제 사진 아님.</figcaption></figure>',figureLabel:"식사 사진첩 재현",note:"환자와 배우자의 진술 및 메시지 시간 기록을 함께 확인했습니다. 식품과 증상 발생 간격을 비교하세요."};}
-function openAlbum(){if(!g.album){if(!stable()||!g.h.has(1)||!can(0))return;g.album=true;log("의무기록 · 가족 식사 기록","과거 3주간 식사와 증상 시간 기록을 확보했습니다.");render();}UGReports.open(albumData());}
-function testVisible(x){if(x.key==="acute")return g.turn<=2&&!!g.t.epi;if(x.key==="baseline")return g.turn===4;if(x.key==="blood")return g.turn<=2;if(x.key==="sfts")return stable()&&g.h.has(3);if(x.key==="alpha")return stable()&&g.h.has(0)&&(g.h.has(3)||g.album);if(x.key==="cat")return stable()&&g.h.has(8);if(["total","food"].includes(x.key))return stable();return true;}
-function data(k){
-if(k==="basic")return {rows:[row("WBC","10,800 /μL","4,000–10,000","HIGH"),row("Hb","15.4 g/dL","13–17"),row("Platelet","246,000 /μL","150,000–400,000"),row("CRP","0.2 mg/dL","0–0.5"),row("AST","25 U/L","≤40"),row("ALT","28 U/L","≤40"),row("Creatinine","1.02 mg/dL","0.7–1.3")]};
-if(k==="lactate")return {rows:[row("Lactate",stable()?"1.8 mmol/L":"3.8 mmol/L","0.5–2.0",stable()?"":"HIGH")],note:"채혈 당시 관류 상태를 반영합니다."};
-if(k==="acute")return {rows:[row("급성기 Tryptase","28.6 ng/mL","기저치와 비교","HIGH")],note:"증상 발생 약 40–60분 후 검체. 상승은 비만세포 활성화를 뒷받침하지만 원인 항원을 특정하지 않습니다. 정상 결과도 아나필락시스를 배제하지 않습니다."};
-if(k==="baseline")return {rows:[row("회복기 Tryptase","4.8 ng/mL","기저치")],note:"증상 소실 24시간 이후 검체. 급성기 결과가 있다면 1.2×기저치+2 기준과 비교합니다."};
-if(k==="blood")return {rows:[row("혈액배양","최종 배양 음성","배양 음성만으로 감염 배제 불가")],note:"초기 검체의 최종 배양 결과는 1주 후 외래에서 확인합니다."};
-if(k==="sfts")return {rows:[row("SFTS viral RNA","불검출","검체 시기 및 임상 소견 고려")]};
-if(k==="total")return {rows:[row("Total IgE","246 IU/mL","검사실·개인에 따라 다름")],note:"총 IgE만으로 원인 식품을 확인할 수 없습니다."};
-if(k==="food")return {rows:[["소고기",8.4],["돼지고기",6.2],["양고기",4.8],["닭고기",0.05],["새우",0.06],["밀",0.04]].map(([n,v])=>row(n+" 특이 IgE",v.toFixed(2)+" kUA/L","검사실 감작 기준 0.10",v>=.1?"HIGH":"")),note:"감작 양성만으로 임상 알레르기 또는 중증도를 확정할 수 없습니다."};
-if(k==="alpha")return {rows:[row("Galactose-α-1,3-galactose 특이 IgE","18.6 kUA/L","검사실 감작 기준 0.10","HIGH")],note:"특이 IgE 양성은 감작을 의미합니다. 증상 발생 시간과 식이·노출 이력을 종합해야 하며 수치만으로 반응 중증도를 예측할 수 없습니다."};
-if(k==="cat")return {rows:[row("Fel d 2 (고양이 혈청 알부민)","<0.10 kUA/L","감작 기준 0.10"),row("Sus s 1 (돼지 혈청 알부민)","<0.10 kUA/L","감작 기준 0.10")],note:"혈청 알부민 교차 감작을 뒷받침하지 않습니다."};
-return {rows:[]};}
-function study(i){const x=X[i],cost=x?.cost??2;if(!x||!testVisible(x)||g.x.has(i)||!can(cost,true))return;spend(cost,true);g.x.add(i);let d=data(x.key),delay=x.key==="blood"?4-g.turn:x.delay;const r={key:x.key,title:x.title,patient:"박준혁 · 47세 남성",sample:x.key==="sfts"?"혈액 / RNA":x.key==="blood"?"혈액 배양":x.key==="basic"?"전혈 / 혈청":x.key==="lactate"?"혈액":"혈청",time:TIMES[g.turn-1],taken:g.turn,status:delay?"pending":"done",ready:g.turn+delay,...(delay?{note:"결과 회신 대기 중입니다.",answer:d}:d)};g.labs.push(r);log("검사 · "+x.title,delay?"검체 채취 완료 · 결과 대기":"검사 결과 등록");render();openReport(g.labs.length-1);}
-function release(force=false){for(const r of g.labs)if(r.status==="pending"&&(force||g.turn>=r.ready)){Object.assign(r,r.answer,{status:"done"});delete r.answer;log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.");}}
-function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
-function treatmentVisible(t){if(["epi","support"].includes(t.key))return g.turn<=2;if(t.key==="repeat")return g.turn===2&&g.needsRepeat&&!!g.t.epi;if(t.key==="antih")return stable()&&g.turn<=2;if(t.key==="steroid"||t.key==="antibiotic")return g.turn<=2;if(t.key==="observe")return stable()&&g.turn<=2;if(t.key==="allergy")return stable()&&g.turn>=3;return stable();}
-function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;if(t.key==="epi"&&g.turn===2)g.late=true;
-const msgs={epi:"Epinephrine 0.5 mg, 대퇴 전외측 근육주사. 호흡 및 순환을 즉시 재평가하고, 증상이 지속되면 반복 투여를 준비합니다.",support:"응급팀을 호출하고 안전한 체위를 유지합니다. 고농도 산소, 지속 모니터링, 정맥로 및 등장성 결정질 수액을 시행하고 반응을 재평가합니다.",repeat:"5분 재평가에서 호흡·순환 장애가 지속되어 epinephrine 0.5 mg 근육주사를 추가 시행. 지속 장애 시 전문팀의 불응성 아나필락시스 대응이 필요합니다.",antih:"피부 증상에 대해 cetirizine 경구 투여를 검토합니다. 쇼크·기도 증상에는 에피네프린을 대체하지 못합니다.",steroid:"일률적 glucocorticoid 투여는 급성 아나필락시스의 1차 처치가 아니므로 이 사례에서는 보류합니다.",antibiotic:"감염 가능성을 평가합니다. 현재 세균성 감염을 뒷받침할 근거가 부족하여 투여를 보류합니다. 응급처치를 지연시키지 않습니다.",observe:"지속 모니터링 및 반복 평가를 시행합니다. 중증 초기 반응을 고려해 증상 소실 후 12시간 이상 관찰하도록 계획합니다.",avoid:"의심 포유류 육류·내장 및 관련 육수·지방을 우선 피하도록 설명합니다. 유제품·젤라틴 등은 반응 이력과 전문의 평가로 개별화하고 교차접촉을 확인합니다.",auto:"Epinephrine 자가주사기 처방 및 사용법, 재발 시 즉시 사용하고 119에 연락하는 응급대응 계획을 교육합니다. 퇴원 전 환자와 보호자의 이해를 확인합니다.",allergy:"알레르기 전문의가 식이·증상 시점과 특이 IgE를 종합합니다. 진드기 재노출 예방, 정기 추적, 임의 재섭취 금지 및 안전한 식단을 설명합니다. 시간이 지나 감작이 감소할 수 있지만 개인차가 있습니다."};
-log("처치 · "+t.title,msgs[t.key]);if(stable()&&["epi","support","repeat"].includes(t.key))log("치료 반응","가상 환자의 혈압과 호흡 상태가 개선되었습니다. 지속 평가 및 관찰이 필요합니다.");render();}
-function finish(out,title,body){g.ended=true;g.submitted=true;g.outcome=out;$("ending").classList.remove("hidden");$("diagnosisForm").classList.add("hidden");$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("final").classList.toggle("hidden",out!=="A");$("final").textContent=out==="A"?"최종 진단: 알파갈 증후군 (Alpha-gal syndrome)으로 인한 아나필락시스.\n수시간 지연된 포유류 고기 섭취 후 반응, 진드기 노출 이력 및 특이 IgE를 함께 평가했습니다. 급성기 응급처치와 퇴원 전 예방 교육은 원인 검사와 별개로 중요합니다. 일부 환자는 시간이 지나 감작이 약해질 수 있으나 임의 재섭취는 위험합니다.":"";if(out==="A"){$("achievement").textContent="🍗 ACHIEVEMENT UNLOCKED\n오늘 저녁은 치킨이닭!\nWinner Winner Chicken Dinner!\n환자의 생명과 저녁 식사를 지켜냈습니다.";try{window.localStorage?.setItem("undiagnosed.achievement.case017.chicken","1");}catch(e){}$("achievement").classList.remove("hidden");}else $("achievement").classList.add("hidden");window.UGSFX?.ending(out);render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});}
-function next(){if(g.ended)return;UGReports.close();if(g.turn===1){g.needsRepeat=!!g.t.epi&&!stable();if(!g.t.epi)log("응급 경과","호흡곤란과 저혈압이 악화됩니다. 즉각적인 응급대응이 필요합니다.","alert");else if(g.needsRepeat)log("5분 재평가","초기 투여에도 호흡·순환 장애가 남았습니다. 추가 에피네프린과 순환 보조가 필요합니다.","alert");}
-if(g.turn===2&&!stable()){g.criticalEnd=true;if(!g.t.epi)finish("F","마지막 저녁 식사","적절한 에피네프린 응급처치가 지연되어 쇼크가 심화되었습니다. 가상의 환자는 전문 소생술에도 회복하지 못했습니다.");else finish("E","끝나지 않은 위기","호흡·순환 장애가 충분히 해소되지 않아 응급 전문팀에 인계되어 중환자 치료가 필요합니다. 이 진료에서 외래 단계로 진행할 수 없습니다.");return;}
-if(g.turn===4){release(true);g.ended=true;$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="원인 진단과 장기 관리 방침을 선택하세요. 검사 및 식사 기록을 다시 확인할 수 있습니다.";render();$("ending").scrollIntoView?.({block:"start",behavior:"smooth"});return;}
-g.turn++;g.ap=4;g.count=0;g.latest="";release();if(g.turn===3)log("관찰 경과",g.t.observe?"증상 소실 후 12시간 관찰에서 재발이 확인되지 않았습니다.":"안전상 의료팀이 관찰을 계속했습니다. 플레이어의 관찰 계획은 기록되지 않았습니다.");if(g.turn===4)log("추적 진료",g.t.avoid&&g.t.auto&&g.t.observe?"퇴원 전 안전 교육 후 1주일간 재발 없이 외래 방문.":"안전한 퇴원을 위해 담당 의료팀이 부족한 교육·관찰을 보완했습니다. 플레이어의 계획은 불완전합니다.");if(g.turn===2&&stable())tab="history";render();}
-function submitFinal(){if(!g.ended||g.submitted)return;const d=$("guess").value,p=$("plan").value;if(!d||!p){alert("진단과 관리 방침을 선택해 주세요.");return;}const proof=g.h.has(0)&&g.h.has(1)&&g.h.has(3)&&g.album&&done("alpha"),early=g.t.epi===1&&g.t.support===1,managed=g.t.observe&&g.t.observe<=2&&g.t.avoid&&g.t.avoid<=3&&g.t.auto&&g.t.auto<=3&&g.t.allergy;
-if(d==="alpha"&&p==="follow"&&proof&&early&&managed){finish("A","아직 치킨이 남아 있습니다","박준혁: 선생님, 그럼 평생 삼겹살 못 먹어요?\n의료진: 평생이라고 단정할 수는 없습니다. 정기적으로 평가하고 진드기에 다시 물리지 않도록 조심하세요.\n박준혁: …삼겹살도요? 갈비도요? 곱창도요?\n의료진: 당분간 피하셔야 합니다.\n박준혁: 아니… 어떻게 이럴 수가?\n아내: 내가 채소 좀 먹으라고 했지?\n\n잠시 침묵.\n박준혁: 혹시… 치킨은 괜찮습니까?\n의료진: 닭고기 자체는 일반적으로 괜찮습니다. 다만 조리 재료와 교차접촉은 확인하세요.\n박준혁: 여보, 오늘 저녁 치킨이다.\n아내: 상담부터 끝내시죠?");}
-else if(!early)finish("D","너무 늦은 주사","응급 대응이 늦거나 불충분해 추가 처치와 관찰이 필요했습니다. 환자는 회복했지만 초기 안정화 과정에서 중요한 위험을 겪었습니다.");
-else if(p==="usual"&&!g.t.avoid)finish("B","또다시 응급실","원인 식품을 피하지 않는 잘못된 방침을 따른 가상 경로입니다. 이후 다시 고기를 먹은 박준혁 씨가 알레르기 증상으로 응급실을 방문했습니다.");
-else finish("C","원인불명의 알레르기","환자는 급성 위기를 넘겼습니다. 그러나 진단 근거 또는 재발 방지 계획이 불충분해 알레르기 전문 진료와 안전 교육이 추가로 필요합니다.");}
-function actionButton(label,subtitle,cost,disabled,fn){const b=document.createElement("button");b.type="button";b.className="ug-action";b.disabled=disabled;const l=document.createElement("span"),n=document.createElement("strong"),h=document.createElement("small"),v=document.createElement("span");n.textContent=label;h.textContent=subtitle;v.textContent=cost+" AP";v.className="action-cost";l.appendChild(n);l.appendChild(h);b.appendChild(l);b.appendChild(v);b.onclick=fn;return b;}
-function renderActions(){const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";const meter=document.createElement("span");meter.className="case-action-meter";meter.textContent=g.turn+"턴 · "+g.ap+" AP · 검사 "+g.count+"/2";nav.appendChild(meter);for(const [k,l] of [["history","문진"],["records","식사 기록"],["test","검사"],["therapy","처치"]]){const b=document.createElement("button");b.textContent=l;b.className=tab===k?"active":"";b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;renderActions();};nav.appendChild(b);}
-$("latestDialogue").textContent=g.latest;$("latestDialogue").classList.toggle("hidden",!g.latest||tab!=="history"||g.ended);if(g.ended)return;
-if(tab==="history")H.forEach((h,i)=>{if(historyVisible(i))a.appendChild(actionButton(h.title,h.q,h.cost??1,!can(h.cost??1)||g.h.has(i),()=>history(i)));});
-if(tab==="records"){if(g.album||stable()&&g.h.has(1))a.appendChild(actionButton("가족 식사 기록 열람","보호자 사진첩과 메시지 · 반복 열람 가능",0,false,openAlbum));else a.textContent="추가 문진 및 환자 안정화 후 기록을 열람할 수 있습니다.";}
-if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x.title,x.desc,x.cost??2,!can(x.cost??2,true)||g.x.has(i),()=>study(i)));});
-if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
-function renderBook(){const nav=$("books");nav.innerHTML="";for(const k of Object.keys(BOOK)){const b=document.createElement("button");b.textContent=k;b.className=k===bookTab?"on":"";b.onclick=()=>{bookTab=k;renderBook();};nav.appendChild(b);}$("book").textContent=BOOK[bookTab]||"참고서를 불러오지 못했습니다.";}
-function render(){const ok=stable(),partial=!!g.t.epi,dead=g.outcome==="F",state=dead?"소생 실패":g.criticalEnd?"중환자 치료 필요":ok?(g.turn>=3?"안정 · 원인 평가":"초기 반응 개선"):"호흡·순환 장애";$("turn").textContent=g.turn+" / 4 · "+TIMES[g.turn-1];$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,n] of [["turnTrack",g.turn],["apTrack",g.ap]])$(id).innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<n?"on":"")+'"></span>').join("");
-$("status").textContent=g.ended?"진료 종료":state;$("status").classList.toggle("critical",!ok&&!g.ended);$("status").classList.toggle("stable",ok&&!g.ended);$("stateDesc").textContent=ok?"원인 평가 · 재발 예방":"응급 상태";$("statecode").textContent="S"+g.turn+" · "+TIMES[g.turn-1];$("statetitle").textContent=state;
-$("speech").textContent=dead?"소생술 종료.":g.criticalEnd?"응급 전문팀에 인계되었습니다.":ok?(g.turn>=3?"아휴, 이제 살 것 같네요. 대체 뭐 때문에 이러는 거예요?":"숨쉬기가 조금 편해졌어요."):g.turn===2?"호흡곤란과 어지럼증이 지속됩니다.":"배가 너무 아프고 숨쉬기가 힘들어요…";$("statehint").textContent=ok?"급성기 증상 개선. 지속 관찰 및 원인 평가가 필요합니다.":"전신 두드러기·입술 부종·천명음·저혈압. 호흡과 순환을 즉시 평가하세요.";const v=ok?["36.7°C","118/76 mmHg","92 bpm","18/min","98%","15/15"]:partial?["36.7°C","86/50 mmHg","116 bpm","24/min","93%","15/15"]:g.turn===2?["36.7°C","60/35 mmHg","142 bpm","32/min","86%","13/15"]:["36.7°C","78/46 mmHg","128 bpm","28/min","91%","15/15"];$("vitals").innerHTML=dead?'<div><small>상태</small><b>소생 실패</b></div>':["체온","혈압","심박수","호흡수","SpO₂","GCS"].map((k,i)=>'<div><small>'+k+'</small><b>'+v[i]+'</b></div>').join("");window.UGSFX?.observe(g.turn,ok?92:partial?116:g.turn===2?142:128,g.ended);
-const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+TIMES[v.turn-1]+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
-const ev=[...g.h].map(i=>H[i].title).concat(g.album?["가족 식사 기록"]:[],g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});if(!g.labs.length)box.textContent="아직 검사 결과가 없습니다.";$("reopenChannel").classList.toggle("hidden",!g.album);$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
-$("reopenChannel").onclick=openAlbum;$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
-</script>
+<script src="./engine/core.js"></script>
+<script src="./engine/progress.js"></script>
+<script src="./engine/ui.js"></script>
+<script src="./engine/localization.js"></script>
+<script src="./engine/audio.js"></script>
+<script src="./engine/settings-ui.js"></script>
+<script src="./cases/case017-data.js"></script>
+<script src="./cases/case017.js"></script>
 </body>
 </html>

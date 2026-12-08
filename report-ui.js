@@ -37,27 +37,31 @@ function init(){
  if(modal)return;
  const style=document.createElement("style");style.textContent=css;document.head.appendChild(style);
  modal=$("labmodal")||document.createElement("div");modal.id="labmodal";modal.className="ug-report-modal hidden";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","labtitle");
- modal.innerHTML='<div class="ug-report-panel"><header class="ug-report-head"><div><small>UNDIAGNOSED · 가상 임상검사실</small><h2 id="labtitle">검사 결과지</h2></div><button type="button" id="closeReport" aria-label="검사 결과지 닫기">닫기 ✕</button></header><div id="labbody"></div></div>';
+ modal.innerHTML='<div class="ug-report-panel"><header class="ug-report-head"><div><small id="ug-report-lab">UNDIAGNOSED · 가상 임상검사실</small><h2 id="labtitle">검사 결과지</h2></div><button type="button" id="closeReport" aria-label="검사 결과지 닫기">닫기 ✕</button></header><div id="labbody"></div></div>';
  if(!modal.parentNode)document.body.appendChild(modal);
  $("closeReport").addEventListener("click",close);
  modal.addEventListener("click",e=>{if(e.target===modal)close()});
  document.addEventListener("keydown",e=>{if(modal.classList.contains("hidden"))return;if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){const nodes=[...modal.querySelectorAll("button:not(:disabled),[tabindex='0']")];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 }
 function close(){if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow=oldOverflow;const focus=previous;previous=null;if(focus&&focus.isConnected&&focus!==document.body)focus.focus({preventScroll:true});else {const fallback=document.querySelector("#ug-report-list button, #reports button, #actions button:not(:disabled)");if(fallback)fallback.focus({preventScroll:true})}}
-function open(r){
+function open(r,translate){
  init();if(!r)return;
  if(modal.classList.contains("hidden")){previous=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden"}
- $("labtitle").textContent=r.title||r.name||"검사 결과지";
- const status=r.status==="pending"?"검사 진행 중":r.status==="preliminary"?"중간 보고":"결과 보고 완료";
- const meta=[["환자 / 대상",r.patient],["검체 / 기록",r.sample||"진료 기록"],["검사 시점",r.time||("진료 "+r.taken+"턴")],["검사 상태",status]];
+ const message=(key,original)=>translate?translate(key):original;
+ $("ug-report-lab").textContent="UNDIAGNOSED · "+message("reportLab","가상 임상검사실");
+ $("closeReport").textContent=message("close","닫기")+" ✕";
+ $("closeReport").setAttribute("aria-label",translate?translate("close"):"검사 결과지 닫기");
+ $("labtitle").textContent=r.title||r.name||message("resultSheet","검사 결과지");
+ const status=r.status==="pending"?message("pending","검사 진행 중"):r.status==="preliminary"?message("preliminary","중간 보고"):message("done","결과 보고 완료");
+ const meta=[[message("reportPatient","환자 / 대상"),r.patient],[message("sample","검체 / 기록"),r.sample||message("journal","진료 기록")],[message("reportTime","검사 시점"),r.time||("진료 "+r.taken+"턴")],[message("reportState","검사 상태"),status]];
  let html='<div class="ug-report-meta">'+meta.map(([k,v])=>'<div>'+esc(k)+'<strong>'+esc(v)+'</strong></div>').join("")+'</div>';
  if(r.context)html+='<div class="ug-report-note">'+esc(r.context)+'</div>';
- if(r.figure){const label=r.figureLabel||"심전도 파형";html+='<div class="ug-report-zoom"><span>'+esc(label)+' · 확대 후 좌우 이동 가능</span><button type="button" id="ug-report-zoom" aria-expanded="false">'+esc(r.figureLabel?"영상 확대":"파형 확대")+'</button></div><div class="ug-report-scroll" tabindex="0" aria-label="'+esc(label)+'">'+r.figure+'</div>';}
- if(r.rows&&r.rows.length)html+='<table class="ug-report-table"><thead><tr><th>검사항목</th><th>결과</th><th>참고치 / 판독</th></tr></thead><tbody>'+r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(["HIGH","LOW"].includes(a[3])?"ug-abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("")+'</tbody></table>';
+ if(r.figure){const label=r.figureLabel||"심전도 파형";html+='<div class="ug-report-zoom"><span>'+esc(label)+' · '+esc(message("zoomHelp","확대 후 좌우 이동 가능"))+'</span><button type="button" id="ug-report-zoom" aria-expanded="false">'+esc(message("expand",r.figureLabel?"영상 확대":"파형 확대"))+'</button></div><div class="ug-report-scroll" tabindex="0" aria-label="'+esc(label)+'">'+r.figure+'</div>';}
+ if(r.rows&&r.rows.length)html+='<table class="ug-report-table"><thead><tr><th>'+esc(message("reportItem","검사항목"))+'</th><th>'+esc(message("reportValue","결과"))+'</th><th>'+esc(message("reportRange","참고치 / 판독"))+'</th></tr></thead><tbody>'+r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(["HIGH","LOW"].includes(a[3])?"ug-abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("")+'</tbody></table>';
  if(r.text)html+='<div class="ug-report-text">'+esc(r.text)+'</div>';
  if(r.note)html+='<div class="ug-report-note">'+esc(r.note)+'</div>';
  $("labbody").innerHTML=html;zoom=false;
- const button=$("ug-report-zoom");if(button)button.onclick=()=>{zoom=!zoom;modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);button.textContent=zoom?"원래 크기":r.figureLabel?"영상 확대":"파형 확대";button.setAttribute("aria-expanded",String(zoom))};
+ const button=$("ug-report-zoom");if(button)button.onclick=()=>{zoom=!zoom;modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);button.textContent=zoom?message("originalSize","원래 크기"):message("expand",r.figureLabel?"영상 확대":"파형 확대");button.setAttribute("aria-expanded",String(zoom))};
  modal.classList.remove("hidden");modal.querySelector(".ug-report-panel").scrollTop=0;$("closeReport").focus({preventScroll:true});
 }
 function list(reports){

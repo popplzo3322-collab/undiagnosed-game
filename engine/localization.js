@@ -1,0 +1,54 @@
+(function (root) {
+  "use strict";
+
+  const messages = {
+    ko: {
+      cases: "전체 사건 목록", progress: "플레이 기록", restart: "처음부터", next: "다음 턴 →",
+      turn: "진료 턴", ap: "남은 행동력", tests: "이번 턴 검사", patient: "환자 현재 상태",
+      actions: "행동 선택", history: "문진", test: "검사", treatment: "처치", record: "의무기록",
+      reports: "검사 결과 보관함", reportReady: "검사 결과 도착", journal: "진료 기록",
+      reference: "의학 참고서", diagnosis: "최종 소견", submit: "제출", select: "선택",
+      achievements: "도전과제", sound: "음향", music: "배경음", effects: "효과음", language: "언어",
+      free: "무료", loading: "사건을 불러오는 중입니다.", loadError: "사건을 불러오지 못했습니다.",
+      noRecords: "저장된 플레이 기록이 없습니다.", close: "닫기", cleared: "클리어", attempts: "완료",
+      unfinished: "진행 중", endings: "발견한 엔딩", turnsPlayed: "진행한 턴", testsOrdered: "의뢰한 검사", apSpent: "사용 AP",
+      wasted: "낭비 AP", spareAp: "기준 경로의 여유 AP", allowance: "낭비 AP 기준", demo: "엔진 예제", demoCases: "추가 증례",
+      resultSheet: "검사 결과지", reportLab: "가상 임상검사실", reportPatient: "환자 / 대상",
+      sample: "검체 / 기록", reportTime: "검사 시점", reportState: "검사 상태",
+      pending: "검사 진행 중", preliminary: "중간 보고", done: "결과 보고 완료",
+      reportItem: "검사항목", reportValue: "결과", reportRange: "참고치 / 판독",
+      noReports: "아직 검사한 항목이 없습니다.", figure: "영상", zoomHelp: "확대 후 좌우 이동 가능",
+      expand: "확대", originalSize: "원래 크기", saveVersion: "이 저장 데이터는 더 최신 버전에서 작성되었습니다."
+    },
+    en: {
+      cases: "Case selection", progress: "Play history", restart: "Restart", next: "Next turn →",
+      turn: "Turn", ap: "AP remaining", tests: "Tests this turn", patient: "Patient status",
+      actions: "Actions", history: "Interview", test: "Test", treatment: "Treat", record: "Records",
+      reports: "Test reports", reportReady: "Result available", journal: "Clinical notes",
+      reference: "Clinical reference", diagnosis: "Final assessment", submit: "Submit", select: "Select",
+      achievements: "Achievements", sound: "Audio", music: "Music", effects: "Sound effects", language: "Language",
+      free: "Free", loading: "Loading case.", loadError: "Could not load the case.",
+      noRecords: "No saved play history.", close: "Close", cleared: "Cleared", attempts: "Completed",
+      unfinished: "In progress", endings: "Endings discovered", turnsPlayed: "Turns played", testsOrdered: "Tests ordered", apSpent: "AP spent",
+      wasted: "Wasted AP", spareAp: "AP available beyond the reference route", allowance: "Wasted AP benchmark", demo: "Engine example", demoCases: "Additional cases",
+      resultSheet: "Test report", reportLab: "Virtual clinical lab", reportPatient: "Patient / subject",
+      sample: "Specimen / record", reportTime: "Collection time", reportState: "Report status",
+      pending: "Pending", preliminary: "Preliminary", done: "Complete",
+      reportItem: "Test", reportValue: "Result", reportRange: "Reference range / interpretation",
+      noReports: "No tests have been ordered.", figure: "Image", zoomHelp: "Scroll horizontally after zooming",
+      expand: "Zoom in", originalSize: "Original size", saveVersion: "This save was created by a newer version of the game."
+    }
+  };
+
+  function register(language, strings) {
+    if (!/^[a-z]{2,3}(?:-[a-zA-Z0-9]+)*$/.test(language)) throw new Error("Invalid locale");
+    messages[language] = { ...strings };
+  }
+
+  function translator(language, translations, defaultLanguage = "ko") {
+    return key => translations?.[language]?.[key] ?? translations?.[defaultLanguage]?.[key] ??
+      messages[language]?.[key] ?? messages[defaultLanguage]?.[key] ?? messages.ko[key] ?? key;
+  }
+
+  root.UGLocale = { register, translator };
+})(globalThis);

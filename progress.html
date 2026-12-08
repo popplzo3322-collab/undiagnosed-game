@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>미확진 · 플레이 기록</title>
+  <link rel="stylesheet" href="./shared-ui.css">
+  <link rel="stylesheet" href="./engine/player.css">
+</head>
+<body id="progress-page">
+<main class="ug-shell">
+  <header class="ug-header">
+    <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진</div><h1 id="progress-title"></h1></div>
+    <nav class="ug-nav"><a class="ug-btn" href="./index.html" id="back"></a></nav>
+  </header>
+  <section class="ug-card">
+    <p id="save-warning" hidden></p>
+    <ul id="progress-list" class="progress-list"></ul>
+    <p id="progress-empty" hidden></p>
+  </section>
+</main>
+<script src="./engine/progress.js"></script>
+<script src="./engine/localization.js"></script>
+<script src="./engine/catalog.js"></script>
+<script src="./engine/progress-page.js"></script>
+</body>
+</html>

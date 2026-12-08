@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "id": "season-1",
+      "label": {
+        "ko": "시즌 1",
+        "en": "Season 1"
+      },
+      "cases": [
+        {
+          "id": "case-001",
+          "legacyRoute": "index.html",
+          "title": {
+            "ko": "조용한 복통"
+          },
+          "achievementTitles": {
+            "allergy-history": {
+              "ko": "약물 병력 확인"
+            },
+            "ct-evidence": {
+              "ko": "영상 단서 확보"
+            },
+            "source-control": {
+              "ko": "수술 시행"
+            },
+            "antibiotic-treatment": {
+              "ko": "항균 치료"
+            },
+            "early-source-control": {
+              "ko": "조기 처치"
+            },
+            "emergency-response": {
+              "ko": "응급 상황 대응"
+            }
+          }
+        },
+        {
+          "id": "case-002",
+          "legacyRoute": "case002.html",
+          "title": {
+            "ko": "그녀가 변하기 시작했다"
+          }
+        },
+        {
+          "id": "case-003",
+          "legacyRoute": "case003.html",
+          "title": {
+            "ko": "마지막 산책"
+          }
+        },
+        {
+          "id": "case-004",
+          "legacyRoute": "case004.html",
+          "title": {
+            "ko": "99%"
+          }
+        },
+        {
+          "id": "case-005",
+          "legacyRoute": "case005.html",
+          "title": {
+            "ko": "다 나은 줄 알았는데"
+          }
+        },
+        {
+          "id": "case-006",
+          "legacyRoute": "case006.html",
+          "title": {
+            "ko": "맥박은 잡힙니다"
+          }
+        },
+        {
+          "id": "case-007",
+          "legacyRoute": "case007.html",
+          "title": {
+            "ko": "배가 아픈데 숨이 차요"
+          }
+        },
+        {
+          "id": "case-008",
+          "legacyRoute": "case008.html",
+          "title": {
+            "ko": "열이 떨어지지 않습니다"
+          }
+        },
+        {
+          "id": "case-009",
+          "legacyRoute": "case009.html",
+          "title": {
+            "ko": "붉지 않은 피"
+          }
+        },
+        {
+          "id": "case-010",
+          "legacyRoute": "case010.html",
+          "title": {
+            "ko": "치료는 성공적이었습니다"
+          }
+        }
+      ]
+    },
+    {
+      "id": "season-2",
+      "label": {
+        "ko": "시즌 2",
+        "en": "Season 2"
+      },
+      "cases": [
+        {
+          "id": "case-011",
+          "legacyRoute": "case011.html",
+          "title": {
+            "ko": "이제 괜찮은 줄 알았어요"
+          }
+        },
+        {
+          "id": "case-012",
+          "legacyRoute": "case012.html",
+          "title": {
+            "ko": "내일도 전화드릴게요"
+          }
+        },
+        {
+          "id": "case-013",
+          "legacyRoute": "case013.html",
+          "title": {
+            "ko": "나라면 할 수 있을 줄 알았다"
+          }
+        },
+        {
+          "id": "case-014",
+          "legacyRoute": "case014.html",
+          "title": {
+            "ko": "침대에서 잔 줄 알았어요"
+          }
+        },
+        {
+          "id": "case-015",
+          "legacyRoute": "case015.html",
+          "title": {
+            "ko": "이번엔 제가 드릴게요"
+          }
+        },
+        {
+          "id": "case-016",
+          "legacyRoute": "case016.html",
+          "title": {
+            "ko": "바다가 준 선물"
+          }
+        },
+        {
+          "id": "case-017",
+          "legacyRoute": "case017.html",
+          "title": {
+            "ko": "어떻게 이럴 수가?"
+          },
+          "achievementTitles": {
+            "case-017-achievement": {
+              "ko": "오늘 저녁은 치킨이닭!",
+              "en": "Winner Winner Chicken Dinner!"
+            }
+          }
+        },
+        {
+          "id": "case-018",
+          "legacyRoute": "case018.html",
+          "title": {
+            "ko": "우리에게도 봄이 올까요?"
+          },
+          "achievementTitles": {
+            "case-018-achievement": {
+              "ko": "늦게 피는 꽃도 아름답다",
+              "en": "Even Late Blooms Are Beautiful"
+            }
+          }
+        },
+        {
+          "id": "case-019",
+          "legacyRoute": "case019.html",
+          "title": {
+            "ko": "소는 누가 키워?"
+          },
+          "achievementTitles": {
+            "case-019-achievement": {
+              "ko": "왕위를 계승하는 중입니다, 아버지.",
+              "en": "Succeeding you, Father."
+            }
+          }
+        },
+        {
+          "id": "case-020",
+          "legacyRoute": "case020.html",
+          "title": {
+            "ko": "너(와)의 첫 기억"
+          },
+          "achievementTitles": {
+            "case-020-achievement": {
+              "ko": "네가 태어나던 날, 엄마의 세상이 시작되었단다.",
+              "en": "The day you were born, my world began."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "engine-examples",
+      "label": {
+        "ko": "엔진 예제",
+        "en": "Engine examples"
+      },
+      "cases": [
+        {
+          "id": "example-water-break",
+          "path": "cases/example/manifest.json",
+          "title": {
+            "ko": "짧은 휴식",
+            "en": "A Short Break"
+          },
+          "summary": {
+            "ko": "달리기를 마친 참가자가 휴게실에 들릅니다.",
+            "en": "A runner stops by the rest area."
+          }
+        }
+      ]
+    }
+  ]
+}

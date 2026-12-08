@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>미확진</title>
+  <link rel="stylesheet" href="./shared-ui.css">
+  <link rel="stylesheet" href="./engine/player.css">
+</head>
+<body id="data-case">
+<main class="ug-shell" id="game">
+  <header class="ug-header">
+    <div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진</div><h1 id="case-title"></h1></div>
+    <nav class="ug-nav">
+      <a class="ug-btn" href="./index.html" data-label="cases"></a>
+      <a class="ug-btn" href="./progress.html" data-label="progress"></a>
+      <button class="ug-btn" type="button" id="restart" data-label="restart" hidden></button>
+      <button class="ug-btn" type="button" id="ugSoundToggle"></button>
+      <button class="ug-btn" type="button" id="audio" data-label="sound"></button>
+    </nav>
+  </header>
+  <p id="notice" role="status"></p>
+  <div id="play-area" hidden>
+    <div class="ug-stats" aria-live="polite">
+      <div class="ug-stat"><small data-label="turn"></small><strong id="turn"></strong></div>
+      <div class="ug-stat"><small data-label="ap"></small><strong id="ap"></strong></div>
+      <div class="ug-stat"><small data-label="tests"></small><strong id="count"></strong></div>
+      <div class="ug-stat"><small data-label="wasted"></small><strong id="wasted"></strong></div>
+    </div>
+    <div class="ug-grid">
+      <section class="ug-card">
+        <h2 data-label="patient"></h2>
+        <h3 id="patient-name"></h3><p id="patient-intro"></p>
+        <dl id="vitals"></dl>
+      </section>
+      <section class="ug-card">
+        <h2 data-label="actions"></h2>
+        <div class="ug-booknav" id="tabs"></div>
+        <div class="data-actions" id="actions"></div>
+        <div class="ug-actions-footer"><button type="button" id="next" class="ug-btn-primary" data-label="next"></button></div>
+      </section>
+      <section class="ug-card">
+        <h2 data-label="reports"></h2><div id="reports"></div>
+      </section>
+      <section class="ug-card">
+        <h2 data-label="journal"></h2><ol class="data-journal" id="journal"></ol>
+      </section>
+      <section class="ug-card ug-card-wide" id="extensions" hidden></section>
+      <section class="ug-card ug-card-wide" id="reference" hidden>
+        <h2 data-label="reference"></h2>
+        <div class="ug-booknav" id="book-tabs"></div><p class="data-text" id="book"></p>
+      </section>
+      <section class="ug-card ug-card-wide" id="assessment" hidden>
+        <h2 data-label="diagnosis" id="assessment-title" tabindex="-1"></h2>
+        <form id="diagnosis-form">
+          <div id="diagnosis-options"></div>
+          <button class="ug-btn ug-btn-primary" type="submit" data-label="submit"></button>
+        </form>
+      </section>
+      <section class="ug-card ug-card-wide" id="ending" hidden>
+        <h2 id="ending-title" tabindex="-1"></h2><p class="data-text" id="ending-story"></p><p class="data-text" id="explanation"></p>
+        <div id="achievements" hidden><h3 data-label="achievements"></h3><ul id="achievement-list"></ul></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="./engine/core.js"></script>
+<script src="./engine/progress.js"></script>
+<script src="./engine/localization.js"></script>
+<script src="./engine/ui.js"></script>
+<script src="./report-ui.js"></script>
+<script src="./game-sfx.js"></script>
+<script src="./engine/audio.js"></script>
+<script src="./engine/settings-ui.js"></script>
+<script src="./engine/catalog.js"></script>
+<script src="./engine/case-data.js"></script>
+<script src="./engine/player.js"></script>
+</body>
+</html>

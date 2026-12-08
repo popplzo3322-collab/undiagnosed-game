@@ -1,0 +1,172 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const core = require("../engine/core.js");
+const { createStore, KEY } = require("../engine/progress.js");
+const { createCase, validateCase, registerExtension } = require("../engine/case-data.js");
+const sample = require("../cases/example/manifest.json");
+
+function storage(initial = {}) {
+  const data = new Map(Object.entries(initial));
+  return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+}
+
+test("turn limits, AP, bundle slots and stats are isolated", () => {
+  const results = [];
+  const one = core.createSession({ testCounter: "testCount", onComplete: result => results.push(result) });
+  const two = core.createSession({ apPerTurn: 6 });
+  const a = one.reset({ used: 0 });
+  const b = two.reset();
+  assert.equal(one.spend(1, 2), true);
+  assert.equal(one.spend(1, 1), false);
+  assert.equal(one.spend(4), false);
+  assert.equal(one.spend(-1), false);
+  assert.equal(one.spend(0), true);
+  assert.equal(a.ap, 3);
+  assert.equal(a.testCount, 2);
+  assert.equal(a.used, 1);
+  assert.equal(b.ap, 6);
+  for (let i = 0; i < 3; i++) assert.equal(one.advance(), true);
+  assert.equal(a.ap, 4);
+  assert.equal(a.testCount, 0);
+  assert.equal(one.advance(), false);
+  assert.equal(one.complete("A"), true);
+  assert.equal(one.complete("A"), false);
+  assert.equal(one.spend(1), false);
+  assert.deepEqual(results, [{ ending: "A", clear: true, achievements: [], apSpent: 1, testsOrdered: 1, turnsPlayed: 4 }]);
+  assert.equal(one.reset().turn, 1);
+});
+
+test("delayed reports keep the order and release once", () => {
+  const pending = core.createReport({ key: "test", taken: 3 }, { text: "result" }, { delay: 2 });
+  const immediate = core.createReport({ key: "instant", taken: 3 }, { text: "ready" });
+  const reports = [pending, immediate];
+  assert.equal(pending.text, undefined);
+  assert.equal(core.releaseReports(reports, 4), 0);
+  const delivered = [];
+  assert.equal(core.releaseReports(reports, 4, { force: true, onRelease: item => delivered.push(item.key) }), 1);
+  assert.equal(pending.text, "result");
+  assert.equal(pending.answer, undefined);
+  assert.equal(core.releaseReports(reports, 6), 0);
+  assert.deepEqual(delivered, ["test"]);
+  assert.deepEqual(core.takeDue([{ due: 3 }, { due: 2 }, { due: 4 }], 3),
+    { due: [{ due: 3 }, { due: 2 }], pending: [{ due: 4 }] });
+});
+
+test("case validation rejects bad references, costs and ambiguous endings", () => {
+  assert.equal(validateCase(sample).id, "example-water-break");
+  assert.equal(validateCase(require("../cases/templates/case.json")).id, "case-new");
+  const broken = structuredClone(sample);
+  broken.actions[0].cost = 9;
+  assert.throws(() => validateCase(broken), /action ask/);
+  broken.actions[0].cost = 1;
+  broken.actions[0].when = { action: "unlisted" };
+  assert.throws(() => validateCase(broken), /action.when/);
+  delete broken.actions[0].when;
+  broken.endings.reverse();
+  assert.throws(() => validateCase(broken), /fallback ending/);
+  broken.endings.reverse();
+  delete broken.translations.ko["vital.pulse"];
+  assert.throws(() => validateCase(broken), /vitals.label/);
+});
+
+test("declarative case gates failed commands, replays a run and records one completion", () => {
+  const results = [];
+  let saved;
+  const callbacks = { onComplete: result => results.push(result), onSave: run => { saved = run; } };
+  const first = createCase(sample, callbacks);
+  const act = id => ({ type: "act", id });
+  const next = { type: "next" };
+  assert.equal(first.availableActions().find(action => action.id === "rest").visible, false);
+  assert.equal(first.perform(act("rest")), false);
+  assert.equal(first.snapshot().ap, 4);
+  first.perform(act("ask"));
+  first.perform(act("rest"));
+  first.perform(act("pulse"));
+  first.perform(next);
+  first.perform(act("panel"));
+  first.perform(act("redundant"));
+  assert.equal(first.snapshot().wastedAp, 1);
+  assert.equal(first.difficulty.spareAp, 11);
+  assert.equal(first.difficulty.meetsWasteBenchmark, false);
+  const before = first.snapshot();
+  assert.equal(before.reports.at(-1).status, "pending");
+  assert.equal(before.reports.at(-1).answer, undefined);
+  assert.equal(before.reports.at(-1).text, undefined);
+  const resumed = createCase(sample, callbacks);
+  assert.equal(resumed.restore(saved), true);
+  assert.deepEqual(resumed.snapshot(), before);
+  assert.equal(results.length, 0);
+  for (let i = 0; i < 3; i++) resumed.perform(next);
+  assert.equal(resumed.snapshot().patient.pulse, 82);
+  assert.equal(resumed.snapshot().reports.at(-1).status, "done");
+  assert.equal(resumed.perform({ type: "submit", answers: { guess: "exertion" } }), true);
+  assert.equal(resumed.perform({ type: "submit", answers: { guess: "exertion" } }), false);
+  assert.deepEqual(results, [{
+    ending: "recovered", clear: true, achievements: ["followed-results"], apSpent: 7, testsOrdered: 2, turnsPlayed: 4
+  }]);
+  resumed.restart();
+  assert.equal(resumed.snapshot().ap, 4);
+  assert.equal(resumed.restore({ revision: 0, commands: [] }), false);
+  assert.equal(resumed.restore({ revision: 1, commands: [act("rest")] }), false);
+  assert.equal(resumed.snapshot().ap, 4);
+});
+
+test("extensions are deterministic and turn events can end the game early", () => {
+  registerExtension("test-plugin", {
+    onEvent({ on, trigger, apply }) {
+      if (on === "action" && trigger === "ask") apply([{ key: "pulse", op: "set", value: 100 }]);
+    }
+  });
+  const data = structuredClone(sample);
+  data.extensions = ["test-plugin"];
+  data.events = [{ id: "stop", on: "turn-end", when: { action: "ask" }, finish: "followup" }];
+  const game = createCase(data);
+  assert.equal(game.perform({ type: "act", id: "ask" }), true);
+  assert.equal(game.snapshot().patient.pulse, 100);
+  game.perform({ type: "next" });
+  assert.equal(game.snapshot().phase, "finished");
+  assert.equal(game.snapshot().turn, 1);
+  assert.equal(game.snapshot().ending, "followup");
+});
+
+test("final-turn reports are visible before diagnosis", () => {
+  const game = createCase(sample);
+  for (let i = 0; i < 3; i++) game.perform({ type: "next" });
+  game.perform({ type: "act", id: "panel" });
+  assert.equal(game.snapshot().reports[0].status, "pending");
+  game.perform({ type: "next" });
+  assert.equal(game.snapshot().reports[0].status, "done");
+  assert.equal(game.snapshot().phase, "diagnosis");
+});
+
+test("progress persists across reloads, deduplicates findings, and leaves other cases alone", () => {
+  const device = storage({ "ug-sfx": "off" });
+  const store = createStore(device);
+  assert.equal(store.read().settings.sfxEnabled, false);
+  store.settings({ bgmVolume: 0.2, sfxVolume: 0.3, language: "en" });
+  const result = { ending: "A", clear: true, achievements: ["one"], apSpent: 8, testsOrdered: 3, turnsPlayed: 4 };
+  store.saveRun("case-002", { revision: 1, commands: [] });
+  store.complete("case-001", result);
+  store.complete("case-001", result);
+  const reloaded = createStore(device).read();
+  assert.deepEqual(reloaded.cases["case-001"], {
+    clears: 2, plays: 2, endings: ["A"], achievements: ["one"],
+    apSpent: 16, testsOrdered: 6, turnsPlayed: 8, lastEnding: "A"
+  });
+  assert.deepEqual(reloaded.runs, { "case-002": { revision: 1, commands: [] } });
+  assert.deepEqual(reloaded.settings, { language: "en", bgmVolume: 0.2, sfxVolume: 0.3, sfxEnabled: false });
+});
+
+test("unavailable storage works in memory and a future save is protected", () => {
+  const future = '{ "version": 2 }';
+  const device = storage({ [KEY]: future });
+  const store = createStore(device);
+  assert.equal(store.read().readOnly, true);
+  assert.equal(store.settings({ bgmVolume: 0 }), false);
+  assert.equal(device.getItem(KEY), future);
+  const temporary = createStore({ getItem() { throw Error("blocked"); }, setItem() { throw Error("blocked"); } });
+  temporary.settings({ bgmVolume: 1.5 });
+  temporary.saveRun("example", { revision: 1, commands: [] });
+  assert.equal(temporary.read().settings.bgmVolume, 1);
+  assert.equal(temporary.read().runs.example.revision, 1);
+});

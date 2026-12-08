@@ -1,0 +1,106 @@
+{
+  "$schema": "../case.schema.json",
+  "schemaVersion": 1,
+  "id": "example-water-break",
+  "revision": 1,
+  "defaultLanguage": "ko",
+  "title": "case.title",
+  "summary": "case.summary",
+  "rules": { "turns": 4, "apPerTurn": 4, "testSlots": 2, "wasteBudget": 16 },
+  "difficulty": { "referenceAp": 5 },
+  "audio": { "bgm": "waiting-room.ogg" },
+  "patient": {
+    "name": "patient.name",
+    "intro": "patient.intro",
+    "state": { "pulse": 108, "thirst": 3 },
+    "vitals": [
+      { "key": "pulse", "label": "vital.pulse", "unit": "bpm" },
+      { "key": "thirst", "label": "vital.thirst", "unit": "/ 3" }
+    ]
+  },
+  "actions": [
+    { "id": "ask", "kind": "history", "cost": 1, "label": "ask.label", "detail": "ask.detail", "message": "ask.message" },
+    { "id": "pulse", "kind": "test", "cost": 1, "label": "pulse.label", "report": { "text": "pulse.result" } },
+    { "id": "panel", "kind": "test", "cost": 2, "label": "panel.label",
+      "report": { "delay": 1, "text": "panel.result", "rows": [["report.marker", "report.value", "report.range"]] }
+    },
+    { "id": "rest", "kind": "treatment", "cost": 2, "label": "rest.label", "message": "rest.message",
+      "when": { "action": "ask" }, "effects": [{ "op": "set", "key": "thirst", "value": 1 }, { "op": "set", "key": "pulse", "value": 92 }]
+    },
+    { "id": "redundant", "kind": "record", "cost": 1, "distractor": true, "label": "record.label", "message": "record.message" }
+  ],
+  "events": [
+    { "id": "recover", "on": "turn-start",
+      "when": { "action": "rest" },
+      "effects": [{ "op": "set", "key": "thirst", "value": 0 }, { "op": "set", "key": "pulse", "value": 82 }],
+      "message": "event.recover"
+    }
+  ],
+  "diagnosis": [
+    { "id": "guess", "label": "diagnosis.guess", "options": [
+      { "id": "exertion", "label": "diagnosis.exertion" }, { "id": "infection", "label": "diagnosis.infection" }
+    ] }
+  ],
+  "endings": [
+    { "id": "recovered", "clear": true, "label": "ending.good", "body": "ending.good.body", "explanation": "ending.explanation",
+      "when": { "all": [{ "answer": { "field": "guess", "is": "exertion" } }, { "report": "panel" }, { "action": "rest" },
+        { "state": { "key": "thirst", "op": "eq", "value": 0 } }] }
+    },
+    { "id": "followup", "label": "ending.followup", "body": "ending.followup.body" }
+  ],
+  "achievements": [
+    { "id": "followed-results", "label": "achievement.report", "when": { "all": [
+      { "ending": "recovered" }, { "action": "pulse" }, { "report": "panel" }
+    ] } }
+  ],
+  "reference": [
+    { "id": "exertion", "label": "reference.exertion", "body": "reference.exertion.body" },
+    { "id": "infection", "label": "reference.infection", "body": "reference.infection.body" }
+  ],
+  "translations": {
+    "ko": {
+      "case.title": "짧은 휴식",
+      "case.summary": "운동을 마친 참가자가 휴게실에 들릅니다. 문진, 지연 보고 및 상태 변화를 확인할 수 있는 예제입니다.",
+      "patient.name": "김다은 · 24세",
+      "patient.intro": "교내 달리기에 참가한 뒤 목이 마르고 심장이 빨리 뛴다고 말합니다.",
+      "vital.pulse": "맥박", "vital.thirst": "갈증",
+      "ask.label": "운동과 휴식 내역", "ask.detail": "증상이 시작된 시점 확인",
+      "ask.message": "달리기를 마친 직후 증상이 시작됐어요. 전에는 잘 지냈습니다.",
+      "pulse.label": "맥박 기록 열람", "pulse.result": "담당자가 운동 직후 빠른 맥박을 기록했습니다.",
+      "panel.label": "현장 상태 평가 기록", "panel.result": "관찰 기록을 종합해 담당자가 이상 경과 여부를 검토했습니다.",
+      "report.marker": "현장 경과", "report.value": "경고 소견 없음", "report.range": "예제용 관찰 기록",
+      "rest.label": "휴게실에서 관찰", "rest.message": "참가자가 앉아 쉬면서 경과를 지켜봅니다.",
+      "record.label": "지난달 행사 시간표", "record.message": "행사 운영 시간만 나와 있습니다.",
+      "event.recover": "휴식 후 맥박과 갈증이 안정됩니다.",
+      "diagnosis.guess": "증상 평가", "diagnosis.exertion": "운동 직후 일시적 반응", "diagnosis.infection": "급성 감염 의심",
+      "ending.good": "쉬어 가도 괜찮아요", "ending.good.body": "다은 씨는 휴게실을 나서며 행사 담당자에게 손을 흔듭니다.",
+      "ending.explanation": "이 증례에서는 활동 시점, 관찰 결과, 휴식에 따른 변화가 판단 근거입니다.",
+      "ending.followup": "다시 한번 확인", "ending.followup.body": "담당자가 현장 기록을 받아 경과를 다시 확인합니다.",
+      "achievement.report": "기록을 끝까지 확인",
+      "reference.exertion": "활동과 맥박", "reference.exertion.body": "활동 직후 맥박은 빨라질 수 있습니다. 직전 활동과 시간 경과를 함께 살핍니다.",
+      "reference.infection": "발열과 전신 증상", "reference.infection.body": "발열과 전신 불편의 시작, 동반 증상, 변화 양상을 함께 확인합니다."
+    },
+    "en": {
+      "case.title": "A Short Break",
+      "case.summary": "A runner stops by the rest area. This example covers interviews, delayed reports and changes in patient status.",
+      "patient.name": "Daeun Kim, 24",
+      "patient.intro": "After the campus run, Daeun reports being thirsty and feeling her heart race.",
+      "vital.pulse": "Pulse", "vital.thirst": "Thirst",
+      "ask.label": "Exercise and rest", "ask.detail": "Ask when the symptoms started",
+      "ask.message": "It started right after I finished running. I felt fine before that.",
+      "pulse.label": "Read the pulse record", "pulse.result": "Staff recorded a rapid pulse immediately after the run.",
+      "panel.label": "Request the observation report", "panel.result": "Staff reviewed the observation notes for changes that might warrant follow-up.",
+      "report.marker": "Course during observation", "report.value": "No warning signs recorded", "report.range": "Example observation record",
+      "rest.label": "Observe in the rest area", "rest.message": "Daeun sits down while staff monitor her condition.",
+      "record.label": "Last month's event timetable", "record.message": "The document lists event times.",
+      "event.recover": "Daeun's pulse and thirst settle after rest.",
+      "diagnosis.guess": "Assessment", "diagnosis.exertion": "Temporary response to exertion", "diagnosis.infection": "Suspected acute infection",
+      "ending.good": "It's Okay to Take a Break", "ending.good.body": "Daeun waves to the event staff on her way out.",
+      "ending.explanation": "The assessment draws on the timing of exertion, the observation report and the response to rest.",
+      "ending.followup": "One More Check", "ending.followup.body": "Staff request the event records and review her progress.",
+      "achievement.report": "Read the full record",
+      "reference.exertion": "Activity and pulse", "reference.exertion.body": "Pulse can rise shortly after exertion. Consider recent activity and how the pulse changes over time.",
+      "reference.infection": "Fever and systemic symptoms", "reference.infection.body": "Ask about the onset of fever and discomfort, accompanying symptoms and how they changed."
+    }
+  }
+}

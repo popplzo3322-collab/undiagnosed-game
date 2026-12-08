@@ -1,0 +1,709 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UNDIAGNOSED case data v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "defaultLanguage": {
+      "$ref": "#/$defs/locale"
+    },
+    "title": {
+      "$ref": "#/$defs/translationKey"
+    },
+    "summary": {
+      "$ref": "#/$defs/translationKey"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "turns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "apPerTurn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "testSlots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wasteBudget": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "difficulty": {
+      "type": "object",
+      "properties": {
+        "referenceAp": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "referenceAp"
+      ],
+      "additionalProperties": false
+    },
+    "patient": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "intro": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "state": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": [
+              "number",
+              "boolean",
+              "string"
+            ]
+          }
+        },
+        "vitals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vital"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "name",
+        "intro",
+        "state",
+        "vitals"
+      ],
+      "additionalProperties": false
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      },
+      "minItems": 1
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "minItems": 0
+    },
+    "diagnosis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/question"
+      },
+      "minItems": 1
+    },
+    "endings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ending"
+      },
+      "minItems": 1
+    },
+    "achievements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/achievement"
+      },
+      "minItems": 0
+    },
+    "reference": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "bgm": {
+          "type": "string",
+          "pattern": "^(\\./)?[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "translations": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "defaultLanguage",
+    "title",
+    "rules",
+    "patient",
+    "actions",
+    "diagnosis",
+    "endings",
+    "translations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "translationKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "report": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "report"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ending": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "ending"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "answer": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "$ref": "#/$defs/id"
+                },
+                "is": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "field",
+                "is"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "$ref": "#/$defs/id"
+                },
+                "op": {
+                  "enum": [
+                    "eq",
+                    "lt",
+                    "lte",
+                    "gt",
+                    "gte"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "boolean",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "turn": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "eq",
+                    "lt",
+                    "lte",
+                    "gt",
+                    "gte"
+                  ]
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "turn"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "set"
+          ]
+        },
+        "key": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "delay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "text": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^(\\./)?[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$"
+        },
+        "imageLabel": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/translationKey"
+              },
+              {
+                "$ref": "#/$defs/translationKey"
+              },
+              {
+                "$ref": "#/$defs/translationKey"
+              },
+              {
+                "enum": [
+                  "LOW",
+                  "HIGH"
+                ]
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 4
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "history",
+            "test",
+            "treatment",
+            "record"
+          ]
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "detail": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "message": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "distractor": {
+          "type": "boolean"
+        },
+        "repeat": {
+          "enum": [
+            "once",
+            "turn",
+            "always"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 0
+        },
+        "cue": {
+          "enum": [
+            "alert",
+            "result",
+            "achievement"
+          ]
+        },
+        "report": {
+          "$ref": "#/$defs/report"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "cost",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "on": {
+          "enum": [
+            "start",
+            "turn-start",
+            "turn-end",
+            "action",
+            "report-ready",
+            "before-diagnosis"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/id"
+        },
+        "repeat": {
+          "type": "boolean"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "message": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 0
+        },
+        "finish": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "ending": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "body": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "explanation": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "clear": {
+          "type": "boolean"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "achievement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "when"
+      ],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "body": {
+          "$ref": "#/$defs/translationKey"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "vital": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[a-zA-Z0-9]+)*$"
+    }
+  }
+}

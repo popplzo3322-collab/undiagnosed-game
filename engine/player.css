@@ -1,0 +1,27 @@
+body#data-case,body#progress-page{margin:0;background:#101e29;color:#e7f1f6;font:16px/1.55 system-ui,sans-serif}
+#data-case [hidden],#progress-page [hidden],#worldScreen [hidden]{display:none!important}
+#data-case .ug-shell,#progress-page .ug-shell{max-width:1060px}
+#data-case .ug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#data-case .ug-card-wide{grid-column:1/-1}
+#data-case .ug-heading h1,#progress-page .ug-heading h1{margin:4px 0}
+.data-actions{display:grid;gap:8px;margin:10px 0}
+#data-case #vitals{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 1fr;gap:6px}
+#data-case dd{margin:0;font-weight:700}
+#data-case dt,#data-case dd,.data-text,.data-journal,.progress-list{overflow-wrap:anywhere}
+.data-text,#data-case #patient-intro{white-space:pre-wrap}
+.data-journal{margin:0;padding-inline-start:23px;max-height:22rem;overflow-y:auto}
+.data-journal p{margin:2px 0 12px;white-space:pre-wrap}
+#data-case #diagnosis-options{display:grid;gap:12px;margin-bottom:14px}
+#data-case #diagnosis-options label{display:grid;gap:4px}
+#data-case select,.game-settings select{color:#e7f1f6;background:#1c374b;border:1px solid #577386;border-radius:6px;padding:8px;font:inherit}
+#data-case #actions button,#data-case #tabs button{min-height:44px}
+.progress-list{margin:0;padding-inline-start:22px}
+.progress-list details{border-bottom:1px solid #41586b;padding:10px 0}
+.progress-list summary{cursor:pointer}
+.progress-list dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin:0}
+.progress-list dd{margin:0}
+@media(max-width:640px){#data-case .ug-grid{grid-template-columns:minmax(0,1fr)}#data-case .ug-nav,#progress-page .ug-nav{display:flex;flex-wrap:wrap}}
+#data-case .ug-shell,#progress-page .ug-shell{box-sizing:border-box}
+#data-case #actions .ug-action{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:11px 12px;border:1px solid #36536a;border-radius:10px;background:#1b3042;color:#eef5ff;text-align:left;font:inherit;cursor:pointer}
+#data-case #actions .ug-action:hover:not(:disabled){background:#29465a;border-color:#84ccdd}
+#data-case .action-cost{white-space:nowrap;color:#a3ebed;font-size:12px}

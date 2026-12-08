@@ -89,3 +89,9 @@
  .ug-shell #actions .cost,.ug-shell #actions .price,.ug-shell #actions .action-cost{flex-shrink:0}
  .ug-shell textarea,.ug-shell .ug-final select{font-size:16px}
 }
+
+.game-settings{color:#e6f1f8;background:#172c3b;border:1px solid #577386;border-radius:12px;padding:18px;width:min(340px,calc(100% - 32px));box-sizing:border-box}
+.game-settings::backdrop{background:#091520cc}
+.game-settings label{display:grid;grid-template-columns:1fr minmax(95px,1.2fr);align-items:center;gap:12px;margin:0 0 14px}
+.game-settings input,.game-settings select{width:100%;min-width:0;min-height:36px}
+.game-settings .ug-btn{color:inherit;background:#213f53;border:1px solid #577386;border-radius:7px;padding:7px 14px}
