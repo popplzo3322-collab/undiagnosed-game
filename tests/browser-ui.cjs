@@ -29,11 +29,22 @@ async function legacyPage(browser, n, viewport, mobile) {
       await page.locator("#start").click();
     }
     await checkWidth(page, "Case " + n);
+    if (n >= 16) {
+      await page.evaluate(() => {
+        const log = UGSFX.log;
+        window.testCueEvents = [];
+        UGSFX.log = (...args) => { window.testCueEvents.push(args[0]); log(...args); };
+      });
+    }
     const tab = page.locator("#tabs button").filter({ hasText: /검사/ }).first();
     assert.ok(await tab.isVisible(), "Tests tab " + n);
     await tab.click();
     const action = page.locator("#actions button:not(:disabled)").first();
     await action.click();
+    if (n >= 16) {
+      assert.ok(await page.evaluate(() => window.testCueEvents.some(title => /^검사/.test(title))),
+        "V2 case cues " + n);
+    }
     const box = page.locator("#labmodal");
     if (!await box.isVisible()) {
       await page.locator("#reports button, #ug-report-list button").first().click();

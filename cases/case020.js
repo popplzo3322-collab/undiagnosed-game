@@ -10,7 +10,7 @@ const pat="한지윤 · 30세 여성",row=(a,b,c="",d="")=>[a,b,c,d];
 
 let g,tab="history",bookTab;
 const time=()=>TIMES[g.turn-1],done=k=>g.labs.some(r=>r.key===k&&r.status==="done"),has=k=>g.labs.some(r=>r.key===k);
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
 function can(c,x=false){return gameplay.can(c,x?1:0);}
 function spend(c,x=false){return gameplay.spend(c,x?1:0);}
 function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,history:false,h:new Set(),x:new Set(),t:{},labs:[],logs:[],latest:"",ended:false,submitted:false,outcome:null,neuroLate:false,respLate:false,circLate:false,unsafe:new Set(),credits:false});tab="history";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement","credits"])$(k).classList.add("hidden");$("credits").classList.remove("reveal");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","반복 경련과 의식 저하, 저산소증, 관류 저하. 응급팀이 즉시 평가합니다. 응급처치는 확진 검사보다 우선합니다.");render();}

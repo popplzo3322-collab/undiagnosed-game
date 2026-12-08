@@ -8,7 +8,7 @@ const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let g,tab="history",bookTab="활력징후",vi=0,vt=0,playing=false,timer=null,videoOpened=false,oldOverflow="",previousFocus=null;
 function reset(){closeVideo();vi=0;vt=0;UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],viewed:new Set(),channel:false,ended:false,submitted:false,outcome:null,latest:"",harm:false});tab="history";bookTab="활력징후";for(const k of ["ending","diagnosisForm","final"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","손떨림과 감각 이상을 호소합니다. 활력징후는 안정적입니다.");render();}
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn});}
+function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
 function spend(cost,test=false){return gameplay.spend(cost,test?1:0);}
 function done(key){return g.labs.some(r=>r.key===key&&r.status==="done")}

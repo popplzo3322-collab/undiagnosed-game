@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,
 let g,tab="test",bookTab="활력징후";
 function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],records:new Set(),ended:false,submitted:false,outcome:null,latest:"",tension:false,criticalEnd:false});tab="test";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","surgery","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","우측 흉통, 호흡음 감소와 저산소증. 혈역학적으로 안정적이지만 신속한 평가 및 처치가 필요합니다.");render();}
 function time(){return g.turn===2&&g.tension?"1월 13일 · 응급 재평가":TIMES[g.turn-1];}
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
 function spend(cost,test=false){return gameplay.spend(cost,test?1:0);}
 function done(key){return g.labs.some(r=>r.key===key&&r.status==="done");}

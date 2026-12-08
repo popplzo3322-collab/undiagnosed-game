@@ -8,7 +8,7 @@ const BOOK=Object.fromEntries(Object.entries(window.caseReference||{}).map(([lab
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let g,tab="therapy",bookTab="활력징후";
 function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],album:false,ended:false,submitted:false,outcome:null,latest:"",needsRepeat:false,late:false,criticalEnd:false});tab="therapy";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","전신 두드러기, 입술 부종, 천명음, 복통 및 저혈압. 즉시 호흡·순환 상태 평가 필요.","alert");render();}
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn});}
+function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
 function spend(cost,test=false){return gameplay.spend(cost,test?1:0);}
 function done(key){return g.labs.some(r=>r.key===key&&r.status==="done");}

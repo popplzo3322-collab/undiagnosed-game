@@ -10,7 +10,7 @@ const row=(a,b,c="",d="")=>[a,b,c,d],pat="박만식 · 58세 남성";
 let g,tab="history",speaker=0,bookTab;
 function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],ended:false,submitted:false,outcome:null,latest:"",critical:false});tab="history";speaker=0;bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","복시, 구음장애, 얕은 호흡 및 약한 기침. 산소포화도만으로 환기와 기도 보호 능력을 판단할 수 없습니다.");render();}
 function time(){return TIMES[g.turn-1];}
-function log(title,body,tone=""){g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
+function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
 function spend(cost,test=false){return gameplay.spend(cost,test?1:0);}
 function done(k){return g.labs.some(r=>r.key===k&&r.status==="done");}

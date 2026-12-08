@@ -6,7 +6,7 @@
 
   function apply() {
     const settings = root.UGProgress.read().settings;
-    root.UGSFX?.settings(settings);
+    root.UGSFX?.settings?.(settings);
     if (!music) return;
     music.volume = settings.bgmVolume;
     if (!active || document.hidden || settings.bgmVolume === 0) {
@@ -39,6 +39,6 @@
   document.addEventListener("visibilitychange", apply);
   root.addEventListener("pagehide", () => { active = false; music?.pause(); });
   root.addEventListener("storage", apply);
-  root.UGAudio = { apply, begin, setTrack, cue: id => root.UGSFX?.cue(id) };
+  root.UGAudio = { apply, begin, setTrack, cue: id => root.UGSFX?.cue?.(id) };
   apply();
 })(globalThis);

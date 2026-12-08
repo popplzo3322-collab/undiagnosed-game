@@ -61,7 +61,7 @@ body.intro-open{overflow:hidden}
 .ug-shell .ug-stat .track .dot.on{background:#51bfd2}
 .ug-shell .ug-stat #stateDesc{display:block;margin-top:2px;font-size:11px;color:#a9becd}
 </style>
-<link rel="stylesheet" href="./shared-ui.css?v=3">
+<link rel="stylesheet" href="./shared-ui.css?v=4">
 </head>
 <body class="intro-open">
 
@@ -157,8 +157,8 @@ body.intro-open{overflow:hidden}
 <main class="ug-shell"><header class="ug-header"><div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 001</div><h1>조용한 복통</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진 1 AP / 검사·치료 2 AP</p></div><nav class="ug-nav" aria-label="사건 탐색"><button id="homeCases" type="button" class="ug-btn">전체 사건 목록</button><button type="button" id="reset" class="ug-btn">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav></header><div class="ug-stats"><div class="ug-stat"><small>진료 턴</small><strong id="turnNo">1 / 4</strong><div class="track" id="turnTrack"></div></div><div class="ug-stat"><small>남은 행동력</small><strong id="apNo">4 AP</strong><div class="track" id="apTrack"></div></div><div class="ug-stat"><small>이번 턴 검사</small><strong id="testsNo">0 / 2</strong></div><div class="ug-stat"><small>진료 상태</small><strong id="stateNo" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 치료</small></div></div><div class="ug-grid"><section class="ug-card ug-patient" aria-label="환자 현재 상태"><div class="ug-eyebrow" id="stateCode">S1 · 초기 내원</div><h2 id="stateTitle">일주일째 이어진 통증</h2><div class="ug-diagnosis" id="stateTime">60세 여성 · 응급실 내원</div><span class="pill" id="stateTag">초기 평가</span><div class="quote" id="patientQuote"></div><div class="measures" id="vitals"></div><p class="ug-hint" id="currentNote"></p><div class="ug-patient-flags"><h3>치료 기록</h3><div class="evidence" id="flags"></div></div></section><section class="ug-card ug-actions"><h2>행동 선택</h2><div class="tabs" id="tabs"></div><div class="actions" id="actions"></div><div class="ug-actions-footer"><span class="ug-hint">4턴 · 매 턴 검사 최대 2회</span><button type="button" class="ug-btn-primary" id="endTurn">다음 턴 →</button></div></section><section class="ug-card ug-journal"><h2>진료 기록</h2><div class="narrative" id="journal"></div></section><section class="ug-card ug-evidence"><h2>획득한 정보</h2><div class="evidence" id="evidence"></div><p class="ug-hint">수집한 단서와 진료 기록을 비교하며 다음 판단을 정하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상과 검사 결과를 종합해 가설을 기록하세요."></textarea></section><section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav tabs" id="bookTabs"></div><div class="ug-bookbody openbook" id="bookContent"></div><p class="ug-hint">모든 사건에서 열람 가능한 일반 의학 지식입니다. 참고서의 내용만으로 이 사건의 정답이 정해지지는 않습니다.</p></section><section id="ending" class="ug-final over hidden"></section></div><p class="ug-footer">의학적 검사·치료 수치는 교육용 가상 설정이며 실제 진료 지침이 아닙니다.</p><div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
 </main>
 <script src="./case-reference.js"></script>
-<script src="./report-ui.js?v=2"></script>
-<script src="./game-sfx.js?v=1"></script>
+<script src="./report-ui.js?v=4"></script>
+<script src="./game-sfx.js?v=3"></script>
 <script src="./engine/core.js"></script>
 <script src="./engine/progress.js"></script>
 <script src="./engine/ui.js"></script>

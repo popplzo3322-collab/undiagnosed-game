@@ -3,7 +3,7 @@
 
   const KEY = "misdiagnosed.progress";
   const VERSION = 1;
-  const defaults = { language: "ko", bgmVolume: 0.35, sfxVolume: 0.6, sfxEnabled: true };
+  const defaults = { language: "ko", bgmVolume: 0.35, sfxVolume: 1, sfxEnabled: true };
   const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
 
   function createStore(storage) {
