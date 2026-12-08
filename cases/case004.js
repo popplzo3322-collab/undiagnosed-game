@@ -54,9 +54,16 @@ if(i===3){g.consultTurn=g.turn;g.response={turn:g.turn,type:"consult",text:"전�
 if(i===4){g.response={turn:g.turn,type:"monitor",text:"심전도·의식·활력징후에 대한 관찰을 강화합니다. 현재의 증상은 남아 있습니다."};result="지속 감시와 재평가를 시작했습니다.";}
 if(i===5){g.strokeTurn=g.turn;g.response={turn:g.turn,type:"stroke",text:"신경과 회신: 발병 시각과 국소 신경 증상을 재평가했습니다. 영상 결과를 확보한 경우 함께 판단하며, 정상 CT만으로 허혈성 뇌졸중을 배제하지 않습니다. 추가 평가가 필요합니다."};result="뇌졸중 신속평가가 시작됐습니다. 신경학적 평가와 함께 다른 가능한 원인도 계속 확인합니다.";}
 const immediate=g.response&&g.response.text;if(g.response)g.response.types=[...(prior?(prior.types||[prior.type]):[]),g.response.type];if(previous&&immediate)g.response.text=previous+"\n\n"+immediate;log("TX-"+String(i+1).padStart(2,"0")+" · "+T[i][0],result+(immediate?"\n\n[처치 후 관찰]\n"+immediate:""),i===0?"good":"");render();}
-function showUnsuccessfulEpilogue(){gameplay.complete(g.oxygenTurn?"C":"D");window.UGSFX?.ending("B");
+function showUnsuccessfulEpilogue(){
+const late=Boolean(g.oxygenTurn);
+const followedUp=late&&g.t.has(4);
+const missedExposure=!late&&g.x.has(0)&&!g.x.has(9);
+gameplay.complete(followedUp?"C-followup":missedExposure?"D-missed-exposure":late?"C":"D");
+window.UGSFX?.ending("B");
 const ep=g.oxygenTurn?"ENDING C · 늦어진 대응":"ENDING D · 숫자 뒤의 경고";
-const body=g.oxygenTurn
+const body=followedUp?"환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 적절한 산소치료를 받기 시작했습니다. 치료는 이어지지만 상태가 나빴던 시간에 대한 평가와 집중 관찰이 필요합니다.\n\n이후에도 회복 여부와 신경학적 경과를 지켜봐야 합니다."
+:missedExposure?"정상처럼 보인 산소포화도 수치에 안심한 사이 환자의 두통과 혼돈은 계속됩니다. 뒤늦게 노출 가능성을 재평가하는 추가 의료진이 환자에게 필요한 치료를 시작합니다.\n\n이번 진료에서 놓친 것은 수치가 아니라 환자의 증상과 환경 노출을 연결하는 판단이었습니다."
+:late
 ?"환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 치료를 받기 시작했습니다. 시간이 흐르며 의료진의 관찰은 더욱 분주해집니다.\n\n가족은 병실 앞에서 경과를 기다립니다. 앞으로 얼마나 회복할 수 있을지는 아직 알 수 없습니다."
 :"환자가 호소한 두통과 혼돈은 시간이 지날수록 심해졌습니다. 결국 다른 의료진이 긴급 재평가를 시작합니다.\n\n병실 앞 시계는 여전히 움직입니다. 의료진도 가족도 아직 그날 무슨 일이 있었는지 충분한 답을 얻지 못했습니다.";
 g.submitted=true;$("endingTitle").textContent="남겨진 기록";$("endingIntro").textContent="진료가 끝났습니다. 이번 사건은 후일담만 공개됩니다.";
@@ -66,15 +73,13 @@ $("final").textContent=ep+"\n\n"+body;$("final").classList.remove("hidden");$("s
 function next(){if(g.ended)return;if(g.turn===4){gameplay.endActions();$("ending").classList.remove("hidden");if(!g.oxygenTurn||g.oxygenTurn>2)showUnsuccessfulEpilogue();render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});return;}
 gameplay.advance();g.response=null;log("환자 상태 재평가",g.oxygenTurn?"산소치료 시작 후 경과를 확인합니다. 진료 중 소견은 환자 상태 카드에서 확인하십시오.":"추가적인 진단과 치료가 필요합니다. 환자는 여전히 두통과 어지러움을 호소합니다.");render();}
 function end(){if(!g.ended||g.submitted)return;if(!g.oxygenTurn||g.oxygenTurn>2){showUnsuccessfulEpilogue();return;}const guess=$("guess").value,priority=$("priority").value;if(!guess||!priority){alert("두 항목을 선택한 뒤 제출해 주세요.");return;}g.submitted=true;
-const right=guess==="co",rightPriority=priority==="oxygen",early=g.oxygenTurn&&g.oxygenTurn<=2;
+const right=guess==="co",rightPriority=priority==="oxygen";
 const fullyEvaluated=!!(g.consultTurn&&g.consultTurn<=3&&g.strokeTurn&&g.strokeTurn<=2&&g.x.has(9)&&g.h.has(3));
-const success=early&&fullyEvaluated&&right&&rightPriority;gameplay.complete(success?"A":"B");window.UGSFX?.ending(success?"A":"B");
-const ep=success?"ENDING A · 다시 찾은 아침":early?"ENDING B · 위기를 넘긴 후":g.oxygenTurn?"ENDING C · 늦어진 대응":"ENDING D · 숫자 뒤의 경고";
+const success=fullyEvaluated&&right&&rightPriority;gameplay.complete(success?"A":"B");window.UGSFX?.ending(success?"A":"B");
+const ep=success?"ENDING A · 다시 찾은 아침":"ENDING B · 위기를 넘긴 후";
 let body="";
 if(success)body="고농도 산소 투여와 신속한 재평가, 전문 진료가 이루어졌습니다. 남성은 두통이 서서히 줄어들고 상태가 안정됩니다.\n\n캠핑에 동행한 친구 역시 의료진의 권고에 따라 평가받습니다. 남성은 추적 진료와 지연성 신경학적 증상 안내를 받고 병원을 나섭니다.";
-else if(early)body="고농도 산소를 일찍 투여한 뒤 환자의 상태가 점차 나아집니다. 하지만 노출력 확인, 혈액검사 및 신경학적 평가 중 일부가 충분하지 않아 원인과 동반 위험의 평가를 마치지 못했습니다.\n\n검사 수치가 낮아졌다고 모든 위험이 끝난 것은 아닙니다.";
-else if(g.oxygenTurn)body="환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 적절한 산소치료를 받기 시작했습니다. 치료는 이어지지만 상태가 나빴던 시간에 대한 평가와 집중 관찰이 필요합니다.\n\n이후에도 회복 여부와 신경학적 경과를 지켜봐야 합니다.";
-else body="정상처럼 보인 산소포화도 수치에 안심한 사이 환자의 두통과 혼돈은 계속됩니다. 뒤늦게 노출 가능성을 재평가하는 추가 의료진이 환자에게 필요한 치료를 시작합니다.\n\n이번 진료에서 놓친 것은 수치가 아니라 환자의 증상과 환경 노출을 연결하는 판단이었습니다.";
+else body="고농도 산소를 일찍 투여한 뒤 환자의 상태가 점차 나아집니다. 하지만 노출력 확인, 혈액검사 및 신경학적 평가 중 일부가 충분하지 않아 원인과 동반 위험의 평가를 마치지 못했습니다.\n\n검사 수치가 낮아졌다고 모든 위험이 끝난 것은 아닙니다.";
 let text="최종 진단: "+(right?"정답":"오답")+"\n필수 초기 대응: "+(rightPriority?"정답":"오답")+"\n뇌졸중 응급평가: "+(g.strokeTurn?"신속평가 시행 ("+g.strokeTurn+"턴)":"미선택")+"\n\n"+ep+"\n\n"+body+(success?
 "\n\n[사건 해설]\n진단: 일산화탄소 중독.\n노출: 충분히 환기되지 않은 텐트 내부의 연소 난방기구.\n\n처음에 보고된 발음 이상과 한쪽 손의 힘 빠짐은 뇌졸중이나 일과성 허혈발작도 고려해야 할 증상이었습니다. 실제 진료에서는 뇌졸중 평가를 지연하면 안 됩니다. 이번 사건의 뇌 CT·MRI/MRA에서는 뚜렷한 급성 경색이나 모야모야병 소견이 없었지만, 영상 음성만으로 모든 뇌졸중을 배제할 수는 없습니다.\n동행자의 두통과 실내 연소기구 사용, 혈액 COHb 상승을 함께 확인하면 공통 환경 노출에 따른 중독을 설명할 수 있습니다.\n\n일반 SpO₂는 COHb와 산소헤모글로빈을 충분히 구분하지 못하고, 기본 ABGA의 PaO₂도 정상일 수 있습니다. 혈액 CO-oximetry의 COHb 측정으로 노출을 확인할 수 있습니다.\n\nCOHb는 노출 종료와 산소치료 후 시간이 지나면서 낮아지므로, 늦게 시행한 검사 수치만으로 초기 중독 정도나 예후를 판단하지 않습니다. 의심되면 채혈을 기다리지 않고 즉시 적절한 산소를 투여해야 합니다.\n\n실제 환자 예후는 의식 변화, 심장 손상, 동반질환 등 여러 요인에 달려 있습니다. 위 분기는 창작된 게임 엔딩입니다.":"");
 $("final").textContent=text;$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});}

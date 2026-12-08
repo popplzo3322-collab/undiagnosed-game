@@ -170,3 +170,47 @@ test("unavailable storage works in memory and a future save is protected", () =>
   assert.equal(temporary.read().settings.bgmVolume, 1);
   assert.equal(temporary.read().runs.example.revision, 1);
 });
+
+test("a standalone achievement survives reload without completing or clearing a run", () => {
+  const device = storage();
+  const store = createStore(device);
+  store.saveRun("case-001", { revision: 1, commands: [] });
+  store.unlockAchievement("case-001", "emergency-response");
+  store.unlockAchievement("case-001", "emergency-response");
+  const reloaded = createStore(device);
+  assert.deepEqual(reloaded.read().cases["case-001"], {
+    clears: 0, plays: 0, endings: [], achievements: ["emergency-response"],
+    apSpent: 0, testsOrdered: 0, turnsPlayed: 0
+  });
+  assert.equal(reloaded.read().runs["case-001"].revision, 1);
+  reloaded.complete("case-001", {
+    ending: "D", clear: false, achievements: ["emergency-response"], apSpent: 6, testsOrdered: 0, turnsPlayed: 4
+  });
+  assert.deepEqual(reloaded.read().cases["case-001"].achievements, ["emergency-response"]);
+  assert.equal(reloaded.read().cases["case-001"].lastEnding, "D");
+});
+
+test("resuming the declarative example preserves the final decision and statistics", () => {
+  const commands = [
+    { type: "act", id: "ask" }, { type: "act", id: "rest" }, { type: "act", id: "pulse" },
+    { type: "next" }, { type: "act", id: "panel" },
+    { type: "next" }, { type: "next" }, { type: "next" },
+    { type: "submit", answers: { guess: "exertion" } }
+  ];
+  let normalResult;
+  const normal = createCase(sample, { onComplete: result => { normalResult = result; } });
+  for (const command of commands) assert.equal(normal.perform(command), true);
+
+  // Check time spent before ordering, while the result is pending, and while the diagnosis form is open.
+  for (const index of [3, 5, 8]) {
+    let checkpoint;
+    let resumedResult;
+    const before = createCase(sample, { onSave: run => { checkpoint = run; } });
+    for (const command of commands.slice(0, index)) assert.equal(before.perform(command), true);
+    const after = createCase(sample, { onComplete: result => { resumedResult = result; } });
+    assert.equal(after.restore(JSON.parse(JSON.stringify(checkpoint))), true);
+    assert.deepEqual(after.snapshot(), before.snapshot());
+    for (const command of commands.slice(index)) assert.equal(after.perform(command), true);
+    assert.deepEqual(resumedResult, normalResult);
+  }
+});

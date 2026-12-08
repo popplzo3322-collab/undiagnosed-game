@@ -93,9 +93,9 @@ if(!h||!l){alert("두 항목을 모두 선택해 주세요.");return;}
 const sc=survivalScores();if(!sc.hAlive||!sc.dAlive||!fullCaseEvidence())return;
 g.guess=true;
 const rightH=h==="sfts",rightL=l==="distinct";
-const key=sc.hAlive?(sc.dAlive?"both":"human"):(sc.dAlive?"dog":"none");
-gameplay.complete(rightH&&rightL?key:"bothIncomplete",{clear:rightH&&rightL&&key==="both"});
-const ep=EPILOGUES[rightH&&rightL?key:"bothIncomplete"];window.UGSFX?.ending(rightH&&rightL?"A":"B");
+const key=rightH&&rightL?"both":"bothIncomplete";
+gameplay.complete(key,{clear:key==="both"});
+const ep=EPILOGUES[key];window.UGSFX?.ending(rightH&&rightL?"A":"B");
 const scoreLine=(items)=>items.map(o=>(o.ok?"✓ ":"· ")+o.label).join("\n");
 const text="생존 경과 평가 · 총 "+(sc.hScore+sc.dScore)+" / 6점\n"+
 "환자 대응 "+sc.hScore+" / 3점 · 강아지 대응 "+sc.dScore+" / 3점\n"+

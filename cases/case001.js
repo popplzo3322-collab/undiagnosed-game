@@ -41,7 +41,7 @@ if(id==='I-03'){g.seenCT=true;result='위 후벽 인접 부위에서 약 4cm 길
 if(id==='I-04')result=t<=2?'위 점막의 국소적 발적과 부종이 관찰됩니다.\n뚜렷한 활동성 출혈 및 위강 내 이물질은 확인되지 않습니다.\n\n판독: 비특이적 점막 변화. 내시경에서 이물질 관찰되지 않음.': '환자 상태 악화로 인해 통상적인 진단 내시경보다 순환 안정화, 단면 영상검사 및 외과적 평가가 우선 고려됩니다.\n\n이번 검사로 명확한 원인 확인에 이르지 못했습니다.';
 log(`${id} · ${studies.find(x=>x.id===id).title}`,result,'neutral');const report={title:studies.find(x=>x.id===id).title,patient:'CASE 001 · 60세 여성',sample:studies.find(x=>x.id===id).type==='image'?'영상·내시경 기록':id==='LAB-04'?'대변':id==='LAB-05'?'피부시험':'혈액',taken:g.turn,text:result};g.reportList.push(report);render();UGReports.open(report);}
 function respondNow(patch){const prev=g.currentResponse&&g.currentResponse.turn===g.turn?g.currentResponse.patch:null;g.currentResponse={turn:g.turn,patch:prev?{...prev,...patch,quote:[prev.quote,patch.quote].filter(Boolean).join('\n\n')||undefined,note:[prev.note,patch.note].filter(Boolean).join('\n')}:patch};if(!g.currentResponse.patch.quote)delete g.currentResponse.patch.quote;}
-function doTreatment(id){if(!canAct(2,'therapy'))return;if(id==='T-08'&&!g.seenCT)return;
+function doTreatment(id){if(!canAct(2,'therapy'))return;if(id==='T-08'&&(!g.seenCT||g.sourceTurn))return;
 gameplay.spend(2);if(id==='T-01'){
 g.fluidTurn=g.turn;
 const pulse=Number(basePatient().hr);
@@ -56,10 +56,14 @@ g.antibiotics.push('세프트리악손');log('P-02 · 항생제 투여','정맥 
 if(id==='T-04'){
 respondNow({title:"항생제 투여 후 관찰",tag:"처치 직후",note:"투여 후 복통은 여전히 남아 있습니다. 향후 경과와 검사 결과가 필요합니다."});
 g.antibiotics.push('반코마이신');log('P-02 · 항생제 투여','정맥 투여가 시작되었습니다. 환자는 여전히 상복부 통증과 불편감을 호소합니다. 경과 관찰이 필요합니다.','neutral');}
-if(id==='T-05'){g.currentResponse=null;g.usedPen=true;g.shock=true;g.shockTurn=g.turn;g.ap=0;log('P-03 · 갑작스러운 변화','“서… 선생님… 숨이 잘 안 쉬어져요!”\n\n약물 투여 직후 전신 두드러기, 호흡곤란, 혈압 72/40 mmHg, 심박수 142회/분, SpO₂ 89%. 원인 판단과 응급 처치가 필요합니다. 현재 턴은 즉시 종료되며, 다음 턴의 행동 점수를 응급 처치에 사용해야 합니다.','alert');}
+if(id==='T-05'){g.currentResponse=null;g.usedPen=true;g.shock=true;g.shockEpi=false;g.shockFluids=false;g.shockTurn=g.turn;g.ap=0;log('P-03 · 갑작스러운 변화','“서… 선생님… 숨이 잘 안 쉬어져요!”\n\n약물 투여 직후 전신 두드러기, 호흡곤란, 혈압 72/40 mmHg, 심박수 142회/분, SpO₂ 89%. 원인 판단과 응급 처치가 필요합니다. 현재 턴은 즉시 종료되며, 다음 턴의 행동 점수를 응급 처치에 사용해야 합니다.','alert');}
 if(id==='T-08'){respondNow({title:'수술 직후 회복 관찰',tag:'수술 후',quote:'환자는 회복실에서 의료진의 관찰을 받고 있습니다. 현재로서는 통증이 완전히 사라지지 않았습니다.',note:'수술 후 활력징후와 복통을 재평가합니다. 안정적인 회복 여부는 이후 경과에서 확인합니다.'});g.sourceTurn=g.turn;log('P-06 · 외과적 수술','외과 회신: 영상에서 의심된 병변을 확인하고 감염원 통제에 필요한 처치를 시행했습니다. 회복실에서 활력징후와 복부 증상을 추적합니다. 직후 호전 여부는 확정하지 않습니다.\n\n상세 수술 소견은 진료 종료 후 최종 해설에서 확인할 수 있습니다.','good');}
 render();}
-function emergency(id){if(!g.shock||g.ap<2)return;gameplay.spend(2);if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
+function canEmergency(id){
+  return canAct(2,'emergency') && !(id==='EPI'&&g.shockEpi) && !(id==='FLUID'&&g.shockFluids);
+}
+function emergency(id){if(!canEmergency(id))return;gameplay.spend(2);if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
+UGProgress.unlockAchievement("case-001","emergency-response");
 respondNow({title:"응급처치 후 안정화",tag:"응급처치 후",quote:"“하아… 조금은 숨을 쉴 수 있어요. 그런데 배는 여전히 아파요.”",temp:"37.9°C",bp:"106/68",hr:"112",spo:"96%",rr:"21",note:"호흡 및 순환 상태가 부분적으로 안정되고 있습니다. 초기 내원 원인에 대한 평가는 여전히 필요합니다."});
 log('P-04 · 다시 돌아온 호흡','“하아… 선생님, 아까는 정말 숨이 안 쉬어졌어요.”\n\n환자의 호흡과 혈압이 점차 안정되고 있습니다. 다만 입원하게 된 최초 증상은 여전히 남아 있습니다.','good');}
 render();}
@@ -73,13 +77,14 @@ const earned = [
   ["antibiotic-treatment", "항균 치료", g.abxTurn],
   ["early-source-control", "조기 처치", g.sourceTurn&&g.sourceTurn<=2],
   ["emergency-response", "응급 상황 대응", g.shockResolved]
-].filter(([, , achieved]) => achieved);
+].filter(([id, , achieved]) => achieved && (rescued || id === "emergency-response"));
 const bonus = earned.map(([, label]) => label);
-gameplay.complete(kind==="D"&&(g.shock||g.usedPen&&!g.shockResolved)?"D-shock":kind,{achievements:rescued?earned.map(([id])=>id):[]});
+gameplay.complete(kind==="D"&&(g.shock||g.usedPen&&!g.shockResolved)?"D-shock":kind,{achievements:earned.map(([id])=>id)});
 const explanation='최종 해설: 약 4cm 선형 이물질은 섭취한 생선의 가시였으며, 위벽을 관통해 간 인접 부위에 농양을 형성했습니다. 초음파는 농양을, CT는 관통 이물질을 확인하는 주요 단서였습니다. 페니실린은 이번 가상 환자에게 중증 과민반응을 유발하도록 설정한 분기입니다. 실제 임상 경과와는 다를 수 있습니다.';
 let el=document.getElementById('ending');el.classList.remove('hidden');
 el.innerHTML='<div class="brand">CASE 001 · ENDING '+escapeHtml(kind==='A2'?'B':kind)+'</div><h2>'+escapeHtml(title)+'</h2><p style="white-space:pre-wrap">'+escapeHtml(body)+'</p>'+
-(rescued?'<p><b>획득한 성취:</b> '+(bonus.length?bonus.map(escapeHtml).join(' · '):'추가 성취 없음')+'</p><div class="separator"></div><p class="help">'+escapeHtml(explanation)+'</p>':'')+
+(bonus.length?'<p><b>획득한 성취:</b> '+bonus.map(escapeHtml).join(' · ')+'</p>':'')+
+(rescued?'<div class="separator"></div><p class="help">'+escapeHtml(explanation)+'</p>':'')+
 '<button class="button primary" onclick="reset();window.scrollTo({top:0,behavior:\'smooth\'})">다시 플레이</button>';
 log('ENDING '+(kind==='A2'?'B':kind)+' · '+title,body,'neutral');render();el.scrollIntoView({behavior:'smooth'});
 }
@@ -90,7 +95,7 @@ if(g.ended)return;if(tab==='history'){for(let h of history)acts.appendChild(make
 
 if(tab==='test')for(let s of studies){if(s.id==='LAB-05'&&!canSkinTest())continue;acts.appendChild(makeAction(`${s.id} · ${s.title}`,2,s.id==='LAB-05'?'안정 상태에서만 고려: 검사로 응급치료를 지연하지 마세요':'선택 즉시 이번 턴 검사 결과 공개',!canAct(2,'test')||(s.id==='LAB-05'&&g.skinChecked),()=>doStudy(s.id)));}
 if(tab==='therapy')for(let s of therapies){if(s.id==='T-08'&&!g.seenCT)continue;acts.appendChild(makeAction(`${s.id} · ${s.title}`,2,s.id==='T-08'?'영상검사 결과에 따라 선택 가능한 처치':'투여·처치 후 반응 카드 공개',!canAct(2,'therapy')||(s.id==='T-08'&&!!g.sourceTurn),()=>doTreatment(s.id)));}
-if(tab==='emergency')for(let s of [{id:'EPI',title:'에피네프린 근육주사'},{id:'FLUID',title:'정맥 수액'},{id:'ANTI',title:'항히스타민제'},{id:'STEROID',title:'스테로이드'}])acts.appendChild(makeAction(s.title,2,'응급 처치를 선택하십시오',!canAct(2,'emergency')||(s.id==='EPI'&&g.shockEpi)||(s.id==='FLUID'&&g.shockFluids),()=>emergency(s.id)));
+if(tab==='emergency')for(let s of [{id:'EPI',title:'에피네프린 근육주사'},{id:'FLUID',title:'정맥 수액'},{id:'ANTI',title:'항히스타민제'},{id:'STEROID',title:'스테로이드'}])acts.appendChild(makeAction(s.title,2,'응급 처치를 선택하십시오',!canEmergency(s.id),()=>emergency(s.id)));
 if(g.shock){const p=document.createElement('p');p.className='help danger';p.textContent='현재 응급 상황입니다. 의학 참고서를 확인한 뒤 처치를 결정하세요. 필요한 AP가 없으면 다음 턴으로 넘어갈 수 있습니다.';acts.appendChild(p);}}
 function renderBook(){let nav=document.getElementById('bookTabs'),body=document.getElementById('bookContent');nav.innerHTML='';for(let label of Object.keys(docs)){let b=document.createElement('button');b.className='tab'+(bookTab===label?' active':'');b.textContent=label;b.onclick=()=>{bookTab=label;renderBook();};nav.appendChild(b);}body.innerHTML=`<h3>${escapeHtml(docs[bookTab].title)}</h3>${docs[bookTab].body.split('\n\n').map(p=>`<p>${escapeHtml(p)}</p>`).join('')}`;}
 function render(){UGReports.list(g.reportList);const p=patient();window.UGSFX?.observe(g.turn,p.hr,g.ended);document.getElementById('turnNo').textContent=`${g.turn} / 4`;document.getElementById('apNo').textContent=`${g.ap} AP`;document.getElementById('testsNo').textContent=`${g.testCount} / 2`;document.getElementById('stateNo').textContent=g.shock?'응급 상황':g.ended?'진료 종료':p.tag;document.getElementById('stateDesc').textContent=g.shock?'응급 처치 선택':g.ended?'후일담 확인':isConfused()?'환자 직접 문진 제한 · 보호자·기록 확인 가능':'문진 · 검사 · 치료';document.getElementById('stateCode').textContent=`${p.code} · ${g.turn}턴`;document.getElementById('stateTitle').textContent=p.title;document.getElementById('stateTag').textContent=p.tag;document.getElementById('stateTime').textContent='60세 여성 · 당뇨병 병력';document.getElementById('patientQuote').textContent=p.quote;document.getElementById('currentNote').textContent=p.note;document.getElementById('vitals').innerHTML=[['체온',p.temp],['혈압',p.bp],['심박수',p.hr+' bpm'],['호흡수',p.rr+'/min'],['SpO₂',p.spo],['통증 NRS',p.pain]].map(([l,v])=>`<div class="measure"><span>${l}</span><b>${v}</b></div>`).join('');document.getElementById('turnTrack').innerHTML=Array.from({length:4},(_,i)=>`<span class="dot ${i<g.turn?'on':''}"></span>`).join('');document.getElementById('apTrack').innerHTML=Array.from({length:4},(_,i)=>`<span class="dot ${i<g.ap?'on':''}"></span>`).join('');let tags=[];if(g.fluidTurn)tags.push('수액 투여');if(g.abxTurn)tags.push('항생제 투여');if(g.sourceTurn)tags.push('수술 시행');if(g.usedPen)tags.push('투약 후 급성 반응');if(g.shockResolved)tags.push('응급 안정화');if(g.recordsChecked)tags.push('과거 기록 확인');if(g.skinChecked)tags.push('알레르기 피부시험');if(!tags.length)tags.push('기록된 치료 없음');document.getElementById('flags').innerHTML=tags.map(s=>`<span class="tag ${s.includes('급성')?'red':''}">${escapeHtml(s)}</span>`).join('');let evid=[...g.heard,...g.seen];if(g.recordsChecked)evid.push('R-01');document.getElementById('evidence').innerHTML=evid.length?evid.map(s=>`<span class="tag">${escapeHtml(s)}</span>`).join(''):'<span class="help">아직 획득한 단서가 없습니다.</span>';document.getElementById('journal').innerHTML=g.events.slice(0,12).map(e=>`<div class="entry ${e.tone==='alert'?'alert':e.tone==='good'?'good':''}"><small>${e.turn}턴 · 진행 결과</small><strong>${escapeHtml(e.title)}</strong><p>${escapeHtml(e.txt)}</p></div>`).join('');document.getElementById('endTurn').textContent=g.turn===4?'진료 종료 · 후일담 →':'턴 종료 →';document.getElementById('endTurn').disabled=g.ended;renderActions();renderBook();}

@@ -42,12 +42,27 @@
       return true;
     }
 
+    function caseEntry(data, caseId) {
+      if (!Object.hasOwn(data.cases, caseId)) {
+        const entry = { clears: 0, plays: 0, endings: [], achievements: [], apSpent: 0, testsOrdered: 0, turnsPlayed: 0 };
+        Object.defineProperty(data.cases, caseId, { value: entry, configurable: true, enumerable: true, writable: true });
+      }
+      return data.cases[caseId];
+    }
+
+    function unlockAchievement(caseId, achievementId) {
+      if (typeof caseId !== "string" || typeof achievementId !== "string" ||
+          !idPattern.test(caseId) || !idPattern.test(achievementId)) return false;
+      return update(data => {
+        const entry = caseEntry(data, caseId);
+        if (!entry.achievements.includes(achievementId)) entry.achievements.push(achievementId);
+      });
+    }
+
     function complete(caseId, result) {
       if (!idPattern.test(caseId) || !idPattern.test(result.ending)) return false;
       return update(data => {
-        const entry = Object.hasOwn(data.cases, caseId) ? data.cases[caseId] : {
-          clears: 0, plays: 0, endings: [], achievements: [], apSpent: 0, testsOrdered: 0, turnsPlayed: 0
-        };
+        const entry = caseEntry(data, caseId);
         entry.plays++;
         if (result.clear) entry.clears++;
         entry.lastEnding = result.ending;
@@ -56,7 +71,6 @@
         entry.apSpent += result.apSpent;
         entry.testsOrdered += result.testsOrdered;
         entry.turnsPlayed += result.turnsPlayed;
-        Object.defineProperty(data.cases, caseId, { value: entry, configurable: true, enumerable: true, writable: true });
         delete data.runs[caseId];
       });
     }
@@ -79,7 +93,7 @@
       });
     }
 
-    return { read: () => structuredClone(read()), complete, settings, saveRun };
+    return { read: () => structuredClone(read()), complete, unlockAchievement, settings, saveRun };
   }
 
   if (typeof module === "object" && module.exports) module.exports = { createStore, KEY };

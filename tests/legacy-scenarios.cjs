@@ -7,7 +7,7 @@ module.exports = {
     { ending: "A2", route: "xI-03 tT-02 | tT-08 | | |" },
     { ending: "B", route: "tT-02 | | | |" },
     { ending: "C", route: "xI-03 tT-08 | | | |" },
-    { ending: "D", route: "tT-05 | eEPI eFLUID | | |" }
+    { ending: "D", route: "tT-05 | eEPI eFLUID | | |", achievements: ["emergency-response"] }
   ],
   2: [{ ending: "A", route: "h3 x7 | x8 t2 | t3 t6 | |" }],
   3: [{ ending: "both", route: "t1 d6 d1 d2 h2 | h3 t3 x7 | | |", answers: { humanGuess: "sfts", linkGuess: "distinct" } }],

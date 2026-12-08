@@ -76,6 +76,13 @@ async function run(browser, n, scenario) {
     const [left, right] = await Promise.all([open(context, baseline, n), open(context, target, n)]);
     const compare = async (stage) => {
       const [before, after] = await Promise.all([snapshot(left.page), snapshot(right.page)]);
+      if (n === 1 && scenario.achievements?.includes("emergency-response")) {
+        const ending = after.nodes.ending;
+        if (!ending[0].includes("hidden")) {
+          assert.match(ending[1], /획득한 성취: 응급 상황 대응/);
+          ending[1] = ending[1].replace("획득한 성취: 응급 상황 대응", "");
+        }
+      }
       assert.deepEqual(after, before, "Case " + n + " " + stage);
       assert.ok(after.state.ap >= 0 && (after.state.count ?? after.state.testCount) <= 2);
       assert.deepEqual([...left.errors, ...right.errors], []);
@@ -96,6 +103,7 @@ async function run(browser, n, scenario) {
     const saved = await right.page.evaluate(id => UGProgress.read().cases[id], id);
     assert.ok(saved?.lastEnding, "Case " + n + " completed and recorded");
     if (scenario.ending) assert.equal(saved.lastEnding, scenario.ending, "Case " + n + " outcome");
+    if (scenario.achievements) assert.deepEqual(saved.achievements, scenario.achievements);
     if (n === 1 && saved.lastEnding === "A") assert.equal(saved.achievements.length, 5);
     if (n >= 17 && saved.lastEnding === "A") assert.deepEqual(saved.achievements, [id + "-achievement"]);
     await right.page.reload();
@@ -123,4 +131,5 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { open, action, submit };
