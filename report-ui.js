@@ -2,8 +2,40 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
+const figureTags=new Set("figure figcaption div article strong p table thead tbody tr th td img svg desc title defs g circle ellipse line path polygon polyline rect text tspan pattern linearGradient stop".split(" "));
+const figureAttrs=new Set("alt aria-label class cx cy d fill font-size font-weight height id offset opacity patternUnits points r role rx ry stop-color stroke stroke-dasharray stroke-linecap stroke-linejoin stroke-width text-anchor transform viewBox width x xmlns y".split(" "));
+const figureStyles="background color margin padding display grid-template-columns gap font-size font-weight width min-width table-layout border-collapse border text-align".split(" ");
+const figureFunctions=new Set(["rgb(", "rgba(", "repeat(", "minmax("]);
+function safeStyle(style){
+ return figureStyles.map(key=>[key,style.getPropertyValue(key)])
+  .filter(([,value])=>value&&/^[a-z0-9\s#.,%()-]+$/i.test(value)&&
+    (value.match(/[a-z-]+\(/gi)||[]).every(name=>figureFunctions.has(name.toLowerCase())))
+  .map(([key,value])=>key+":"+value).join(";");
+}
+function safeFigure(html){
+ const fragment=document.createElement("template");
+ fragment.innerHTML=String(html);
+ for(const node of fragment.content.querySelectorAll("*")){
+  if(!figureTags.has(node.localName)){node.remove();continue;}
+  for(const attr of [...node.attributes]){
+   const {name,value}=attr;
+   const localPaint=/^url\(#[\w-]+\)$/.test(value);
+   const color=/^(?:none|#[0-9a-f]+|[a-z]+)$/i.test(value);
+   if(name==="fill"||name==="stroke"||name==="stop-color"){if(!localPaint&&!color)node.removeAttribute(name);continue;}
+   if(name==="style"){
+    node.style.cssText=safeStyle(node.style);
+    continue;
+   }
+   if(name==="src"&&node.localName==="img"){
+    try{const url=new URL(value,location.href);if(url.origin===location.origin&&/^https?:$/.test(url.protocol))continue;}catch{/* omit invalid URLs */}
+   }
+   if(!figureAttrs.has(name))node.removeAttribute(name);
+  }
+ }
+ return fragment.innerHTML;
+}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let modal,previous,zoom=false,oldOverflow="";
+let modal,previous,shownReport,zoom=false,oldOverflow="";
 const css=`
 #labmodal.ug-report-modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:12px;background:#02070bea;overflow:hidden;color:#203647;box-sizing:border-box}
 #labmodal.ug-report-modal.hidden{display:none!important}
@@ -46,6 +78,7 @@ function init(){
 function close(){if(!modal||modal.classList.contains("hidden"))return;modal.classList.add("hidden");document.body.style.overflow=oldOverflow;const focus=previous;previous=null;if(focus&&focus.isConnected&&focus!==document.body)focus.focus({preventScroll:true});else {const fallback=document.querySelector("#ug-report-list button, #reports button, #actions button:not(:disabled)");if(fallback)fallback.focus({preventScroll:true})}}
 function open(r,translate){
  init();if(!r)return;
+ shownReport=r;
  if(modal.classList.contains("hidden")){previous=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden"}
  const message=(key,original)=>translate?translate(key):original;
  $("ug-report-lab").textContent="UNDIAGNOSED · "+message("reportLab","가상 임상검사실");
@@ -56,12 +89,12 @@ function open(r,translate){
  const meta=[[message("reportPatient","환자 / 대상"),r.patient],[message("sample","검체 / 기록"),r.sample||message("journal","진료 기록")],[message("reportTime","검사 시점"),r.time||("진료 "+r.taken+"턴")],[message("reportState","검사 상태"),status]];
  let html='<div class="ug-report-meta">'+meta.map(([k,v])=>'<div>'+esc(k)+'<strong>'+esc(v)+'</strong></div>').join("")+'</div>';
  if(r.context)html+='<div class="ug-report-note">'+esc(r.context)+'</div>';
- if(r.figure){const label=r.figureLabel||"심전도 파형";html+='<div class="ug-report-zoom"><span>'+esc(label)+' · '+esc(message("zoomHelp","확대 후 좌우 이동 가능"))+'</span><button type="button" id="ug-report-zoom" aria-expanded="false">'+esc(message("expand",r.figureLabel?"영상 확대":"파형 확대"))+'</button></div><div class="ug-report-scroll" tabindex="0" aria-label="'+esc(label)+'">'+r.figure+'</div>';}
+ if(r.figure){const label=r.figureLabel||"심전도 파형";html+='<div class="ug-report-zoom"><span>'+esc(label)+' · '+esc(message("zoomHelp","확대 후 좌우 이동 가능"))+'</span><button type="button" id="ug-report-zoom" aria-expanded="false">'+esc(message("expand",r.figureLabel?"영상 확대":"파형 확대"))+'</button></div><div class="ug-report-scroll" tabindex="0" aria-label="'+esc(label)+'">'+safeFigure(r.figure)+'</div>';}
  if(r.rows&&r.rows.length)html+='<table class="ug-report-table"><thead><tr><th>'+esc(message("reportItem","검사항목"))+'</th><th>'+esc(message("reportValue","결과"))+'</th><th>'+esc(message("reportRange","참고치 / 판독"))+'</th></tr></thead><tbody>'+r.rows.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="'+(["HIGH","LOW"].includes(a[3])?"ug-abnormal":"")+'">'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join("")+'</tbody></table>';
  if(r.text)html+='<div class="ug-report-text">'+esc(r.text)+'</div>';
  if(r.note)html+='<div class="ug-report-note">'+esc(r.note)+'</div>';
  $("labbody").innerHTML=html;zoom=false;
- const button=$("ug-report-zoom");if(button)button.onclick=()=>{zoom=!zoom;modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);button.textContent=zoom?message("originalSize","원래 크기"):message("expand",r.figureLabel?"영상 확대":"파형 확대");button.setAttribute("aria-expanded",String(zoom))};
+ const button=$("ug-report-zoom");if(button)button.onclick=()=>setZoom(!zoom,translate);
  modal.classList.remove("hidden");modal.querySelector(".ug-report-panel").scrollTop=0;$("closeReport").focus({preventScroll:true});
 }
 function list(reports){
@@ -80,5 +113,26 @@ function ecg(caseNo){
  const caption=isPVC?"빈번한 심실 조기수축을 동반한 동성 빈맥":"동성 빈맥";
  return '<figure style="background:white;color:#18202a"><svg role="img" aria-label="'+caption+'의 가상 심전도" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="ug-ecg-small" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#f7cbd3" stroke-width=".55"/></pattern><pattern id="ug-ecg-large" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="url(#ug-ecg-small)"/><path d="M30 0H0V30" fill="none" stroke="#df8397" stroke-width=".85"/></pattern></defs><rect width="960" height="300" fill="white"/><g fill="#18202a" font-family="sans-serif" font-size="13"><text x="30" y="23" font-size="16" font-weight="bold">CASE 00'+caseNo+' · 유도 II</text><text x="930" y="23" text-anchor="end">'+(isPVC?"기저 동성 박동 약 108회/분":"심박수 110회/분 · R–R 545 ms")+'</text><rect x="30" y="36" width="900" height="216" fill="url(#ug-ecg-large)" stroke="#df8397"/><path d="'+d+'" stroke="#171717" stroke-width="1.65" fill="none" stroke-linejoin="round"/><path d="M42 104 H48 V44 H78 V104 H84" fill="none" stroke="#171717" stroke-width="1.5"/><text x="88" y="57">1 mV</text>'+labels+'<text x="30" y="291">25 mm/s · 10 mm/mV</text><text x="930" y="291" text-anchor="end">6초 · 교육용 모의 파형</text></g></svg><figcaption style="font-size:13px;color:#18202a;padding:5px">'+caption+'</figcaption></figure>';
 }
-window.UGReports={init,open,close,list,ecg};init();
+function setZoom(value,translate){
+ const button=$("ug-report-zoom");
+ if(!button)return;
+ zoom=value;
+ modal.querySelector(".ug-report-scroll").classList.toggle("is-zoomed",zoom);
+ button.textContent=zoom?(translate?.("originalSize")??"원래 크기"):(translate?.("expand")??(shownReport.figureLabel?"영상 확대":"파형 확대"));
+ button.setAttribute("aria-expanded",String(zoom));
+}
+function checkpoint(){
+ if(!shownReport||modal.classList.contains("hidden"))return null;
+ return {report:shownReport,zoom,scroll:modal.querySelector(".ug-report-panel").scrollTop,
+  horizontal:modal.querySelector(".ug-report-scroll")?.scrollLeft??0};
+}
+function restore(saved,translate){
+ if(!saved?.report)return;
+ open(saved.report,translate);
+ setZoom(saved.zoom===true,translate);
+ modal.querySelector(".ug-report-panel").scrollTop=saved.scroll||0;
+ const figure=modal.querySelector(".ug-report-scroll");
+ if(figure)figure.scrollLeft=saved.horizontal||0;
+}
+window.UGReports={init,open,close,list,ecg,checkpoint,restore};init();
 })();

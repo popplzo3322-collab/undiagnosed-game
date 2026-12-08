@@ -10,7 +10,7 @@
     let completed;
 
     function reset(initial = {}) {
-      metrics = { apSpent: 0, testsOrdered: 0, turnsPlayed: 0 };
+      metrics = { apSpent: 0, testsOrdered: 0 };
       completed = false;
       state = { turn: 1, ap: apPerTurn, [testCounter]: 0, ...initial };
       return state;
@@ -51,7 +51,29 @@
       return true;
     }
 
-    return { reset, can, spend, advance, endActions, complete, summary: () => ({ ...metrics, turnsPlayed: state.turn }) };
+    function checkpoint() {
+      return completed ? null : structuredClone({ state, metrics });
+    }
+
+    function restore(saved) {
+      const next = saved?.state;
+      const stats = saved?.metrics;
+      const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+      if (!next || Array.isArray(next) ||
+          !within(next.turn, 1, turns) || !within(next.ap, 0, apPerTurn) ||
+          !within(next[testCounter], 0, testSlots) ||
+          (next.ended !== undefined && typeof next.ended !== "boolean") ||
+          !within(stats?.apSpent, 0, next.turn * apPerTurn) ||
+          !within(stats?.testsOrdered, 0, next.turn * testSlots) ||
+          (next.used !== undefined && next.used !== stats.apSpent)) return null;
+      const copy = structuredClone(saved);
+      state = copy.state;
+      metrics = { apSpent: copy.metrics.apSpent, testsOrdered: copy.metrics.testsOrdered };
+      completed = false;
+      return state;
+    }
+
+    return { reset, can, spend, advance, endActions, complete, checkpoint, restore, summary: () => ({ ...metrics, turnsPlayed: state.turn }) };
   }
 
   function isDue(turn, ready, force = false) {

@@ -4,8 +4,9 @@
   const find = id => document.getElementById(id);
   let language = UGProgress.read().settings.language;
   let translate = UGLocale.translator(language);
-  let game, data, library, tab, book, base;
+  let game, data, library, tab, book, base, run;
   let previousPhase;
+  let active = false;
 
   function labels() {
     document.documentElement.lang = language;
@@ -19,10 +20,12 @@
   }
 
   function step(command) {
+    if (!run.isCurrent()) { notice({ status: "stale" }); return; }
     // Preserve keyboard focus across list refreshes while the selected action remains visible.
     const focused = document.activeElement?.dataset.actionId;
     if (!game.perform(command)) return;
     render();
+    save();
     if (focused && game.snapshot().phase === "playing") {
       const buttons = [...find("actions").querySelectorAll("button")];
       const original = buttons.find(button => button.dataset.actionId === focused);
@@ -42,6 +45,7 @@
     tabs.replaceChildren(...categories.map(kind => UGUI.button(translate(kind), () => {
       tab = kind;
       actionList(state);
+      save();
       [...tabs.children][categories.indexOf(kind)].focus();
     }, { className: tab === kind ? "active" : "", pressed: tab === kind })));
     const status = new Map(game.availableActions().map(action => [action.id, action]));
@@ -77,6 +81,7 @@
     UGUI.referenceBook(find("book-tabs"), find("book"), entries, selected && translate(selected.label), key => {
       book = library.find(entry => translate(entry.label) === key).id;
       renderBook();
+      save();
     });
     find("reference").hidden = library.length === 0;
   }
@@ -179,6 +184,73 @@
     renderBook();
     renderDiagnosis();
     render();
+    if (!active) choices(run.inspect());
+  }
+
+  function notice(inspected) {
+    UGRuns.showNotice(find("notice"), inspected, translate);
+  }
+
+  function capture(checkpoint = game.checkpoint()) {
+    return checkpoint && { game: checkpoint, view: { tab, book },
+      answers: Object.fromEntries(new FormData(find("diagnosis-form"))),
+      report: UGReports.checkpoint() };
+  }
+
+  function save() {
+    const data = active && capture();
+    if (!data) return;
+    if (!run.save(data)) notice({ status: "stale" });
+    else if (UGProgress.isTemporary()) notice({ temporary: true });
+  }
+
+  function choices(inspected) {
+    find("resumeRun").hidden = inspected.status !== "ready";
+    notice(inspected);
+    find("run-choice").hidden = false;
+  }
+
+  function showGame(inspected) {
+    active = true;
+    find("run-choice").hidden = true;
+    find("restart").hidden = false;
+    find("play-area").hidden = false;
+    notice(inspected);
+    render();
+  }
+
+  function startNew(inspected) {
+    if (!UGRuns.allowNew(inspected.status, translate)) return;
+    UGReports.close();
+    find("diagnosis-form").reset();
+    tab = data.actions[0].kind;
+    book = library[0]?.id;
+    previousPhase = undefined;
+    if (!game.restart(checkpoint => run.begin(capture(checkpoint), inspected))) {
+      active = false;
+      find("play-area").hidden = true;
+      choices(run.inspect());
+      return;
+    }
+    showGame({ ...run.inspect(), status: inspected.status === "future" || inspected.status === "future-run" ? inspected.status : "ready" });
+    save();
+  }
+
+  function resume() {
+    const inspected = run.inspect();
+    if (inspected.status !== "ready") { choices(inspected); return; }
+    const saved = inspected.data;
+    if (!game.restore(saved.game)) { choices({ ...inspected, status: "damaged" }); return; }
+    if (data.actions.some(action => action.kind === saved.view?.tab)) tab = saved.view.tab;
+    if (library.some(item => item.id === saved.view?.book)) book = saved.view.book;
+    renderBook();
+    for (const field of find("diagnosis-form").elements) {
+      if (field.name && typeof saved.answers?.[field.name] === "string") field.value = saved.answers[field.name];
+    }
+    if (!run.begin(capture(), inspected)) { choices(run.inspect()); return; }
+    showGame(inspected);
+    if (saved.report) UGReports.restore(saved.report, translate);
+    save();
   }
 
   async function load() {
@@ -195,13 +267,12 @@
     if (data.id !== entry.id) throw new Error("Case id does not match the catalog");
     data.actions?.forEach(action => { if (action.report?.image) UGCatalog.asset(action.report.image, base); });
     const music = data.audio?.bgm && UGCatalog.asset(data.audio.bgm, base);
+    run = UGRuns.open(UGProgress, id, "json", data.revision);
     game = UGCaseData.createCase(data, {
-      onComplete: result => UGProgress.complete(id, result),
-      onSave: run => UGProgress.saveRun(id, run),
-      onCue: UGAudio.cue
+      onComplete: result => run.complete(result),
+      onCue: UGAudio.cue,
+      deferStart: true
     });
-    const saved = UGProgress.read().runs[id];
-    if (saved && !game.restore(saved)) UGProgress.saveRun(id, null);
     UGAudio.setTrack(music);
     library = data.reference ?? [];
     tab = data.actions[0].kind;
@@ -214,17 +285,23 @@
       }
     }, { capture: true });
     find("next").onclick = () => step({ type: "next" });
+    find("resumeRun").onclick = resume;
+    find("new-run").onclick = () => startNew(run.inspect());
     find("restart").onclick = () => {
-      UGReports.close();
-      find("diagnosis-form").reset();
-      game.restart();
-      render();
+      startNew(run.inspect());
       find("case-title").scrollIntoView({ block: "start" });
     };
-    find("notice").hidden = true;
+    for (const type of ["click", "change", "pagehide"]) root.addEventListener(type, save);
+    root.addEventListener("keydown", event => { if (event.key === "Escape") save(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+    root.addEventListener("storage", event => {
+      if (event.key && event.key !== "misdiagnosed.progress") return;
+      if (!active) choices(run.inspect());
+      else if (!run.isCurrent() && game.checkpoint()) notice({ status: "stale" });
+    });
     setLanguage(Object.hasOwn(data.translations, language) ? language : data.defaultLanguage);
-    find("restart").hidden = false;
-    find("play-area").hidden = false;
+    const inspected = run.inspect();
+    if (inspected.status === "empty") startNew(inspected);
   }
 
   load().catch(error => {

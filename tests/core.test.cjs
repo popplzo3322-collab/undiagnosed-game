@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const core = require("../engine/core.js");
+const runs = require("../engine/run.js");
 const { createStore, KEY } = require("../engine/progress.js");
 const { createCase, validateCase, registerExtension } = require("../engine/case-data.js");
 const sample = require("../cases/example/manifest.json");
@@ -69,7 +70,7 @@ test("case validation rejects bad references, costs and ambiguous endings", () =
   assert.throws(() => validateCase(broken), /vitals.label/);
 });
 
-test("declarative case gates failed commands, replays a run and records one completion", () => {
+test("declarative case gates failed commands, restores a run and records one completion", () => {
   const results = [];
   let saved;
   const callbacks = { onComplete: result => results.push(result), onSave: run => { saved = run; } };
@@ -158,7 +159,7 @@ test("progress persists across reloads, deduplicates findings, and leaves other 
 });
 
 test("unavailable storage works in memory and a future save is protected", () => {
-  const future = '{ "version": 2 }';
+  const future = '{ "version": 3 }';
   const device = storage({ [KEY]: future });
   const store = createStore(device);
   assert.equal(store.read().readOnly, true);
@@ -208,9 +209,115 @@ test("resuming the declarative example preserves the final decision and statisti
     const before = createCase(sample, { onSave: run => { checkpoint = run; } });
     for (const command of commands.slice(0, index)) assert.equal(before.perform(command), true);
     const after = createCase(sample, { onComplete: result => { resumedResult = result; } });
-    assert.equal(after.restore(JSON.parse(JSON.stringify(checkpoint))), true);
+    assert.equal(after.restore(runs.unpack(runs.pack(checkpoint))), true);
     assert.deepEqual(after.snapshot(), before.snapshot());
     for (const command of commands.slice(index)) assert.equal(after.perform(command), true);
     assert.deepEqual(resumedResult, normalResult);
   }
+});
+
+test("checkpoints preserve sets, pending report data and AP counters without rerunning actions", () => {
+  const original = core.createSession({ apPerTurn: 6, testCounter: "testCount" });
+  const state = original.reset({ used: 0, verified: new Set([1]), pending: [{ due: 3, answer: undefined }] });
+  original.spend(2, 1);
+  original.advance();
+  original.spend(1);
+  original.endActions();
+  const resumed = core.createSession({ apPerTurn: 6, testCounter: "testCount" });
+  const saved = original.checkpoint();
+  assert.deepEqual(resumed.restore(runs.unpack(runs.pack(saved))), state);
+  assert.notEqual(resumed.restore(saved), state);
+  assert.deepEqual(resumed.checkpoint(), saved);
+  assert.equal(resumed.can(0), false);
+  assert.equal(resumed.restore({ ...saved, state: { ...state, ap: 7 } }), null);
+  assert.deepEqual(resumed.checkpoint(), saved);
+});
+
+test("takeover and completion reject stale checkpoints without double-counting", () => {
+  const device = storage();
+  const first = runs.open(createStore(device), "case-001", "legacy", 1);
+  const second = runs.open(createStore(device), "case-001", "legacy", 1);
+  assert.equal(first.begin({ game: { ap: 4 } }), true);
+  assert.equal(first.save({ game: { ap: 0 } }, ["emergency-response"]), true);
+  const saved = second.inspect();
+  assert.equal(saved.data.game.ap, 0);
+  assert.equal(second.begin(saved.data, saved), true);
+  assert.equal(first.save({ game: { ap: 4 } }), false);
+  const result = { ending: "D", clear: false, achievements: ["emergency-response"], apSpent: 4, testsOrdered: 0, turnsPlayed: 1 };
+  assert.equal(first.complete(result), false);
+  assert.equal(second.complete(result), true);
+  assert.equal(second.complete(result), false);
+  assert.equal(first.save({ game: { ap: 3 } }), false);
+  const progress = createStore(device).read();
+  assert.deepEqual(progress.runs, {});
+  assert.deepEqual(progress.cases["case-001"], {
+    lastEnding: "D", plays: 1, clears: 0, apSpent: 4, testsOrdered: 0, turnsPlayed: 1,
+    endings: ["D"], achievements: ["emergency-response"]
+  });
+});
+
+test("corrupt primary saves and bad payloads recover from the latest backup", () => {
+  const device = storage();
+  const store = createStore(device);
+  const run = runs.open(store, "case-003", "legacy", 1);
+  const checkpoint = { game: { ap: 2, alive: new Set(["human", "dog"]) } };
+  run.begin(checkpoint);
+  store.settings({ bgmVolume: 0.15 });
+  const original = device.getItem(KEY);
+  device.setItem(KEY, "{broken");
+  assert.equal(store.read().recovered, true);
+  assert.equal(store.read().settings.bgmVolume, 0.15);
+  let inspected = run.inspect();
+  assert.deepEqual(inspected.data, checkpoint);
+  assert.equal(run.begin(inspected.data, inspected), true);
+  const damaged = JSON.parse(device.getItem(KEY));
+  damaged.runs["case-003"].payload = "{}";
+  device.setItem(KEY, JSON.stringify(damaged));
+  inspected = run.inspect();
+  assert.equal(inspected.status, "ready");
+  assert.equal(inspected.recovered, true);
+  assert.deepEqual(inspected.data, checkpoint);
+  device.setItem(KEY, original);
+  assert.equal(run.inspect().status, "ready");
+});
+
+test("older JSON command saves migrate and future versions stay intact", () => {
+  const old = { revision: sample.revision, commands: [{ type: "act", id: "ask" }, { type: "act", id: "rest" }] };
+  const completed = { plays: 1, clears: 1, endings: ["A"], achievements: [], lastEnding: "A",
+    apSpent: 11, testsOrdered: 3, turnsPlayed: 4 };
+  const fromV1 = { version: 1, runs: { [sample.id]: old }, cases: { "case-001": completed } };
+  const device = storage({ [KEY]: JSON.stringify(fromV1) });
+  const store = createStore(device);
+  const reader = runs.open(store, sample.id, "json", sample.revision);
+  const saved = reader.inspect();
+  const game = createCase(sample, { deferStart: true });
+  assert.equal(game.restore(saved.data.game), true);
+  assert.ok(game.snapshot().actions.rest);
+  assert.equal(reader.begin({ game: game.checkpoint() }, saved), true);
+  assert.equal(reader.inspect().saved.format, 1);
+  assert.equal(reader.inspect().data.game.commands, undefined);
+  const migrated = JSON.parse(device.getItem(KEY));
+  assert.equal(migrated.version, 2);
+  assert.deepEqual(migrated.cases, fromV1.cases);
+  const future = { format: 20 };
+  store.saveRun(sample.id, future);
+  assert.equal(reader.inspect().status, "future-run");
+  reader.begin({ game: game.checkpoint() });
+  reader.save({ game: game.checkpoint() });
+  reader.complete({ ending: "recovered" });
+  assert.deepEqual(store.read().runs[sample.id], future);
+});
+
+test("a new JSON checkpoint restores without dispatching extension or start events", () => {
+  let calls = 0;
+  registerExtension("save-test-plugin", { onEvent() { calls++; } });
+  const data = { ...sample, extensions: ["save-test-plugin"] };
+  const first = createCase(data);
+  first.perform({ type: "act", id: "ask" });
+  const checkpoint = first.checkpoint();
+  const beforeRestore = calls;
+  const after = createCase(data, { deferStart: true });
+  assert.equal(after.restore(checkpoint), true);
+  assert.equal(calls, beforeRestore);
+  assert.deepEqual(after.checkpoint(), checkpoint);
 });

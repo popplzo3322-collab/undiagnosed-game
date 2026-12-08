@@ -136,3 +136,11 @@ $("journal").innerHTML=g.logs.slice(0,22).map(x=>"<div class='entry'><small>"+es
 $("next").disabled=g.ended;$("next").textContent=g.turn===4?(g.pending.length?"검사 결과 확인 →":"진료 종료 · 추리 보고 →"):"턴 종료 →";actions();renderBook();}
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");window.scrollTo(0,0);};
 $("reset").onclick=reset;$("next").onclick=next;$("submit").onclick=showEnd;reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, book }),
+  setView: view => { tab = view.tab; book = view.book; }
+});

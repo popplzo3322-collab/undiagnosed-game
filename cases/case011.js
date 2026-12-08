@@ -106,3 +106,11 @@ function render(){
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; }
+});

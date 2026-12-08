@@ -63,3 +63,11 @@ $("speech").textContent=dead?"소생술 종료.":g.criticalEnd?"응급 전문팀
 const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+TIMES[v.turn-1]+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
 const ev=[...g.h].map(i=>H[i].title).concat(g.album?["가족 식사 기록"]:[],g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});if(!g.labs.length)box.textContent="아직 검사 결과가 없습니다.";$("reopenChannel").classList.toggle("hidden",!g.album);$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
 $("reopenChannel").onclick=openAlbum;$("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; }
+});

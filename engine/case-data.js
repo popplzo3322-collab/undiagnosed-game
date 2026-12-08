@@ -197,14 +197,13 @@
     extensions.set(id, extension);
   }
 
-  function createCase(source, { onComplete, onSave, onCue } = {}) {
+  function createCase(source, { onComplete, onSave, onCue, deferStart = false } = {}) {
     const data = validateCase(structuredClone(source));
     const rules = { turns: 4, apPerTurn: 4, testSlots: 2, wasteBudget: 16, ...data.rules };
     const plugins = (data.extensions ?? []).map(id => extensions.get(id));
     const actions = new Map(data.actions.map(action => [action.id, action]));
     const session = CORE.createSession({ ...rules, onComplete: result => { if (!replaying) onComplete?.(result); } });
     let state;
-    let commands;
     let replaying = false;
 
     function cue(id) {
@@ -312,13 +311,12 @@
       return true;
     }
 
-    function reset() {
-      commands = [];
+    function reset(start = true) {
       state = session.reset({
         phase: "playing", patient: structuredClone(data.patient.state), actions: {}, reports: [],
         journal: [], fired: [], answers: {}, wastedAp: 0, ending: null, achievements: []
       });
-      dispatch("start");
+      if (start) dispatch("start");
     }
 
     function run(command) {
@@ -326,16 +324,32 @@
       const accepted = command.type === "next" ? next() :
         command.type === "act" ? act(command.id) :
         command.type === "submit" && submit(command.answers);
-      if (accepted) commands.push(structuredClone(command));
       return accepted;
     }
 
+    function checkpoint() {
+      const saved = session.checkpoint();
+      return saved && { revision: data.revision, session: saved };
+    }
+
     function save() {
-      if (!replaying && state.phase !== "finished") onSave?.({ revision: data.revision, commands: structuredClone(commands) });
+      if (!replaying && state.phase !== "finished") onSave?.(checkpoint());
     }
 
     function restore(saved) {
-      if (saved?.revision !== data.revision || !Array.isArray(saved.commands)) return false;
+      if (saved?.revision !== data.revision) return false;
+      if (saved.session) {
+        const next = saved.session.state;
+        if (!["playing", "diagnosis"].includes(next?.phase) || Boolean(next.ended) !== (next.phase === "diagnosis") ||
+            ![next.patient, next.actions, next.answers].every(isRecord) ||
+            ![next.reports, next.journal, next.fired, next.achievements].every(Array.isArray)) return false;
+        const restored = session.restore(saved.session);
+        if (!restored) return false;
+        state = restored;
+        return true;
+      }
+      if (!Array.isArray(saved.commands)) return false;
+      // Version 1 originally saved accepted commands. Upgrade the next time this run is saved.
       replaying = true;
       try {
         reset();
@@ -349,13 +363,19 @@
 
     // Loading an intro never writes progress. The page calls restart when the player starts over.
     replaying = true;
-    reset();
+    reset(!deferStart);
     replaying = false;
     const spareAp = data.difficulty && rules.apPerTurn * rules.turns - data.difficulty.referenceAp;
     const difficulty = data.difficulty && { spareAp, meetsWasteBenchmark: spareAp >= rules.wasteBudget };
     return {
-      rules, difficulty, restore,
-      restart() { reset(); save(); },
+      rules, difficulty, restore, checkpoint,
+      restart(prepare) {
+        reset(false);
+        if (prepare && !prepare(checkpoint())) return false;
+        dispatch("start");
+        save();
+        return true;
+      },
       perform(command) { const accepted = run(command); if (accepted) save(); return accepted; },
       snapshot() {
         const copy = structuredClone(state);

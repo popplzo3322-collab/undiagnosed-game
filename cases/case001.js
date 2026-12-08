@@ -63,10 +63,9 @@ function canEmergency(id){
   return canAct(2,'emergency') && !(id==='EPI'&&g.shockEpi) && !(id==='FLUID'&&g.shockFluids);
 }
 function emergency(id){if(!canEmergency(id))return;gameplay.spend(2);if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
-UGProgress.unlockAchievement("case-001","emergency-response");
 respondNow({title:"응급처치 후 안정화",tag:"응급처치 후",quote:"“하아… 조금은 숨을 쉴 수 있어요. 그런데 배는 여전히 아파요.”",temp:"37.9°C",bp:"106/68",hr:"112",spo:"96%",rr:"21",note:"호흡 및 순환 상태가 부분적으로 안정되고 있습니다. 초기 내원 원인에 대한 평가는 여전히 필요합니다."});
 log('P-04 · 다시 돌아온 호흡','“하아… 선생님, 아까는 정말 숨이 안 쉬어졌어요.”\n\n환자의 호흡과 혈압이 점차 안정되고 있습니다. 다만 입원하게 된 최초 증상은 여전히 남아 있습니다.','good');}
-render();}
+render();gameplay.checkpointRun();}
 function nextTurn(){if(g.ended)return;g.currentResponse=null;if(g.shock){if(g.turn===4){finish();return;}gameplay.advance();log('응급 처치가 우선입니다','새 턴이 시작됐습니다. 이 턴에서는 급성 호흡곤란·저혈압에 대한 처치가 필요합니다.','alert');render();return;}if(g.turn>=4){finish();return;}gameplay.advance();log(`${g.turn}턴 시작`,`현재 상태 카드 ${patient().code}를 공개했습니다. 환자에게 필요한 문진·검사·치료를 계속하십시오.`,'neutral');render();}
 function finish(){gameplay.endActions();let kind='',title='',body='';if(g.shock||g.usedPen&&!g.shockResolved){kind='D';title='치료실의 마지막 경고';body='환자의 호흡과 혈압이 갑자기 나빠졌습니다. 응급 처치가 이어졌지만 끝내 상태를 회복하지 못했습니다.\n\n보호자는 진료실 문이 다시 열리기를 기다립니다. 의무기록은 그날 밤에서 멈춰 있습니다.';}else if(g.sourceTurn&&g.abxTurn){kind=g.sourceTurn<=2&&g.abxTurn<=2&&g.heard.has('H-03')&&g.seen.has('LAB-01')&&(g.seen.has('LAB-02')||g.seen.has('LAB-03'))?'A':'A2';title=kind==='A'?'잊지 못할 식사':'늦었지만 이어진 치료';body=kind==='A'?'환자는 적절한 초기 치료와 감염원 통제 이후 서서히 회복했습니다. 3주 뒤 외래에서 환자는 말합니다.\n\n“제가 먹었던 음식이 이렇게 중요한 줄은 몰랐어요.”':'원인 병변을 확인하고 치료를 이어갔지만, 초기 대응 또는 감염·장기기능에 대한 평가가 충분하지 않았습니다. 추가 확인과 경과 관찰을 이어갑니다.\n\n“조금만 더 늦었으면 어떻게 됐을까요?”';}else if(g.sourceTurn){kind='C';title='찾아냈지만 끝나지 않은 치료';body='검사와 처치가 시작됐지만 필요한 치료를 모두 마치지는 못했습니다.\n\n환자는 추가 치료와 관찰을 위해 입원합니다. 의료진은 앞으로의 경과를 조심스럽게 지켜봅니다.';}else if(g.abxTurn){kind='B';title='사라지지 않은 통증';body='치료 이후 한때 발열과 복통이 줄었습니다. 그러나 환자의 불편감은 완전히 사라지지 않았습니다.\n\n며칠 뒤 다시 찾아온 통증으로 환자는 병원에 돌아옵니다. 보호자는 처음과 똑같은 질문을 건넵니다.\n\n“이번에는 괜찮아질 수 있을까요?”';}else{kind='D';title='끝내 닿지 못한 진실';body='환자의 순환 상태는 점점 악화되어 집중치료가 필요해졌습니다. 끝내 환자는 다시 눈을 뜨지 못했습니다.\n\n가족은 아직 답을 찾지 못한 질문을 안고 병원을 나섭니다.';}
 const rescued=kind==="A";window.UGSFX?.ending(rescued?"A":"B");
@@ -107,3 +106,12 @@ if(new URLSearchParams(location.search).has('case1')){document.getElementById('w
 document.getElementById('startCase').onclick=()=>{window.UGSFX?.begin();document.getElementById('introScreen').classList.add('hidden');document.body.classList.remove('intro-open');window.scrollTo(0,0);};
 document.getElementById('endTurn').onclick=nextTurn;document.getElementById('reset').onclick=reset;reset();
 if(new URLSearchParams(location.search).has('cases'))showAllCases();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; },
+  getAchievements: () => g.shockResolved ? ["emergency-response"] : []
+});

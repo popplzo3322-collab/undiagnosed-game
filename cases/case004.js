@@ -102,3 +102,11 @@ $("reset").onclick=reset;$("next").onclick=next;$("submit").onclick=end;
 $("closeReport").onclick=function(){$("labmodal").classList.add("hidden");};$("labmodal").onclick=function(e){if(e.target===$("labmodal"))$("labmodal").classList.add("hidden");};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("labmodal").classList.add("hidden");});
 reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, book }),
+  setView: view => { tab = view.tab; book = view.book; }
+});

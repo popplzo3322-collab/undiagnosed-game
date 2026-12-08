@@ -106,6 +106,7 @@ async function demo(browser) {
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await page.reload();
     await page.getByRole("heading", { name: "A Short Break" }).waitFor();
+    await page.locator("#resumeRun").click();
     assert.equal(await page.locator("#ap").textContent(), "2 AP");
     assert.equal(await page.locator("#turn").textContent(), "2 / 4");
     await next();

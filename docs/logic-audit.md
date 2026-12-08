@@ -1,5 +1,7 @@
 # Case 01–20 논리 수정 및 도달 가능성 검수
 
+이 문서는 저장 기능을 연결하기 전 기준을 기록한다. 이후의 구현과 재개 검증은 [진행 중 저장·재개](save-resume.md)에 있다.
+
 비교 기준은 수정 전 개발본 [`9c5bad6`](https://github.com/popplzo3322-collab/undiagnosed-game/tree/9c5bad6af6c3f364c35f5bf28ca50be26cbc0972)과 V2 음향을 포함한 원본 [`407e07d`](https://github.com/popplzo3322-collab/undiagnosed-game/tree/407e07d452580e15636cf203c4b3d9c50e4961f5)이다. 변경 사항은 개발 브랜치 기준이다. 기존 AP 한도·행동 비용·턴·검사 일정과 최적 엔딩 조건을 유지했다. [20개 증례 순서도 및 수정 전후 비교](case-flowcharts.md)
 
 ## 발견 사항과 재현 경로

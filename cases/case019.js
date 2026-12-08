@@ -66,3 +66,11 @@ const vit=v?["36.7°C","132/82 mmHg","88 bpm","기계환기","98% (보조)","E4 
 const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+esc(v.time)+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
 const ev=[...g.h].map(k=>{const [s,i]=k.split(":").map(Number);return NAMES[s]+" · "+H[i].title;}).concat(g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");const box=$("reports");box.innerHTML="";g.labs.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);});if(!g.labs.length)box.textContent="아직 확보한 검사 및 의무기록이 없습니다.";$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 →";$("next").disabled=g.ended;renderActions();renderBook();}
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab, speaker }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; speaker = view.speaker; }
+});

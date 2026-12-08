@@ -2,9 +2,11 @@
   "use strict";
 
   const KEY = "misdiagnosed.progress";
-  const VERSION = 1;
+  const BACKUP_KEY = KEY + ".backup";
+  const VERSION = 2;
   const defaults = { language: "ko", bgmVolume: 0.35, sfxVolume: 1, sfxEnabled: true };
   const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
+  const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
   function createStore(storage) {
     let fallback;
@@ -13,29 +15,48 @@
       catch { return null; }
     }
 
-    function read() {
-      const raw = readStorage(KEY);
-      if (fallback && (!raw || raw === fallback.previous)) return fallback.data;
-      const fresh = { version: VERSION, settings: { ...defaults, sfxEnabled: readStorage("ug-sfx") !== "off" }, cases: {}, runs: {} };
-      if (!raw) return fresh;
+    function parse(raw) {
+      if (!raw) return null;
       try {
         const data = JSON.parse(raw);
-        if (data?.version > VERSION) return { ...fresh, readOnly: true };
-        if (data?.version === VERSION) {
-          return { ...fresh, ...data, settings: { ...fresh.settings, ...data.settings }, cases: data.cases ?? {}, runs: data.runs ?? {} };
-        }
-      } catch { /* A malformed local save can be replaced by the next successful write. */ }
-      return fresh;
+        if (data?.version > VERSION) return { readOnly: true };
+        if ([1, VERSION].includes(data?.version) && [data.settings, data.cases, data.runs]
+          .every(value => value == null || isRecord(value)) &&
+          Object.values(data.cases ?? {}).every(entry => isRecord(entry) &&
+            ["plays", "clears", "apSpent", "testsOrdered", "turnsPlayed"].every(key => Number.isInteger(entry[key]) && entry[key] >= 0) &&
+            Array.isArray(entry.endings) && Array.isArray(entry.achievements))) return data;
+      } catch { /* Try the backup before starting with an empty record. */ }
+      return null;
+    }
+
+    function read() {
+      const raw = readStorage(KEY);
+      const fresh = { version: VERSION, settings: { ...defaults, sfxEnabled: readStorage("ug-sfx") !== "off" }, cases: {}, runs: {} };
+      const primary = parse(raw);
+      if (primary?.readOnly) return { ...fresh, readOnly: true };
+      if (fallback && raw === fallback.previous) return { ...fallback.data, temporary: true };
+      const backup = !primary ? parse(readStorage(BACKUP_KEY)) : null;
+      if (backup?.readOnly) return { ...fresh, readOnly: true };
+      const data = primary ?? backup;
+      if (!data) return raw ? { ...fresh, damaged: true } : fresh;
+      return { ...fresh, settings: { ...fresh.settings, ...data.settings }, cases: data.cases ?? {}, runs: data.runs ?? {},
+        ...(backup && { recovered: true }) };
     }
 
     function update(change) {
       const data = read();
       if (data.readOnly) return false;
-      change(data);
+      if (change(data) === false) return false;
+      delete data.recovered;
+      delete data.damaged;
+      delete data.temporary;
       try {
         if (!storage) throw new Error("Storage unavailable");
-        storage.setItem(KEY, JSON.stringify(data));
+        const raw = JSON.stringify(data);
+        storage.setItem(KEY, raw);
         fallback = undefined;
+        try { storage.setItem(BACKUP_KEY, raw); }
+        catch { /* The primary write already succeeded. */ }
       } catch {
         fallback = { previous: readStorage(KEY), data };
       }
@@ -59,9 +80,10 @@
       });
     }
 
-    function complete(caseId, result) {
+    function complete(caseId, result, expectedRun) {
       if (!idPattern.test(caseId) || !idPattern.test(result.ending)) return false;
       return update(data => {
+        if (expectedRun !== undefined && data.runs[caseId]?.stamp !== expectedRun) return false;
         const entry = caseEntry(data, caseId);
         entry.plays++;
         if (result.clear) entry.clears++;
@@ -85,26 +107,38 @@
       });
     }
 
-    function saveRun(id, run) {
+    function saveRun(id, run, expected, achievements = []) {
       if (!idPattern.test(id)) return false;
       return update(data => {
+        // Versioned checkpoints have a unique stamp. Match an old unwrapped save by content during upgrade.
+        const existing = data.runs[id] ?? null;
+        if (expected?.stamp ? existing?.stamp !== expected.stamp :
+          expected !== undefined && JSON.stringify(existing) !== JSON.stringify(expected)) return false;
         if (run === null) delete data.runs[id];
         else Object.defineProperty(data.runs, id, { value: run, configurable: true, enumerable: true, writable: true });
+        if (achievements.length) {
+          const entry = caseEntry(data, id);
+          entry.achievements = [...new Set([...entry.achievements, ...achievements])];
+        }
       });
     }
 
-    return { read: () => structuredClone(read()), complete, unlockAchievement, settings, saveRun };
+    function backupRun(id, stamp) {
+      const previous = parse(readStorage(BACKUP_KEY))?.runs?.[id];
+      return stamp && previous?.stamp === stamp ? previous : null;
+    }
+
+    return {
+      read: () => structuredClone(read()),
+      isTemporary: () => Boolean(fallback),
+      complete, unlockAchievement, settings, saveRun, backupRun
+    };
   }
 
-  if (typeof module === "object" && module.exports) module.exports = { createStore, KEY };
+  if (typeof module === "object" && module.exports) module.exports = { createStore, KEY, BACKUP_KEY };
   else {
     let storage;
     try { storage = root.localStorage; } catch { /* Storage may be disabled. */ }
     root.UGProgress = createStore(storage);
-    root.UGGame = {
-      openCase(id, rules) {
-        return root.UGCore.createSession({ ...rules, onComplete: result => root.UGProgress.complete(id, result) });
-      }
-    };
   }
 })(globalThis);

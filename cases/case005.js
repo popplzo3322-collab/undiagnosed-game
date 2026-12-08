@@ -177,3 +177,11 @@ $("closeReport").onclick=()=>{$("labmodal").classList.add("hidden")};
 $("labmodal").onclick=e=>{if(e.target===$("labmodal"))$("labmodal").classList.add("hidden")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("labmodal").classList.add("hidden")});
 reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; }
+});

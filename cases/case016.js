@@ -6,7 +6,7 @@ const gameplay = UGGame.openCase("case-016");
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
 
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let g,tab="history",bookTab="활력징후",vi=0,vt=0,playing=false,timer=null,videoOpened=false,oldOverflow="",previousFocus=null;
+let g,tab="history",bookTab="활력징후",vi=0,vt=0,playing=false,timer=null,videoOpened=false,oldOverflow="",previousFocus=null,journalCount=0;
 function reset(){closeVideo();vi=0;vt=0;UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new Set(),t:{},labs:[],logs:[],viewed:new Set(),channel:false,ended:false,submitted:false,outcome:null,latest:"",harm:false});tab="history";bookTab="활력징후";for(const k of ["ending","diagnosisForm","final"])$(k).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","손떨림과 감각 이상을 호소합니다. 활력징후는 안정적입니다.");render();}
 function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
@@ -15,12 +15,12 @@ function done(key){return g.labs.some(r=>r.key===key&&r.status==="done")}
 function historyVisible(i){return !!H[i]&&(i!==9||g.viewed.has(5))}
 function history(i){const h=H[i],cost=h?.cost??1;if(!h||!historyVisible(i)||!can(cost)||g.h.has(i))return;spend(cost);g.h.add(i);g.latest="의료진: "+h.q+"\n"+(i===10?"배우자":"김태성")+": "+h.a;log("문진 · "+h.title,g.latest);render();}
 function unlockChannel(){if(!g.h.has(2)||g.channel||!can(1))return;spend(1);g.channel=true;log("영상 채널 열람","환자의 동의를 얻어 공개 영상 기록을 열람합니다.");render();openVideo();}
-function markViewed(){if(!g.channel||g.viewed.has(vi))return;g.viewed.add(vi);if(vi===5)log("영상 기록 · 식사 장면","과거 영상의 식사 및 보관 식품에 대한 추가 문진이 가능합니다.");renderActions();renderEvidence();}
+function markViewed(){if(!g.channel||g.viewed.has(vi))return;g.viewed.add(vi);if(vi===5)log("영상 기록 · 식사 장면","과거 영상의 식사 및 보관 식품에 대한 추가 문진이 가능합니다.");renderActions();renderEvidence();gameplay.checkpointRun();}
 function pauseVideo(){playing=false;if(timer!==null){clearInterval(timer);timer=null;}if($("videoPlay"))$("videoPlay").textContent="▶ 재생";}
 function closeVideo(){pauseVideo();if(!videoOpened)return;videoOpened=false;$("videoModal").classList.add("hidden");document.body.style.overflow=oldOverflow;previousFocus?.focus?.({preventScroll:true});}
 function openVideo(){if(!g.channel)return;UGReports.close();if(!videoOpened){videoOpened=true;oldOverflow=document.body.style.overflow;previousFocus=document.activeElement;document.body.style.overflow="hidden";$("videoModal").classList.remove("hidden");selectVideo(vi);$("videoClose").focus?.();}}
 function selectVideo(i){if(!g.channel||!V[i])return;pauseVideo();vi=i;vt=0;const v=V[i];$("videoTitle").textContent=v.title;$("videoMeta").textContent=v.date+" · 조회수 "+v.views+"회";$("videoComments").innerHTML=v.comments.map(c=>'<div class="comment">'+esc(c)+'</div>').join("");$("videoList").innerHTML="";V.forEach((x,j)=>{const b=document.createElement("button");b.type="button";b.className="video-item"+(i===j?" active":"");b.textContent="▶ "+x.title+" · "+x.date;b.onclick=()=>selectVideo(j);$("videoList").appendChild(b);});$("videoSeek").max=String(v.duration);paintVideo();}
-function seekVideo(t){vt=Math.max(0,Math.min(V[vi].duration,Number(t)||0));if(vt>=V[vi].duration)pauseVideo();paintVideo();if(vt>=V[vi].scenes.at(-1)[0])markViewed();}
+function seekVideo(t){const second=Math.floor(vt);vt=Math.max(0,Math.min(V[vi].duration,Number(t)||0));if(vt>=V[vi].duration)pauseVideo();paintVideo();if(vt>=V[vi].scenes.at(-1)[0])markViewed();if(Math.floor(vt)!==second)gameplay.checkpointRun();}
 function toggleVideo(){if(!videoOpened)return;if(playing){pauseVideo();return;}if(vt>=V[vi].duration)vt=0;playing=true;$("videoPlay").textContent="Ⅱ 정지";timer=setInterval(()=>seekVideo(vt+0.2),200);}
 function paintVideo(){const v=V[vi],t=vt,scene=v.scenes.filter(a=>a[0]<=t).at(-1)||v.scenes[0];$("videoCaption").textContent=scene[1];$("videoSeek").value=String(t);$("videoTime").textContent=Math.floor(t)+"초 / "+v.duration+"초";$("videoStage").innerHTML=illustrate(v.kind,t);}
 function illustrate(kind,t){
@@ -80,11 +80,31 @@ if(tab==="test")X.forEach((x,i)=>{if(testVisible(x))a.appendChild(actionButton(x
 if(tab==="therapy")T.forEach((t,i)=>{if(treatmentVisible(t))a.appendChild(actionButton(t.title,t.desc,t.cost,!can(t.cost)||!!g.t[t.key],()=>treat(i)));});}
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function renderEvidence(){const ev=[...g.h].map(i=>H[i].title).concat(g.channel?["공개 영상 채널"]:[],[...g.viewed].map(i=>"영상 · "+V[i].date),g.labs.filter(r=>r.status==="done").map(r=>r.title));$("evidence").innerHTML=(ev.length?ev:["아직 획득한 정보가 없습니다."]).map(v=>"<span>"+esc(v)+"</span>").join("");}
+function renderJournal(count = g.logs.length) {
+  journalCount = Math.max(0, Math.min(g.logs.length, count));
+  $("journal").innerHTML=g.logs.slice(g.logs.length - journalCount).map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+TIMES[v.turn-1]+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");
+}
 function render(){const state=g.harm?"신경학적 악화":g.turn===4?(g.t.stop&&g.t.stop<=3?"추적 진료 · 증상 일부 지속":"추적 진료 · 기능 저하"):"신경학적 평가";
 $("turn").textContent=g.turn+" / 4 · "+TIMES[g.turn-1];$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";for(const [id,n] of [["turnTrack",g.turn],["apTrack",g.ap]])$(id).innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<n?"on":"")+'"></span>').join("");$("status").textContent=g.ended?"진료 종료":state;$("stateDesc").textContent="외래 · 추적 관리";$("statecode").textContent="S"+g.turn+" · "+TIMES[g.turn-1];$("statetitle").textContent=state;$("speech").textContent=g.harm?"손떨림과 균형 장애가 악화되었습니다.":g.turn===4?(g.t.stop&&g.t.stop<=3?"손끝은 아직 저리지만 일상에서 조금씩 나아지고 있어요.":"집에서도 자꾸 넘어질 뻔해요. 촬영을 계속하기 어려워요."):"손이 뜻대로 안 움직이고 손끝이 저려요. 요즘 좀 피곤한가 봐요.";$("statehint").textContent="활력징후는 안정적입니다. 급성 사망 카운트다운 대신 장기 기능 변화와 노출 이력을 평가합니다.";window.UGSFX?.observe(g.turn,76,g.ended);
 $("vitals").innerHTML=[["체온","36.6°C"],["혈압","128/82 mmHg"],["심박수","76 bpm"],["호흡수","16/min"],["SpO₂","99%"],["GCS","15/15"]].map(v=>'<div><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join("");
-const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");$("journal").innerHTML=g.logs.map(v=>'<div class="entry '+(v.tone==="alert"?"alert":"")+'"><small>'+v.turn+'턴 · '+TIMES[v.turn-1]+'</small><strong>'+esc(v.title)+'</strong><p>'+esc(v.body)+'</p></div>').join("");renderEvidence();const box=$("reports");box.innerHTML="";for(let i=0;i<g.labs.length;i++){const r=g.labs[i],b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);}if(!g.labs.length)box.textContent="아직 검사하거나 열람한 기록이 없습니다.";$("reopenChannel").classList.toggle("hidden",!g.channel);$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 · "+TIMES[g.turn]+" →";$("next").disabled=g.ended;renderActions();renderBook();}
+const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTML=(tr.length?tr:["기록된 처치 없음"]).map(v=>"<span>"+esc(v)+"</span>").join("");renderJournal();renderEvidence();const box=$("reports");box.innerHTML="";for(let i=0;i<g.labs.length;i++){const r=g.labs[i],b=document.createElement("button");b.type="button";b.textContent=(r.status==="pending"?"검사 대기 · ":"")+r.title+" · "+r.taken+"턴";b.onclick=()=>openReport(i);box.appendChild(b);}if(!g.labs.length)box.textContent="아직 검사하거나 열람한 기록이 없습니다.";$("reopenChannel").classList.toggle("hidden",!g.channel);$("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 턴 · "+TIMES[g.turn]+" →";$("next").disabled=g.ended;renderActions();renderBook();}
 $("videoClose").onclick=closeVideo;$("videoPlay").onclick=toggleVideo;$("videoBack").onclick=()=>seekVideo(vt-5);$("videoForward").onclick=()=>seekVideo(vt+5);$("videoSeek").oninput=()=>seekVideo($("videoSeek").value);$("reopenChannel").onclick=openVideo;document.addEventListener("keydown",e=>{if(videoOpened&&e.key==="Escape"){e.preventDefault();closeVideo();}});
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab, vi, vt, videoOpened, journalCount }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; },
+  restoreExtra(view) {
+    if (Number.isInteger(view.journalCount)) renderJournal(view.journalCount);
+    if (!g.channel || !V[view.vi]) return;
+    vi = view.vi;
+    if (view.videoOpened) openVideo();
+    vt = Math.max(0, Math.min(V[vi].duration, Number(view.vt) || 0));
+    if (view.videoOpened) paintVideo();
+  }
+});

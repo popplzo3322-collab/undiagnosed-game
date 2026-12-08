@@ -18,6 +18,12 @@
       pending: "검사 진행 중", preliminary: "중간 보고", done: "결과 보고 완료",
       reportItem: "검사항목", reportValue: "결과", reportRange: "참고치 / 판독",
       noReports: "아직 검사한 항목이 없습니다.", figure: "영상", zoomHelp: "확대 후 좌우 이동 가능",
+      resumeRun: "이어하기", newRun: "새로 시작하기", replaceRun: "이 증례의 진행 기록을 지우고 새로 시작할까요?",
+      damagedRun: "진행 기록이 손상되었습니다. 새 진료를 시작할 수 있습니다.",
+      incompatibleRun: "현재 증례 버전에서 이 진행 기록을 읽을 수 없습니다.",
+      recoveredRun: "백업에서 저장 기록을 복구했습니다.",
+      temporaryRun: "저장 공간을 사용할 수 없습니다. 이 탭을 닫으면 새 진행 내용은 사라집니다.",
+      staleRun: "다른 탭에서 이 증례의 진행 기록이 변경되었습니다. 화면을 다시 열어 이어가세요.",
       expand: "확대", originalSize: "원래 크기", saveVersion: "이 저장 데이터는 더 최신 버전에서 작성되었습니다."
     },
     en: {

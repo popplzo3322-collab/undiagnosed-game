@@ -100,3 +100,11 @@ $("next").textContent=g.turn===4?"진료 종료 · 최종 소견 →":"다음 �
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0)};
 $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;
 reset();
+
+gameplay.connect({
+  useState: state => { g = state; },
+  render,
+  renderBook,
+  getView: () => ({ tab, bookTab, selected }),
+  setView: view => { tab = view.tab; bookTab = view.bookTab; selected = view.selected; }
+});
