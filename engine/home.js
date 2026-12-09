@@ -79,6 +79,7 @@
 
     render();
     new MutationObserver(showReveals).observe(screen, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("pageshow", event => { if (event.persisted) render(); });
     window.addEventListener("case-progress-changed", render);
     window.addEventListener("storage", event => { if (event.key === "misdiagnosed.progress" || event.key === null) render(); });
   }).catch(() => {

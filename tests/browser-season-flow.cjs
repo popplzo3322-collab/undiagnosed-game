@@ -65,6 +65,10 @@ async function progressionCheck(browser, options) {
     await play(page, 1, minimums[1]);
     await assignment(page).getByRole("link").click();
     await page.waitForURL(/case002\.html$/);
+    await page.goBack();
+    assert.equal(await assignment(page).count(), 0);
+    await page.goForward();
+    await page.waitForURL(/case002\.html$/);
     await start(page, 2);
     await play(page, 2, minimums[2]);
     await assignment(page).getByRole("link").click();

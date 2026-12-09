@@ -109,9 +109,15 @@
     const open = document.createElement("a");
     open.href = catalogApi.caseUrl(entry);
     open.textContent = tr("emrOpen");
+    const closeOnLeave = () => { if (dialog.open) dialog.close(); };
+    open.addEventListener("click", closeOnLeave);
+    root.addEventListener("pagehide", closeOnLeave);
     actions.append(later, open);
     dialog.append(system, heading, details, status, actions);
-    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.addEventListener("close", () => {
+      root.removeEventListener("pagehide", closeOnLeave);
+      dialog.remove();
+    }, { once: true });
     document.body.appendChild(dialog);
     dialog.showModal();
     return dialog;
