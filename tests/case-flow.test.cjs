@@ -8,6 +8,7 @@ const { createSequence, survival } = require("../engine/case-flow.js");
 const { createStore, KEY } = require("../engine/progress.js");
 const { stageSeason1 } = require("../scripts/stage-season1.cjs");
 const { scenarios, variants, delayedReports } = require("./logic-fixtures.cjs");
+const { currentRows, deaths } = require("./season1-endings.cjs");
 const catalog = require("../cases/catalog.json");
 
 const season = catalog.packages.find(pack => pack.id === "season-1");
@@ -38,41 +39,48 @@ test("the next case never leaves its published package", () => {
 
 test("every reachable Season 1 ending ID has an explicit survival status and the correct grant", () => {
   const sequence = createSequence(catalog);
-  const deaths = ["case-003/dog", "case-003/none"];
-  const unresolved = ["case-001/D", "case-001/D-shock", "case-005/D", "case-008/D"];
   let total = 0;
+  let deathCount = 0;
   for (const [i, entry] of orderedCases(season).entries()) {
     const n = i + 1;
-    const ids = new Set([...scenarios[n].map(row => row.ending).filter(Boolean),
+    const oldIds = new Set([...scenarios[n].map(row => row.ending).filter(Boolean),
       ...variants.filter(row => row.n === n).map(row => row.id),
       ...delayedReports.filter(row => row.n === n).map(row => row.ending)]);
+    const ids = new Set(currentRows(n).map(row => row.ending));
     assert.deepEqual(Object.keys(entry.endingSurvival).sort(), [...ids].sort(), entry.id);
+    assert.ok([...oldIds].every(id => ids.has(id)), "Existing endings remain reachable");
+    const fatalIds = new Set(deaths[n].map(row => row.ending));
+    assert.ok(fatalIds.size);
     for (const id of ids) {
       const key = entry.id + "/" + id;
-      const verdict = deaths.includes(key) ? "DECEASED" : unresolved.includes(key) ? "UNDETERMINED" : "SURVIVED";
+      const verdict = fatalIds.has(id) ? "DECEASED" : "SURVIVED";
       assert.equal(survival(entry, id), verdict, key);
       const next = verdict === "SURVIVED" ? expected[i + 1] : undefined;
       assert.equal(sequence.grant(entry.id, id), next, key);
     }
     assert.equal(sequence.grant(entry.id, "unknown-id"), undefined);
+    assert.equal(survival(entry, "unknown-id"), "UNDETERMINED");
     total += ids.size;
+    deathCount += fatalIds.size;
   }
-  assert.equal(total, 55);
+  assert.deepEqual([total, deathCount], [61, 12]);
 });
 
 test("migration grants access from exact surviving endings and preserves old starts and records", () => {
   const sequence = createSequence(catalog);
   const completed = { cases: { "case-003": { plays: 2, endings: ["none", "bothIncomplete"], achievements: ["old"] } }, runs: {} };
   const death = { cases: { "case-003": { plays: 1, endings: ["none"], clears: 1 } }, runs: {} };
-  const unknown = { cases: { "case-001": { plays: 1, endings: ["D-shock"] } }, runs: {} };
+  const newlyConfirmed = { cases: { "case-001": { plays: 1, endings: ["D-shock"] } }, runs: {} };
   assert.equal(sequence.available("case-001", empty), true);
   assert.equal(sequence.next("case-003", empty), null);
   assert.equal(sequence.next("case-003", death), null);
-  assert.equal(sequence.next("case-001", unknown), null);
+  assert.equal(sequence.next("case-001", newlyConfirmed), null);
   assert.equal(sequence.next("case-003", completed).id, "case-004");
   assert.equal(sequence.assignment("case-003", "bothIncomplete", death, completed).id, "case-004");
   assert.equal(sequence.assignment("case-003", "bothIncomplete", completed, completed), null);
-  assert.equal(sequence.blockedOutcome("case-003", "none", completed), "DECEASED");
+  assert.equal(sequence.outcome("case-003", "none", death).assignment, "held");
+  assert.equal(sequence.outcome("case-003", "none", completed).assignment, "available");
+  assert.equal(sequence.outcome("case-010", "D-electrolyte-crisis", completed).assignment, null);
   const resumed = { ...empty, runs: { "case-007": { revision: 1 } } };
   assert.equal(sequence.available("case-007", resumed), true);
   assert.equal(sequence.available("case-008", resumed), false);

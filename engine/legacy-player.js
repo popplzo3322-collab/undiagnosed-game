@@ -42,9 +42,9 @@
       if (active && !run.isCurrent()) notify();
       else if (active) {
         const before = UGProgress.readPersisted();
-        if (run.complete(result, flow.grant(result.ending))) {
-          void flow.complete(result.ending, before, UGProgress.read(), () => get("reset")?.click());
-        }
+        const completed = run.complete(result, flow.grant(result.ending));
+        const after = UGProgress.read();
+        void flow.complete(result.ending, before, after, completed && !after.temporary, () => get("reset")?.click());
       }
       active = false;
     } });
@@ -107,6 +107,7 @@
         if (!run.begin(capture(), previous)) { refresh(); return; }
         active = true;
         open.call(this, event);
+        root.UGAudio?.beginMusic();
         UGRuns.showNotice(liveNotice, inspect(), translate);
       };
 
@@ -125,6 +126,7 @@
         renderBook();
         applyForm(data.form);
         open.call(start);
+        root.UGAudio?.beginMusic();
         if (data.report) UGReports.restore(data.report);
         restoreExtra?.(data.view);
         UGRuns.showNotice(liveNotice, inspected, translate);
@@ -165,6 +167,7 @@
       ...session,
       reset(initial) {
         flow.clear();
+        root.UGAudio?.stopMusic();
         return session.reset(initial);
       },
       connect,

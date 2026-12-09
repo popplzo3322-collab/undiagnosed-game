@@ -54,14 +54,20 @@ if(i===3){g.consultTurn=g.turn;g.response={turn:g.turn,type:"consult",text:"전�
 if(i===4){g.response={turn:g.turn,type:"monitor",text:"심전도·의식·활력징후에 대한 관찰을 강화합니다. 현재의 증상은 남아 있습니다."};result="지속 감시와 재평가를 시작했습니다.";}
 if(i===5){g.strokeTurn=g.turn;g.response={turn:g.turn,type:"stroke",text:"신경과 회신: 발병 시각과 국소 신경 증상을 재평가했습니다. 영상 결과를 확보한 경우 함께 판단하며, 정상 CT만으로 허혈성 뇌졸중을 배제하지 않습니다. 추가 평가가 필요합니다."};result="뇌졸중 신속평가가 시작됐습니다. 신경학적 평가와 함께 다른 가능한 원인도 계속 확인합니다.";}
 const immediate=g.response&&g.response.text;if(g.response)g.response.types=[...(prior?(prior.types||[prior.type]):[]),g.response.type];if(previous&&immediate)g.response.text=previous+"\n\n"+immediate;log("TX-"+String(i+1).padStart(2,"0")+" · "+T[i][0],result+(immediate?"\n\n[처치 후 관찰]\n"+immediate:""),i===0?"good":"");render();}
+function unaddressedHypoxia(){
+ return !g.oxygenTurn&&!g.consultTurn&&!g.strokeTurn&&!g.t.has(4);
+}
 function showUnsuccessfulEpilogue(){
 const late=Boolean(g.oxygenTurn);
 const followedUp=late&&g.t.has(4);
 const missedExposure=!late&&g.x.has(0)&&!g.x.has(9);
-gameplay.complete(followedUp?"C-followup":missedExposure?"D-missed-exposure":late?"C":"D");
+const fatal=unaddressedHypoxia();
+gameplay.complete(fatal?"D-hypoxia":followedUp?"C-followup":missedExposure?"D-missed-exposure":late?"C":"D");
 window.UGSFX?.ending("B");
-const ep=g.oxygenTurn?"ENDING C · 늦어진 대응":"ENDING D · 숫자 뒤의 경고";
-const body=followedUp?"환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 적절한 산소치료를 받기 시작했습니다. 치료는 이어지지만 상태가 나빴던 시간에 대한 평가와 집중 관찰이 필요합니다.\n\n이후에도 회복 여부와 신경학적 경과를 지켜봐야 합니다."
+const ep=fatal?"ENDING D · 멈춘 시계":g.oxygenTurn?"ENDING C · 늦어진 대응":"ENDING D · 숫자 뒤의 경고";
+const body=fatal
+?"혼돈이 깊어지는 동안 고농도 산소치료와 재평가가 이루어지지 않았습니다. 조직 저산소증이 지속되면서 의식과 순환이 급격히 악화되었습니다. 의료진의 뒤늦은 응급 대응에도 심폐 기능이 회복되지 않아 환자는 사망했습니다. 병실 앞에서 기다리던 동행자는 그제야 자리에서 일어났습니다."
+:followedUp?"환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 적절한 산소치료를 받기 시작했습니다. 치료는 이어지지만 상태가 나빴던 시간에 대한 평가와 집중 관찰이 필요합니다.\n\n이후에도 회복 여부와 신경학적 경과를 지켜봐야 합니다."
 :missedExposure?"정상처럼 보인 산소포화도 수치에 안심한 사이 환자의 두통과 혼돈은 계속됩니다. 뒤늦게 노출 가능성을 재평가하는 추가 의료진이 환자에게 필요한 치료를 시작합니다.\n\n이번 진료에서 놓친 것은 수치가 아니라 환자의 증상과 환경 노출을 연결하는 판단이었습니다."
 :late
 ?"환자는 한동안 혼돈과 심한 두통을 겪은 뒤에야 치료를 받기 시작했습니다. 시간이 흐르며 의료진의 관찰은 더욱 분주해집니다.\n\n가족은 병실 앞에서 경과를 기다립니다. 앞으로 얼마나 회복할 수 있을지는 아직 알 수 없습니다."
@@ -91,7 +97,7 @@ if(tab==="therapy")T.forEach(function(item,i){a.appendChild(btn("TX-"+String(i+1
 }
 function openReport(i){const r=g.reports[i];if(!r)return;UGReports.open({...r,title:r.name,patient:"CASE 004 · 27세 남성",taken:r.turn,time:r.type==="ecg"?"내원 직후 · 기저 파형":"진료 "+r.turn+"턴 · "+r.time,context:(r.type==="abga"||r.type==="co")&&r.oxygen?"채혈 시 고농도 산소 투여 중":"",figure:r.type==="ecg"?UGReports.ecg(4):"",note:r.type==="ecg"?r.note+" 심장이 정상 박동 순서로 뛰지만 빠른 상태입니다.":r.note});}
 function renderBook(){const nav=$("booknav");nav.innerHTML="";Object.keys(BOOK).forEach(function(k){const b=document.createElement("button");b.className=k===book?"on":"";b.textContent=k;b.onclick=function(){book=k;renderBook();};nav.appendChild(b);});$("book").textContent=BOOK[book];}
-function render(){const p=state();window.UGSFX?.observe(g.turn,p.hr,g.ended);$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";$("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?'on':'')+'"></span>').join("");$("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?'on':'')+'"></span>').join("");$("turnTrack").setAttribute("aria-valuenow",String(g.turn));$("apTrack").setAttribute("aria-valuenow",String(g.ap));$("stateDesc").textContent=g.ended?"진료 종료 · 결과 확인":"문진 · 검사 · 치료";$("status").textContent=g.ended?"진료 종료":p.title;$("statecode").textContent=p.code;$("statetitle").textContent=p.title;$("speech").textContent=p.speech;
+function render(){const p=state();window.UGSFX?.observe(g.turn,p.hr,g.ended);$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";$("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?'on':'')+'"></span>').join("");$("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?'on':'')+'"></span>').join("");$("turnTrack").setAttribute("aria-valuenow",String(g.turn));$("apTrack").setAttribute("aria-valuenow",String(g.ap));$("stateDesc").textContent=g.ended?"진료 종료 · 결과 확인":g.turn>=3&&unaddressedHypoxia()?"의식 악화 · 즉시 산소치료와 재평가 필요":"문진 · 검사 · 치료";$("status").textContent=g.ended?"진료 종료":p.title;$("statecode").textContent=p.code;$("statetitle").textContent=p.title;$("speech").textContent=p.speech;
 $("vitals").innerHTML=[["체온",p.temp],["혈압",p.bp],["맥박",p.hr+" bpm"],["호흡수",p.rr+"/min"],["SpO₂",p.spo]].map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
 $("journal").innerHTML=g.logs.slice(0,20).map(function(x){return '<div class="entry '+esc(x.tone)+'"><small>'+esc(x.turn)+'턴 · 진행 기록</small><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p></div>';}).join("");
 $("evidence").innerHTML=([...g.h].map(function(i){return "H-"+String(i+1).padStart(2,"0");}).concat([...g.x].map(function(i){return "LAB-"+String(i+1).padStart(2,"0");}),[...g.t].map(function(i){return "TX-"+String(i+1).padStart(2,"0");}))).map(function(tag){return '<span class="chip">'+esc(tag)+'</span>';}).join("")||'<span class="help">아직 획득한 단서가 없습니다.</span>';

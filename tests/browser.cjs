@@ -3,6 +3,7 @@ const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const scenarios = require("./legacy-scenarios.cjs");
 const { seedPreviousCase } = require("./legacy-controls.cjs");
+const { changedRoute, newDeaths, revisedNarrative } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const baseline = process.env.CASE_BASELINE ?? "http://127.0.0.1:3001";
@@ -76,13 +77,40 @@ async function run(browser, n, scenario) {
   const context = await browser.newContext({ viewport: { width: 1100, height: 860 } });
   try {
     const [left, right] = await Promise.all([open(context, baseline, n), open(context, target, n)]);
+    const id = "case-" + String(n).padStart(3, "0");
+    const oldOutcome = changedRoute(n, scenario.route);
+    const endingId = page => page.evaluate(id => globalThis.UGProgress?.read().cases[id]?.lastEnding, id);
     const compare = async (stage) => {
       const [before, after] = await Promise.all([snapshot(left.page), snapshot(right.page)]);
-      if (n === 1 && scenario.achievements?.includes("emergency-response")) {
+      const original = before.state.ended ? await endingId(left.page) : undefined;
+      const observed = after.state.ended ? await endingId(right.page) : undefined;
+      if (n === 1 && scenario.achievements?.includes("emergency-response") && !original) {
         const ending = after.nodes.ending;
         if (!ending[0].includes("hidden")) {
           assert.match(ending[1], /획득한 성취: 응급 상황 대응/);
           ending[1] = ending[1].replace("획득한 성취: 응급 상황 대응", "");
+        }
+      }
+      if (observed && observed === newDeaths[n]?.id) {
+        assert.equal(original ?? scenario.ending ?? oldOutcome, oldOutcome, "Reviewed predecessor outcome");
+        assert.ok(oldOutcome, "New outcome is limited to specifically reviewed comparison routes");
+        assert.match(after.nodes.ending[1], new RegExp(newDeaths[n].title));
+        assert.match(after.nodes.ending[1], /사망/);
+        // Replace the reviewed terminal narrative and outcome field only. Control state and all treatment data still match.
+        after.nodes.ending[1] = before.nodes.ending[1];
+        if (Object.hasOwn(after.state, "outcome")) {
+          assert.equal(after.state.outcome, observed);
+          after.state.outcome = before.state.outcome;
+        }
+      } else if (revisedNarrative[n]?.[observed]) {
+        const [oldText, newText] = revisedNarrative[n][observed];
+        assert.ok(before.nodes.ending[1].includes(oldText));
+        assert.ok(after.nodes.ending[1].includes(newText));
+        after.nodes.ending[1] = after.nodes.ending[1].replace(newText, oldText);
+        if (n === 1) {
+          after.nodes.journal[1] = after.nodes.journal[1].replace(newText, oldText);
+          after.state.events[0].txt = after.state.events[0].txt.replace(newText, oldText);
+          after.state.latest.txt = after.state.latest.txt.replace(newText, oldText);
         }
       }
       assert.deepEqual(after, before, "Case " + n + " " + stage);
@@ -101,10 +129,9 @@ async function run(browser, n, scenario) {
     }
     await Promise.all([submit(left.page, scenario.answers), submit(right.page, scenario.answers)]);
     await compare("ending");
-    const id = "case-" + String(n).padStart(3, "0");
     const saved = await right.page.evaluate(id => UGProgress.read().cases[id], id);
     assert.ok(saved?.lastEnding, "Case " + n + " completed and recorded");
-    if (scenario.ending) assert.equal(saved.lastEnding, scenario.ending, "Case " + n + " outcome");
+    if (oldOutcome || scenario.ending) assert.equal(saved.lastEnding, oldOutcome ? newDeaths[n].id : scenario.ending, "Case " + n + " outcome");
     if (scenario.achievements) assert.deepEqual(saved.achievements, scenario.achievements);
     if (n === 1 && saved.lastEnding === "A") assert.equal(saved.achievements.length, 5);
     if (n >= 17 && saved.lastEnding === "A") assert.deepEqual(saved.achievements, [id + "-achievement"]);

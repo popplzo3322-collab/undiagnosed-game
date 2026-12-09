@@ -4,7 +4,8 @@ const os = require("node:os");
 const path = require("node:path");
 const { _electron } = require("playwright");
 const { clickLegacy } = require("../../tests/legacy-controls.cjs");
-const { scenarios, minimums, variants, delayedReports } = require("../../tests/logic-fixtures.cjs");
+const { minimums } = require("../../tests/logic-fixtures.cjs");
+const { currentRows } = require("../../tests/season1-endings.cjs");
 
 const home = "misdiagnosed://game/";
 const application = path.resolve(__dirname, "..");
@@ -52,10 +53,7 @@ async function checkRoutes(page) {
   const achievements = new Set();
   for (let n = 1; n <= 20; n++) {
     const id = "case-" + String(n).padStart(3, "0");
-    const base = scenarios[n].filter(row => row.ending);
-    const rows = [minimums[n], ...base.slice(1),
-      ...variants.filter(row => row.n === n).map(row => ({ ...row, ending: row.id })),
-      ...delayedReports.filter(row => row.n === n)];
+    const rows = currentRows(n);
     const ids = new Set();
     for (const row of rows) {
       await page.goto(address(n));
@@ -71,7 +69,7 @@ async function checkRoutes(page) {
         assert.deepEqual(result.unlockedCases, ["case-002"]);
       }
       if (n === 3 && ["none", "dog"].includes(row.ending)) {
-        await page.getByText("다음 증례를 진행하려면 환자가 생존하는 엔딩에 도달해야 합니다.", { exact: true }).waitFor();
+        await page.locator(".ug-emr-final").getByText("해금 유지", { exact: true }).waitFor();
         assert.equal(await page.locator("dialog.ug-emr").count(), 0);
         assert.deepEqual(result.unlockedCases, ["case-004"]);
       }
@@ -83,8 +81,8 @@ async function checkRoutes(page) {
     count += rows.length;
     endings += ids.size;
   }
-  assert.deepEqual([count, endings, achievements.size], [129, 105, 10]);
-  console.log("129 desktop routes · 105 ending IDs · 10 achievements · 20 minimum AP routes");
+  assert.deepEqual([count, endings, achievements.size], [138, 111, 10]);
+  console.log("138 desktop routes · 111 ending IDs · 10 achievements · 20 minimum AP routes");
 }
 
 async function smoke(profile) {
@@ -122,8 +120,14 @@ async function smoke(profile) {
     await play(page, 1, "| | | |");
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-001"].plays), 1);
     assert.equal(await page.evaluate(() => UGProgress.read().runs["case-001"]), undefined);
-    await page.getByText(/환자의 생존 여부가 확인되지 않아/).waitFor();
+    await page.locator(".ug-emr-final").getByText("보류", { exact: true }).waitFor();
     assert.equal(await page.locator("dialog.ug-emr").count(), 0);
+    await app.close();
+    app = await runDesktop(profile);
+    page = await getPage(app, errors);
+    await page.locator("#chooseCase001").waitFor();
+    assert.equal(await page.locator('.world-case[data-case-id="case-002"]').isDisabled(), true);
+    assert.deepEqual(await page.evaluate(() => UGProgress.readPersisted().cases["case-001"].endings), ["D"]);
 
     const display = await app.evaluate(({ BrowserWindow, Menu }) => {
       const window = BrowserWindow.getAllWindows()[0];

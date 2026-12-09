@@ -3,7 +3,7 @@ const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const { open, submit } = require("./browser.cjs");
 const { clickLegacy } = require("./legacy-controls.cjs");
-const { scenarios, minimums, variants, delayedReports } = require("./logic-fixtures.cjs");
+const { currentRows } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const allCases = Array.from({ length: 20 }, (_, index) => index + 1);
@@ -102,13 +102,6 @@ async function run(browser, n, row, primary) {
   }
 }
 
-function rowsFor(n) {
-  const base = scenarios[n].filter(row => row.ending);
-  return [minimums[n], ...base.slice(1),
-    ...variants.filter(row => row.n === n).map(row => ({ ...row, ending: row.id })),
-    ...delayedReports.filter(row => row.n === n)];
-}
-
 async function main() {
   const executablePath = process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
@@ -116,12 +109,13 @@ async function main() {
     const verified = [];
     for (const n of selection.length ? selection : allCases) {
       const results = [];
-      for (const [index, row] of rowsFor(n).entries()) results.push(await run(browser, n, row, index === 0));
+      for (const [index, row] of currentRows(n).entries()) results.push(await run(browser, n, row, index === 0 || Boolean(row.previousEnding)));
       verified.push({ n, results });
       console.log(caseId(n), results.length, new Set(results.map(x => x.ending)).size, results.reduce((a,x) => a+x.resumed,0));
     }
     if (!selection.length) {
-      assert.equal(verified.reduce((total, { results }) => total + new Set(results.map(x => x.ending)).size, 0), 105);
+      assert.equal(verified.reduce((total, { results }) => total + results.length, 0), 138);
+      assert.equal(verified.reduce((total, { results }) => total + new Set(results.map(x => x.ending)).size, 0), 111);
       assert.equal(new Set(verified.flatMap(({ results }) => results.flatMap(x => x.achievements))).size, 10);
     }
   } finally {

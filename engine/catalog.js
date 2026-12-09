@@ -13,8 +13,8 @@
     return url.href;
   }
 
-  async function json(path) {
-    const response = await fetch(asset(path));
+  async function json(path, options) {
+    const response = await fetch(asset(path), options);
     if (!response.ok) throw new Error("Resource unavailable " + path);
     return response.json();
   }
@@ -59,7 +59,7 @@
 
   let loaded;
   function load() {
-    loaded ??= json("./cases/catalog.json").then(validate).catch(error => { loaded = undefined; throw error; });
+    loaded ??= json("./cases/catalog.json", { cache: "no-cache" }).then(validate).catch(error => { loaded = undefined; throw error; });
     return loaded;
   }
 

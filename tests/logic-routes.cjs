@@ -3,6 +3,7 @@ const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const { open, action, submit } = require("./browser.cjs");
 const { minimums, variants, delayedReports } = require("./logic-fixtures.cjs");
+const { currentOutcome } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 
@@ -126,7 +127,7 @@ async function main() {
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
   try {
     for (const row of variants) {
-      await checkVariant(browser, row);
+      await checkVariant(browser, currentOutcome(row.n, row));
       console.log("Case", row.n, row.id);
     }
     await checkEarlyAchievement(browser);

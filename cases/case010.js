@@ -50,22 +50,27 @@ if(t.key==="rescue"){g.rescue=true;g.k=Math.min(g.k,5.4);g.verified=false;respon
 if(t.key==="chemo")response="전문팀은 새로운 장기 기능 이상을 먼저 평가해야 한다고 판단하여 추가 항암 투여를 보류했습니다.";
 g.response+=(g.response?"\n\n":"")+response;log(t.title,response);render();}
 function openReport(i){const r=g.labs[i];if(r)UGReports.open({...r,patient:"CASE 010 · 24세 남성"});}
+const rhythmAlert="응급 이벤트 · 심장 리듬 변화";
 function next(){if(g.ended)return;UGReports.close();if(g.turn===4){finish();return;}
 if(!g.dialysis){g.k=g.tx.potassium===g.turn?5.4:Math.min(6.8,g.k+(g.turn===1?.8:.8));g.p=Math.min(8.2,g.p+1.2);g.ca=Math.max(6.7,g.ca-.6);g.cr=Math.min(3.5,g.cr+[.5,.8,.9][g.turn-1]);g.ua=g.tx.urate?Math.min(4.0,g.ua+.4):Math.min(15.1,g.ua+[2.4,2.7,1.9][g.turn-1]);g.ldh=Math.min(2300,g.ldh+220);}else{g.k=Math.min(5.3,g.k+.1);g.p=Math.min(5.1,g.p+.1);g.ua=Math.min(6.1,g.ua+.1);}
 gameplay.advance();g.response="";g.latestDialogue="";
 for(const r of g.labs)if(r.type==="infection"&&!r.cultureInterim&&g.turn>r.taken){r.status="preliminary";r.cultureInterim=true;r.rows[1]=["혈액배양","현재까지 균 미검출","최종 결과 대기"];log("배양 중간 보고","검사 결과 보관함에서 확인하세요.");}
-if(g.k>=6.5&&!g.crisis){g.crisis=true;log("응급 이벤트 · 심장 리듬 변화","모니터에 넓은 QRS와 불규칙한 박동이 나타납니다. 환자는 어지러움을 호소하고 혈압이 떨어집니다. 즉각적인 응급 대응이 필요합니다.","alert");}
+if(g.k>=6.5&&!g.crisis){g.crisis=true;log(rhythmAlert,"모니터에 넓은 QRS와 불규칙한 박동이 나타납니다. 환자는 어지러움을 호소하고 혈압이 떨어집니다. 즉각적인 응급 대응이 필요합니다.","alert");}
 else log("진료 경과",g.dialysis?"집중치료가 진행 중이며 대사 수치와 배설량을 재평가합니다.":"소변량 감소와 손끝 저림이 이어집니다. 새롭게 확보한 결과를 확인하세요.");render();}
 function finish(){if(g.ended)return;for(const r of g.labs)if(r.type==="infection"&&!r.cultureInterim){r.status="preliminary";r.cultureInterim=true;r.rows[1]=["혈액배양","현재까지 균 미검출","최종 결과 대기"];log("배양 중간 보고","최종 소견 전 현재까지의 결과를 확인할 수 있습니다.");render();return;}gameplay.endActions();$("ending").classList.remove("hidden");$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="최종 소견";$("endingBody").textContent="검사와 처치 기록을 바탕으로 최종 진단 및 이후 치료 방침을 제출하세요.";render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});}
 function submitFinal(){if(!g.ended||g.submitted)return;const guess=$("guess").value,plan=$("plan").value;if(!guess||!plan){alert("진단과 처치를 선택해 주세요.");return;}g.submitted=true;$("submit").disabled=true;let title,body,out;
 const ready=guess==="tls"&&plan==="follow"&&g.h.has(0)&&g.x.has(1)&&g.x.has(2)&&g.x.has(3)&&g.tx.fluid&&g.tx.potassium&&g.tx.urate&&g.dialysis&&g.verified&&!g.crisis;
-if(g.crisis&&!g.rescue){out="C";title="흔들리는 박동";body="모니터의 경고음이 병실을 채웠습니다. 지훈 씨의 의식과 순환이 급격히 악화됐고 의료진은 응급 소생을 시작했습니다. 대응이 지연되어 위중한 상태로 집중치료실에 옮겨졌습니다.\n\n어머니는 달력에 그려진 동그라미를 바라보았습니다. 어제의 희망이 오늘의 안전을 보장하지는 못했습니다.";}
+// The alert is already in pre-update checkpoints. Its turn marks the first chance to intervene.
+if(g.crisis&&!g.rescue&&!g.dialysis&&g.k>=6.5&&g.logs.some(entry=>entry.title===rhythmAlert&&entry.turn<g.turn)){
+ out="D-electrolyte-crisis";title="달력에 남은 날짜";
+ body="넓고 불규칙한 박동이 나타난 뒤에도 위험한 전해질 이상이 지속됐습니다. 의료진이 뒤늦게 소생과 전해질 교정을 시작했지만 지훈 씨는 치명적인 부정맥에서 회복하지 못하고 사망했습니다.\n\n어머니는 달력에서 동그라미가 그려진 쪽을 조용히 접었습니다.";
+}else if(g.crisis&&!g.rescue){out="C";title="흔들리는 박동";body="모니터의 경고음이 병실을 채웠습니다. 지훈 씨의 의식과 순환이 급격히 악화됐고 의료진은 응급 소생을 시작했습니다. 대응이 지연되어 위중한 상태로 집중치료실에 옮겨졌습니다.\n\n어머니는 달력에 그려진 동그라미를 바라보았습니다. 어제의 희망이 오늘의 안전을 보장하지는 못했습니다.";}
 else if(ready){out="A";title="다시 그리는 동그라미";body="응급 전해질 치료와 요산 관리, 신장대체요법이 이어졌습니다. 재검에서 위험한 대사 이상이 완화되었고 전문팀은 신장 기능과 항암 일정을 계속 조정했습니다.\n\n며칠 뒤 지훈 씨가 어머니에게 달력을 달라고 했습니다.\n\n“엄마, 다음 치료 날짜는 아직 모르지?”\n\n어머니는 고개를 끄덕였습니다. “천천히 정하자. 우선 오늘은 네가 괜찮잖아.”\n\n지훈 씨는 오늘 날짜에 동그라미를 그렸습니다.\n\n암을 없애는 일과 사람을 살리는 일. 둘 다 끝까지 이어져야 하는 치료였습니다.";}
 else if(g.crisis&&g.rescue){out="B";title="다시 이어진 시간";body="응급 대응으로 위기를 넘기기 위한 치료가 시작되었습니다. 지훈 씨는 집중치료실에서 대사 이상과 장기 기능을 재평가받습니다.\n\n어머니는 달력을 접어 가방에 넣었습니다. 다음 치료 날짜보다 오늘을 무사히 보내는 것이 먼저였습니다.";}
 else if(!g.tx.potassium||!g.tx.urate){out="D";title="치료의 그림자";body="종양 치료는 시작되었지만 새롭게 나타난 대사 이상을 충분히 치료하지 못했습니다. 환자는 장기 기능 악화로 전문팀의 추가 응급 평가를 받습니다.\n\n“암이 좋아지고 있다는데, 왜 이렇게 아픈 거죠?”\n\n그 질문에 답하기까지 시간이 더 필요했습니다.";}
 else if(!g.dialysis){out="B";title="아직 남아 있는 숫자";body="요산과 칼륨에 대한 치료가 시작되었습니다. 그러나 배설량과 신장 기능 이상이 남아 전문팀은 집중 치료 계획을 다시 검토합니다.\n\n어머니는 물컵을 내려놓으며 지훈 씨의 손을 잡았습니다. 이번에는 서두르지 않고 끝까지 확인하기로 했습니다.";}
 else{out="B";title="다음 근무자에게";body="응급 치료가 진행되어 일부 수치가 안정되었습니다. 다만 치료 전후 비교, 재평가 또는 이후 치료 계획이 충분하지 않아 다음 근무자가 집중 감시를 이어갑니다.\n\n달력의 다음 날짜는 아직 비어 있습니다.";}
-g.outcome=out;gameplay.complete(({"다시 이어진 시간":"B-rescue","아직 남아 있는 숫자":"B-no-dialysis"})[title]||out);window.UGSFX?.ending(out);$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;$("final").textContent=out==="A"?"최종 진단 · 종양용해증후군(TLS). 효과적인 항암치료 후 대량의 종양세포가 파괴되면서 칼륨·인·핵산 분해산물이 증가하고 칼슘이 감소할 수 있습니다. 급성 신손상과 부정맥은 중요한 합병증입니다. 요산 저하, 전해질 응급 치료, 체액·배설량 관리와 필요 시 신장대체요법은 서로 다른 역할을 합니다. 라스부리카제는 G6PD 결핍 등 안전성 확인이 필요하고, 무증상 저칼슘혈증은 일률적으로 교정하지 않습니다. 수치·시간·치료 반응은 가상이며 실제 진료는 전문팀의 판단을 따릅니다.\n\n미확진 · SEASON 01 / CASE 010":"";$("final").classList.toggle("hidden",!(out==="A"));}
+g.outcome=out;gameplay.complete(({"다시 이어진 시간":"B-rescue","아직 남아 있는 숫자":"B-no-dialysis"})[title]||out);const grade=out==="D-electrolyte-crisis"?"D":out;window.UGSFX?.ending(grade);$("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;$("final").textContent=out==="A"?"최종 진단 · 종양용해증후군(TLS). 효과적인 항암치료 후 대량의 종양세포가 파괴되면서 칼륨·인·핵산 분해산물이 증가하고 칼슘이 감소할 수 있습니다. 급성 신손상과 부정맥은 중요한 합병증입니다. 요산 저하, 전해질 응급 치료, 체액·배설량 관리와 필요 시 신장대체요법은 서로 다른 역할을 합니다. 라스부리카제는 G6PD 결핍 등 안전성 확인이 필요하고, 무증상 저칼슘혈증은 일률적으로 교정하지 않습니다. 수치·시간·치료 반응은 가상이며 실제 진료는 전문팀의 판단을 따릅니다.\n\n미확진 · SEASON 01 / CASE 010":"";$("final").classList.toggle("hidden",!(out==="A"));}
 const actionButton = UGUI.actionButton;
 function renderActions(){
  const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";

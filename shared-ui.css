@@ -137,6 +137,32 @@
   background: #294a60;
   font: inherit;
 }
+.ug-emr.ug-emr-final {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  border-color: #546878;
+  background: #202e39;
+}
+.ug-emr-final h2 { margin: .4rem 0; }
+.ug-emr-final dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  gap: .55rem 1rem;
+  margin: 1.1rem 0;
+  font-size: .9rem;
+}
+.ug-emr-final dt { color: #b8c9d5; }
+.ug-emr-final dd { margin: 0; }
+.ug-emr-final .ug-emr-note { color: #c4d5e0; }
+@keyframes ug-emr-record {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ug-emr-final:not(:focus-within) { animation: ug-emr-record .65s ease .95s both; }
+}
 
 .world-case-locked { cursor: not-allowed; }
 .world-case-locked:not(:has(.world-case-image)) { filter: grayscale(1) brightness(.62); }

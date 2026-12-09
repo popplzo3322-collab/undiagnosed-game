@@ -48,8 +48,8 @@
             "A2": "SURVIVED",
             "B": "SURVIVED",
             "C": "SURVIVED",
-            "D": "UNDETERMINED",
-            "D-shock": "UNDETERMINED"
+            "D": "DECEASED",
+            "D-shock": "DECEASED"
           }
         },
         {
@@ -71,7 +71,8 @@
             "A": "SURVIVED",
             "B": "SURVIVED",
             "C": "SURVIVED",
-            "D": "SURVIVED"
+            "D": "SURVIVED",
+            "D-respiratory-failure": "DECEASED"
           }
         },
         {
@@ -118,7 +119,8 @@
             "C": "SURVIVED",
             "C-followup": "SURVIVED",
             "D": "SURVIVED",
-            "D-missed-exposure": "SURVIVED"
+            "D-missed-exposure": "SURVIVED",
+            "D-hypoxia": "DECEASED"
           }
         },
         {
@@ -140,7 +142,7 @@
             "A": "SURVIVED",
             "B": "SURVIVED",
             "C": "SURVIVED",
-            "D": "UNDETERMINED"
+            "D": "DECEASED"
           }
         },
         {
@@ -162,7 +164,8 @@
             "A": "SURVIVED",
             "B": "SURVIVED",
             "C": "SURVIVED",
-            "D": "SURVIVED"
+            "D": "SURVIVED",
+            "D-systemic-complications": "DECEASED"
           }
         },
         {
@@ -186,7 +189,8 @@
             "B-recovery": "SURVIVED",
             "C": "SURVIVED",
             "D": "SURVIVED",
-            "D-alarm": "SURVIVED"
+            "D-alarm": "SURVIVED",
+            "D-arrhythmia": "DECEASED"
           }
         },
         {
@@ -211,7 +215,7 @@
             "B-stroke": "SURVIVED",
             "C": "SURVIVED",
             "C-stroke": "SURVIVED",
-            "D": "UNDETERMINED"
+            "D": "DECEASED"
           }
         },
         {
@@ -236,7 +240,8 @@
             "B-source": "SURVIVED",
             "C": "SURVIVED",
             "D": "SURVIVED",
-            "D-support": "SURVIVED"
+            "D-support": "SURVIVED",
+            "D-circulatory-failure": "DECEASED"
           }
         },
         {
@@ -260,7 +265,8 @@
             "B-no-dialysis": "SURVIVED",
             "B-rescue": "SURVIVED",
             "C": "SURVIVED",
-            "D": "SURVIVED"
+            "D": "SURVIVED",
+            "D-electrolyte-crisis": "DECEASED"
           }
         }
       ],

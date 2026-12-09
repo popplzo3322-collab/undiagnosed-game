@@ -100,6 +100,9 @@ function finish(){
  $("endingBody").textContent="진료 기록을 바탕으로 최종 진단과 다음 처치를 제출하세요.";
  render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function persistentArrhythmia(){
+ return g.complication&&!g.recovered&&!g.tx.rescue&&g.turn-g.tx.insulin>=2;
+}
 function submitFinal(){
  if(!g.ended||g.submitted)return;
  const guess=$("guess").value;if(!guess){alert("최종 진단을 선택해 주세요.");return;}
@@ -108,7 +111,11 @@ function submitFinal(){
  const plan=$("plan").value;
  const ready=g.x.has(0)&&g.x.has(2)&&g.x.has(5)&&g.x.has(6)&&g.safeInsulin;
  let title="치료 지연",body="환자의 호흡은 여전히 깊고 빠릅니다. 다음 근무자가 대사 이상을 다시 평가하고 치료를 이어갑니다.";
- if(g.complication){
+ const fatal=persistentArrhythmia();
+ if(fatal){
+  title="박동 뒤의 정적";
+  body="불규칙한 박동이 여러 차례 이어졌지만 응급 대응이 시작되지 않았습니다. 심한 칼륨 저하와 대사 이상이 지속되며 환자의 의식과 순환이 악화되었습니다. 의료진이 응급 소생을 시도했으나 치명적인 부정맥에서 회복하지 못해 환자는 사망했습니다. 진료 기록에는 두근거림이 처음 시작된 시각이 남았습니다.";
+ }else if(g.complication){
   if(g.recovered){title="다시 고른 박동";body=g.tx.restart?"응급 대응으로 심장 리듬과 전해질이 안정되었고 인슐린 치료를 재개했습니다. 초기 치료가 지연되어 추가 입원 치료가 필요합니다.":"응급 대응으로 불규칙한 박동이 줄고 전해질이 안정되었습니다. 케톤산증 치료는 아직 끝나지 않아 전문팀이 치료를 이어갑니다.";}else{title="모니터 알람";body=g.tx.rescue?"인슐린을 중단하고 칼륨 보충과 감시를 시작했지만 재검으로 안정 여부를 확인하지 못했습니다. 추가 응급 평가가 필요합니다.":"환자의 불규칙한 박동이 지속됩니다. 의료진은 인슐린 투여를 중단하고 전해질 이상에 대한 응급 대응을 시작합니다. 케톤산증 치료가 지연됩니다.";}
  }else if(g.safeInsulin&&plan==="stop"){
   title="내려간 숫자";body="혈당이 내려가 인슐린을 중단했습니다. 구역감과 깊은 호흡이 이어지고, 재검에서 케톤과 산증이 남아 있어 치료를 다시 시작합니다.";
@@ -118,7 +125,7 @@ function submitFinal(){
   title="야간 인계";body="환자의 상태는 안정되었고 입원 치료를 이어갑니다. 다음 근무자가 케톤과 산증의 경과를 다시 확인합니다.";
  }
  const grade=title==="한 문장을 끝까지"?"A":title==="다시 고른 박동"||title==="야간 인계"?"B":title==="내려간 숫자"?"C":"D";const endingId=({"다시 고른 박동":"B-recovery","모니터 알람":"D-alarm"})[title]||grade;
- gameplay.complete(endingId);window.UGSFX?.ending(grade);
+ gameplay.complete(fatal?"D-arrhythmia":endingId);window.UGSFX?.ending(grade);
  $("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=grade==="A"?"최종 진단 · 당뇨병성 케톤산증. 깊고 빠른 호흡, 케톤 증가와 산증이 주요 단서였습니다. 이 환자는 칼륨이 낮아 보충 후 재확인을 거쳐 인슐린을 시작해야 했습니다. 혈당이 먼저 떨어져도 케톤산증이 지속될 수 있습니다. 심전도는 부정맥을 확인하는 유용한 검사이며, 응급 대응과 전해질 확인을 지연시키지 않아야 합니다.":"";$("final").classList.toggle("hidden",!(grade==="A"));
 }

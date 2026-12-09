@@ -48,14 +48,17 @@ function submitFinal(){if(!g.ended||g.submitted)return;const guess=$("guess").va
 let title,body,out;
 const supportiveOnly=Boolean(g.tx.oxygen&&g.tx.fluid&&!g.tx.mb&&!g.rescue);
 const ready=guess==="met"&&plan==="follow"&&g.tx.oxygen===1&&g.x.has(3)&&g.tx.mb&&g.verified&&g.tx.monitor&&g.tx.source&&!g.crisis;
-if(ready){out="A";title="다시 돌아온 색";body="치료 후 입술의 검푸른 색이 서서히 사라졌습니다. 추적 혈액검사와 집중 관찰을 마친 민재 씨는 한결 편해진 표정으로 친구를 바라봤습니다.\n\n“내가 만든 음식 때문에 너까지 고생했네.”\n\n친구는 고개를 저었습니다. “다음에는 같이 사 먹자. 일단 네가 괜찮아서 다행이야.”\n\n남은 식품은 관계 기관에 인계되었고, 후속 조사에서 식품 제조 중 아질산염 관련 오염 사고가 확인되었습니다. 동행인도 필요한 평가를 받았습니다.\n\n며칠 뒤, 두 사람은 평범한 저녁 식사를 함께했습니다. 그날은 숨을 고를 필요가 없었습니다.";}
+if(g.crisis&&g.met>42&&!g.rescue&&!g.tx.mb&&!g.tx.oxygen&&!g.tx.monitor){
+ out="D-circulatory-failure";title="호명에 돌아오지 않은 대답";
+ body="청색증과 의식 저하가 이어졌습니다. 산소 공급과 지속 감시가 시작되지 않았고, 혈압이 떨어진 뒤에도 응급 대응이 지연되었습니다. 의료진은 뒤늦게 호흡과 순환을 지지했지만 심한 조직 저산소증과 순환부전에서 회복하지 못해 환자는 사망했습니다. 친구는 병실 밖에서 마지막으로 불렀던 이름을 떠올렸습니다.";
+}else if(ready){out="A";title="다시 돌아온 색";body="치료 후 입술의 검푸른 색이 서서히 사라졌습니다. 추적 혈액검사와 집중 관찰을 마친 민재 씨는 한결 편해진 표정으로 친구를 바라봤습니다.\n\n“내가 만든 음식 때문에 너까지 고생했네.”\n\n친구는 고개를 저었습니다. “다음에는 같이 사 먹자. 일단 네가 괜찮아서 다행이야.”\n\n남은 식품은 관계 기관에 인계되었고, 후속 조사에서 식품 제조 중 아질산염 관련 오염 사고가 확인되었습니다. 동행인도 필요한 평가를 받았습니다.\n\n며칠 뒤, 두 사람은 평범한 저녁 식사를 함께했습니다. 그날은 숨을 고를 필요가 없었습니다.";}
 else if(supportiveOnly){out="D-support";title="답답한 숨";body="산소 공급과 지지치료에도 청색증이 계속됩니다. 원인 치료가 늦어 환자는 집중적인 재평가가 필요합니다.\n\n“숨은 쉬고 있는데… 왜 이렇게 힘들죠?”\n\n민재 씨가 처음 던진 질문은 아직 답을 얻지 못했습니다.";}
 else if(g.crisis&&!g.rescue){out="C";title="닿지 못한 산소";body="민재 씨의 대답이 점점 느려졌습니다. 친구는 그의 이름을 반복해서 불렀습니다.\n\n의식과 순환이 악화되었지만 적절한 응급 대응이 늦었습니다. 의료진은 위중한 상태로 환자를 집중치료실에 인계합니다.\n\n친구는 응급실 복도에서 식어버린 저녁을 떠올렸습니다.";}
 else if(g.crisis&&g.tx.mb){out="B";title="늦게 찾아온 안도";body="응급 대응으로 위기를 넘기기 위한 집중치료가 시작되었습니다. 친구는 병실 밖에서 기다립니다.\n\n“이제 괜찮아지는 거죠?”\n\n원인에 대한 치료와 재평가가 아직 필요합니다. 두 사람의 저녁은 조금 더 미뤄졌습니다.";}
 else if(g.crisis&&g.rescue&&!g.tx.mb){out="D";title="답답한 숨";body="응급 대응으로 호흡과 순환을 지지하고 있지만 원인 치료가 시작되지 않았습니다. 환자는 집중치료실에서 재평가를 받습니다.\n\n친구는 병실 밖에서 민재 씨의 이름을 조용히 불렀습니다.";}
 else if(g.tx.mb&&g.verified&&!g.tx.source){out="B";title="남겨진 식탁";body="민재 씨의 호흡과 입술 색이 호전되었습니다. 그러나 함께 먹은 사람과 남은 음식에 대한 평가가 충분하지 않았습니다.\n\n친구가 물었습니다. “집에 있는 건 어떻게 해야 할까?”\n\n의료진은 추가 노출 가능성을 확인하기 위해 후속 연락과 평가를 이어갑니다.";}
 else{out="B";title="아직 끝나지 않은 검사";body="원인에 대한 치료를 시작했습니다. 그러나 치료 반응과 이후 관리가 충분히 확인되지 않았습니다.\n\n민재 씨는 병실 침대에 기대어 말했습니다. “조금은 괜찮아진 것 같아요.”\n\n의료진은 추가 관찰과 검사를 이어갑니다.";}
-g.outcome=out;gameplay.complete(({"늦게 찾아온 안도":"B-rescue","남겨진 식탁":"B-source"})[title]||out);const grade=out==="D-support"?"D":out;window.UGSFX?.ending(grade);$("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
+g.outcome=out;gameplay.complete(({"늦게 찾아온 안도":"B-rescue","남겨진 식탁":"B-source"})[title]||out);const grade=out.startsWith("D-")?"D":out;window.UGSFX?.ending(grade);$("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
 $("final").textContent=out==="A"?"최종 진단 · 후천성 메트헤모글로빈혈증. 아질산염 관련 식품 오염이 원인인 가상 사례입니다. 헤모글로빈의 철이 산화되면 산소 운반과 방출이 저해됩니다. CBC의 총 혈색소량이 정상이어도 조직 산소 공급에 문제가 발생할 수 있습니다. 일반 SpO₂와 계산 SaO₂의 차이, 갈색 혈액, CO-oximetry의 MetHb 상승이 주요 단서입니다. 전문팀은 산소 공급, 노출 차단, 메틸렌블루의 적합성 및 치료 반응을 평가합니다. 실제 응급진료에서는 상태에 따라 확인 검사와 치료를 병행해야 하며 G6PD 결핍과 약물 상호작용 등 주의사항이 있습니다.":"";$("final").classList.toggle("hidden",!(out==="A"));}
 const actionButton = UGUI.actionButton;
 function renderActions(){

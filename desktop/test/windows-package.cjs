@@ -69,6 +69,13 @@ async function verify() {
       assert.equal(await page.locator(".world-case:disabled").count(), 9);
       await page.locator("#chooseCase001").click();
       await page.locator("#startCase").click();
+      await page.evaluate("(" + clickLegacy.toString() + ') (1,["|","|","|","|"])');
+      const record = page.getByRole("region", { name: "최종 진료 기록" });
+      await record.getByText("보류", { exact: true }).waitFor();
+      assert.deepEqual(await page.evaluate(() => UGProgress.readPersisted().cases["case-001"].endings), ["D"]);
+      assert.equal(await page.locator("dialog.ug-emr").count(), 0);
+      await record.getByRole("button", { name: "현재 증례 다시 도전" }).click();
+      await page.locator("#startCase").click();
       await page.evaluate("(" + clickLegacy.toString() + ') (1,["tT-02","|","|","|","|"])');
       const dialog = page.getByRole("dialog", { name: "신규 환자 배정 알림" });
       assert.match(await dialog.textContent(), /CASE 002/);

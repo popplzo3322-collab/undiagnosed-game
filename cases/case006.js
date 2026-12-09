@@ -78,15 +78,19 @@ function finish(){
  $("endingBody").textContent=g.surgeryTurn?"응급 감압 수술을 진행했습니다. 진료 기록을 바탕으로 최종 진단을 제출하세요.":"진료가 끝났습니다. 확보한 소견으로 최종 진단을 제출하세요.";
  render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function prolongedCompression(){return !g.surgeryTurn&&!g.tx.release&&!g.tx.consult;}
 function submitFinal(){
  if(!g.ended||g.submitted)return;
  const guess=$("guess").value;if(!guess){alert("최종 진단을 선택해 주세요.");return;}
  g.submitted=true;$("submit").disabled=true;
  const correct=guess==="compartment";
  const saved=correct&&g.surgeryTurn&&g.tx.consult<=3&&(g.surgeryTurn-g.tx.consult)<=2;
- const grade=saved?"A":g.surgeryTurn?(correct?"B":"C"):"D";gameplay.complete(grade);window.UGSFX?.ending(grade);
- $("endingTitle").textContent="ENDING "+grade+" · "+(saved?"기능 보존":g.surgeryTurn?(correct?"늦은 감압":"감압 후 진단 불일치"):"수술 지연");
- $("endingBody").textContent=saved?"응급 감압 후 발가락 운동과 감각이 회복됩니다.":g.surgeryTurn?(correct?"감압술을 시행했지만 이 환자에게는 발가락 감각 저하와 근력 약화가 남았습니다.":"감압술은 시행했지만 보고한 진단이 수술 소견과 일치하지 않습니다."):"환자의 상태가 악화되어 추가적인 응급 평가와 치료가 필요합니다. 초기 진료에서는 필요한 수술이 이루어지지 않았습니다.";
+ const fatal=prolongedCompression();
+ const grade=saved?"A":g.surgeryTurn?(correct?"B":"C"):"D";gameplay.complete(fatal?"D-systemic-complications":grade);window.UGSFX?.ending(grade);
+ $("endingTitle").textContent="ENDING "+grade+" · "+(fatal?"늦게 도착한 기록":saved?"기능 보존":g.surgeryTurn?(correct?"늦은 감압":"감압 후 진단 불일치"):"수술 지연");
+ $("endingBody").textContent=fatal
+ ?"외부 압박을 풀거나 응급 수술 평가로 이어지지 않은 채 진료가 끝났습니다. 이후 수 시간에 걸쳐 다리 근육의 손상이 진행되었습니다. 뒤늦은 감압과 집중치료에도 광범위한 근육 손상과 급성 신장 손상으로 심각한 전해질 이상이 지속되었습니다. 환자는 다음 날 치명적인 부정맥으로 사망했습니다. 의료진은 처음 발가락의 힘이 떨어졌다고 기록된 시점을 다시 확인했습니다."
+ :saved?"응급 감압 후 발가락 운동과 감각이 회복됩니다.":g.surgeryTurn?(correct?"감압술을 시행했지만 이 환자에게는 발가락 감각 저하와 근력 약화가 남았습니다.":"감압술은 시행했지만 보고한 진단이 수술 소견과 일치하지 않습니다."):"환자의 상태가 악화되어 추가적인 응급 평가와 치료가 필요합니다. 초기 진료에서는 필요한 수술이 이루어지지 않았습니다.";
  $("final").textContent=saved?"최종 진단 · 경골 골절 후 급성 구획증후군. 악화하는 통증, 수동 신장 통증과 감각 변화가 단서였습니다. 발등 맥박이 잡히거나 초기 CK가 정상이어도 구획증후군이 진행될 수 있습니다.":"";$("final").classList.toggle("hidden",!(saved));
 }
 function next(){
@@ -116,7 +120,9 @@ function render(){
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
- $("statecode").textContent=p[0];$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
+ $("statecode").textContent=p[0];$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=!g.ended&&g.turn>=3&&prolongedCompression()
+  ?"감각과 근력 저하가 진행됩니다. 외부 압박을 해제하고 응급 수술 평가를 지연하지 않아야 합니다."
+  :p[8];
  window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");

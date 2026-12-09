@@ -4,12 +4,15 @@ const { chromium, devices, webkit } = require("playwright");
 const { submit } = require("./browser.cjs");
 const { clickLegacy, seedPreviousCase } = require("./legacy-controls.cjs");
 const { minimums, variants } = require("./logic-fixtures.cjs");
+const { deaths, survivalMinimums } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const expected = Array.from({ length: 10 }, (_, i) => "case-" + String(i + 1).padStart(3, "0"));
 const release = process.env.CASE_RELEASE_TARGET;
 const card = (page, id) => page.locator('.world-case[data-case-id="' + id + '"]');
 const assignment = page => page.getByRole("dialog", { name: "신규 환자 배정 알림" });
+const finalRecord = page => page.getByRole("region", { name: "최종 진료 기록" });
+const survivalMessage = "환자가 생존하는 엔딩에 도달해야 다음 증례를 진행할 수 있습니다.";
 
 async function expectOrder(page) {
   const cards = page.locator('[data-package-id="season-1"] .world-case');
@@ -57,7 +60,7 @@ async function progressionCheck(browser, options) {
     await card(page, expected[0]).click();
     await start(page, 1);
     await play(page, 1, { route: "| | | |" });
-    await page.getByText(/환자의 생존 여부가 확인되지 않아/).waitFor();
+    await finalRecord(page).getByText("보류", { exact: true }).waitFor();
     assert.equal(await assignment(page).count(), 0);
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-001"].lastEnding), "D");
     await page.locator(".ug-case-next button").click();
@@ -79,7 +82,7 @@ async function progressionCheck(browser, options) {
     });
     await start(page, 3);
     await play(page, 3, { route: "| | | | |" });
-    const warning = page.getByText("다음 증례를 진행하려면 환자가 생존하는 엔딩에 도달해야 합니다.", { exact: true });
+    const warning = finalRecord(page).getByText(survivalMessage, { exact: true });
     await warning.waitFor();
     assert.equal(await assignment(page).count(), 0);
     assert.deepEqual(await page.evaluate(() => UGProgress.read().cases["case-003"].endings), ["none"]);
@@ -109,7 +112,8 @@ async function progressionCheck(browser, options) {
     await page.goto(target + "/case003.html");
     await start(page, 3);
     await play(page, 3, { route: "| | | | |" });
-    await warning.waitFor();
+    await finalRecord(page).getByText("해금 유지", { exact: true }).waitFor();
+    assert.equal(await warning.count(), 0);
     assert.equal(await assignment(page).count(), 0);
     assert.deepEqual(await page.evaluate(() => UGProgress.read().cases["case-003"].unlockedCases), ["case-004"]);
     await page.locator(".ug-case-next button").click();
@@ -157,9 +161,80 @@ async function oldSaveAndFinalCheck(browser) {
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-010"]?.lastEnding), "A");
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-010"]?.unlockedCases), undefined);
     assert.equal(await page.locator(".ug-case-next, dialog.ug-emr").count(), 0);
+    await page.goto(target + "/case010.html");
+    await start(page, 10);
+    await play(page, 10, deaths[10][0]);
+    await finalRecord(page).getByText("사망", { exact: true }).waitFor();
+    assert.doesNotMatch(await finalRecord(page).textContent(), /다음 환자 배정|보류|해금 유지/);
+    assert.equal(await assignment(page).count(), 0);
+    assert.equal(await page.locator('[href*="case011.html"]').count(), 0);
     await page.goto(target + "/?cases");
     await expectOrder(page);
   } finally { await context.close(); }
+}
+
+async function checkEnding(browser, n, row, fatal, options) {
+  const context = await browser.newContext(options);
+  try {
+    const page = await context.newPage();
+    const id = expected[n - 1];
+    await page.goto(target + (n === 1 ? "/?cases" : "/case" + id.slice(-3) + ".html"));
+    await page.evaluate(seedPreviousCase, n);
+    if (n === 1) await card(page, id).click();
+    await start(page, n);
+    await play(page, n, row);
+    const result = await page.evaluate(id => UGProgress.readPersisted().cases[id], id);
+    assert.deepEqual([result.lastEnding, result.apSpent, result.plays], [row.ending, row.ap, 1], id);
+    if (fatal) {
+      const record = finalRecord(page);
+      await record.getByText("사망", { exact: true }).waitFor();
+      assert.ok(await page.locator("#ending").isVisible());
+      assert.ok(await record.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth + 1));
+      assert.match(await record.textContent(), /UNDIAGNOSED · EMR SYSTEM.*저장 완료/s);
+      assert.equal(await assignment(page).count(), 0);
+      assert.equal(result.unlockedCases, undefined);
+      if (n !== 10) assert.match(await record.textContent(), new RegExp(survivalMessage));
+      await record.getByRole("link", { name: "증례 목록으로 돌아가기" }).click();
+      await expectOrder(page);
+      if (n !== 10) assert.equal(await card(page, expected[n]).isDisabled(), true);
+    }
+  } finally { await context.close(); }
+}
+
+async function checkMusicAndFinalTurn(browser) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.goto(target + "/?cases");
+    await page.evaluate(() => {
+      const AudioElement = window.Audio;
+      window.Audio = function () {
+        window.musicFixture = { paused: true, volume: 1, play() { this.paused = false; return Promise.resolve(); },
+          pause() { this.paused = true; } };
+        return window.musicFixture;
+      };
+      UGProgress.settings({ bgmVolume: .4, sfxEnabled: false });
+      UGAudio.setTrack("test-track");
+      window.Audio = AudioElement;
+    });
+    await card(page, "case-001").click();
+    await start(page, 1);
+    await page.evaluate("(" + clickLegacy.toString() + ')(1,["|","|","|"])');
+    await page.getByRole("button", { name: "치료", exact: true }).click();
+    assert.equal(await page.locator("#actions").getByText(/T-05/).count(), 0);
+    assert.deepEqual(await page.evaluate(() => {
+      doTreatment("T-05");
+      return [g.shock, g.ap, window.musicFixture.volume, window.musicFixture.paused];
+    }), [false, 4, .4, false]);
+    await page.locator("#endTurn").click();
+    const record = finalRecord(page);
+    await record.waitFor();
+    assert.equal(await record.evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.waitForFunction(() => window.musicFixture.volume > 0 && window.musicFixture.volume < .4);
+    await page.waitForFunction(() => window.musicFixture.paused && window.musicFixture.volume === 0);
+    await record.getByRole("button", { name: "현재 증례 다시 도전" }).click();
+    await start(page, 1);
+    assert.deepEqual(await page.evaluate(() => [window.musicFixture.volume, window.musicFixture.paused]), [.4, false]);
+  } finally { await page.close(); }
 }
 
 (async () => {
@@ -168,10 +243,17 @@ async function oldSaveAndFinalCheck(browser) {
   try {
     await progressionCheck(browser, { viewport: { width: 1300, height: 870 } });
     await oldSaveAndFinalCheck(browser);
+    await checkMusicAndFinalTurn(browser);
+    for (let n = 1; n <= 10; n++) {
+      for (const row of deaths[n]) await checkEnding(browser, n, row, true);
+      await checkEnding(browser, n, survivalMinimums[n], false);
+      console.log("Season 1 outcome and AP witnesses passed · CASE", n);
+    }
     const mobile = process.env.CASE_WEBKIT === "1" ? await webkit.launch() : browser;
     try {
       const { defaultBrowserType, ...iphone } = devices["iPhone 13"];
       await progressionCheck(mobile, iphone);
+      for (let n = 1; n <= 10; n++) await checkEnding(mobile, n, deaths[n][0], true, iphone);
     } finally { if (mobile !== browser) await mobile.close(); }
     if (release) {
       const page = await browser.newPage();

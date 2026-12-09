@@ -60,15 +60,15 @@
       return granted && !available(granted, before) && available(granted, after) ? positions.get(granted).entry : null;
     }
 
-    function blockedOutcome(id, ending, progress) {
+    function outcome(id, ending, progress) {
       const position = positions.get(id);
-      if (position?.pack.unlock !== "surviving-ending" || !position.next) return null;
+      if (position?.pack.unlock !== "surviving-ending") return null;
       const verdict = survival(position.entry, ending);
-      if (verdict === "DECEASED" || (verdict === "UNDETERMINED" && !available(position.next.id, progress))) return verdict;
-      return null;
+      const assignment = position.next ? available(position.next.id, progress) ? "available" : "held" : null;
+      return { case: position.entry, verdict, assignment };
     }
 
-    return { available, next, grant, assignment, blockedOutcome };
+    return { available, next, grant, assignment, outcome };
   }
 
   function revealQueue() {
@@ -123,6 +123,49 @@
     return dialog;
   }
 
+  function deathRecord(outcome, saved, tr, retry) {
+    const panel = document.createElement("section");
+    panel.className = "ug-case-next ug-emr ug-emr-final";
+    panel.setAttribute("aria-labelledby", "emr-final-title");
+    const system = document.createElement("small");
+    system.textContent = "UNDIAGNOSED · EMR SYSTEM";
+    const heading = document.createElement("h2");
+    heading.id = "emr-final-title";
+    heading.textContent = tr("finalChart");
+    const summary = document.createElement("p");
+    summary.textContent = tr("patientDied");
+    summary.setAttribute("role", "status");
+    const facts = document.createElement("dl");
+    const rows = [
+      [tr("caseNumber"), caseLabel(outcome.case)],
+      [tr("patientOutcome"), tr("deceased")],
+      [tr("chartStatus"), tr(saved ? "chartSaved" : "chartUnsaved")]
+    ];
+    if (outcome.assignment) rows.push([tr("nextAssignment"), tr(outcome.assignment === "held" ? "assignmentHeld" : "assignmentRetained")]);
+    for (const [name, value] of rows) {
+      const label = document.createElement("dt");
+      label.textContent = name;
+      const detail = document.createElement("dd");
+      detail.textContent = value;
+      facts.append(label, detail);
+    }
+    panel.append(system, heading, summary, facts);
+    if (outcome.assignment === "held") {
+      const note = document.createElement("p");
+      note.className = "ug-emr-note";
+      note.textContent = tr("survivalRequired");
+      panel.append(note);
+    }
+    const actions = document.createElement("div");
+    actions.className = "ug-emr-actions";
+    const home = document.createElement("a");
+    home.href = "./?cases";
+    home.textContent = tr("returnToCases");
+    actions.append(UGUI.button(tr("retryThisCase"), retry), home);
+    panel.append(actions);
+    return panel;
+  }
+
   function connect(id) {
     let version = 0;
     let panel;
@@ -142,22 +185,30 @@
       if (dialog?.open) dialog.close();
     }
 
-    async function complete(ending, before, after, retry) {
+    async function complete(ending, before, after, saved, retry) {
       const current = version;
       if (!await ready || current !== version) return;
-      const unlock = after.temporary ? null : sequence.assignment(id, ending, before, after);
+      const progress = saved ? after : before;
+      const unlock = saved ? sequence.assignment(id, ending, before, after) : null;
       if (unlock) queueReveal(unlock.id);
-      if (!after.temporary) root.dispatchEvent(new Event("case-progress-changed"));
+      if (saved) root.dispatchEvent(new Event("case-progress-changed"));
       const language = after.settings.language;
       const tr = UGLocale.translator(language);
-      const blocked = sequence.blockedOutcome(id, ending, after);
-      const entry = sequence.next(id, after.temporary ? before : after);
+      const outcome = sequence.outcome(id, ending, progress);
+      if (outcome?.verdict === "DECEASED") {
+        root.UGAudio?.fadeOut();
+        panel = deathRecord(outcome, saved, tr, retry);
+        document.getElementById("ending")?.after(panel);
+        return;
+      }
+      const blocked = outcome?.verdict === "UNDETERMINED" && outcome.assignment === "held";
+      const entry = sequence.next(id, progress);
       if (!blocked && !entry) return;
       panel = document.createElement("div");
       panel.className = "ug-case-next";
       if (blocked) {
         const message = document.createElement("p");
-        message.textContent = tr(blocked === "DECEASED" ? "survivalRequired" : "survivalUnconfirmed");
+        message.textContent = tr("survivalUnconfirmed");
         panel.append(message, UGUI.button(tr("caseRetry"), retry, { className: "ug-btn" }));
       } else {
         const link = document.createElement("a");
