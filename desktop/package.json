@@ -1,0 +1,23 @@
+{
+  "name": "misdiagnosed-desktop",
+  "productName": "Misdiagnosed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Windows player for the shared Misdiagnosed game",
+  "main": "main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "test:desktop": "node test/smoke.cjs",
+    "package:win": "node package-win.cjs"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.2",
+    "playwright": "1.62.1"
+  }
+}

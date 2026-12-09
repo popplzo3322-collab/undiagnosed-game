@@ -8,6 +8,20 @@
   const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
   const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
+  function parseProgress(raw) {
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      if (data?.version > VERSION) return { readOnly: true };
+      if ([1, VERSION].includes(data?.version) && [data.settings, data.cases, data.runs]
+        .every(value => value == null || isRecord(value)) &&
+        Object.values(data.cases ?? {}).every(entry => isRecord(entry) &&
+          ["plays", "clears", "apSpent", "testsOrdered", "turnsPlayed"].every(key => Number.isInteger(entry[key]) && entry[key] >= 0) &&
+          Array.isArray(entry.endings) && Array.isArray(entry.achievements))) return data;
+    } catch { /* Try the backup before starting with an empty record. */ }
+    return null;
+  }
+
   function createStore(storage) {
     let fallback;
     function readStorage(key) {
@@ -15,27 +29,13 @@
       catch { return null; }
     }
 
-    function parse(raw) {
-      if (!raw) return null;
-      try {
-        const data = JSON.parse(raw);
-        if (data?.version > VERSION) return { readOnly: true };
-        if ([1, VERSION].includes(data?.version) && [data.settings, data.cases, data.runs]
-          .every(value => value == null || isRecord(value)) &&
-          Object.values(data.cases ?? {}).every(entry => isRecord(entry) &&
-            ["plays", "clears", "apSpent", "testsOrdered", "turnsPlayed"].every(key => Number.isInteger(entry[key]) && entry[key] >= 0) &&
-            Array.isArray(entry.endings) && Array.isArray(entry.achievements))) return data;
-      } catch { /* Try the backup before starting with an empty record. */ }
-      return null;
-    }
-
     function read() {
       const raw = readStorage(KEY);
       const fresh = { version: VERSION, settings: { ...defaults, sfxEnabled: readStorage("ug-sfx") !== "off" }, cases: {}, runs: {} };
-      const primary = parse(raw);
+      const primary = parseProgress(raw);
       if (primary?.readOnly) return { ...fresh, readOnly: true };
       if (fallback && raw === fallback.previous) return { ...fallback.data, temporary: true };
-      const backup = !primary ? parse(readStorage(BACKUP_KEY)) : null;
+      const backup = !primary ? parseProgress(readStorage(BACKUP_KEY)) : null;
       if (backup?.readOnly) return { ...fresh, readOnly: true };
       const data = primary ?? backup;
       if (!data) return raw ? { ...fresh, damaged: true } : fresh;
@@ -124,7 +124,7 @@
     }
 
     function backupRun(id, stamp) {
-      const previous = parse(readStorage(BACKUP_KEY))?.runs?.[id];
+      const previous = parseProgress(readStorage(BACKUP_KEY))?.runs?.[id];
       return stamp && previous?.stamp === stamp ? previous : null;
     }
 
@@ -135,10 +135,10 @@
     };
   }
 
-  if (typeof module === "object" && module.exports) module.exports = { createStore, KEY, BACKUP_KEY };
+  if (typeof module === "object" && module.exports) module.exports = { createStore, parseProgress, KEY, BACKUP_KEY };
   else {
     let storage;
-    try { storage = root.localStorage; } catch { /* Storage may be disabled. */ }
+    try { storage = root.UGDesktopProgress ?? root.localStorage; } catch { /* Storage may be disabled. */ }
     root.UGProgress = createStore(storage);
   }
 })(globalThis);

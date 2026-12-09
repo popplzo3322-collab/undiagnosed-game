@@ -1,0 +1,67 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { spawn } = require("node:child_process");
+const { once } = require("node:events");
+const { setTimeout: delay } = require("node:timers/promises");
+const { chromium } = require("playwright");
+
+const executable = path.resolve(__dirname, "../dist/Misdiagnosed-win32-x64/Misdiagnosed.exe");
+
+async function devToolsEndpoint(child, profile, output) {
+  for (let retry = 0; retry < 120; retry++) {
+    if (child.exitCode !== null) throw Error("Windows executable exited: " + output());
+    const logged = /DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/\S+)/.exec(output());
+    if (logged) return logged[1];
+    try {
+      const [port, suffix] = (await fs.readFile(path.join(profile, "DevToolsActivePort"), "utf8")).trim().split(/\r?\n/);
+      if (/^\d+$/.test(port) && suffix?.startsWith("/devtools/browser/")) return "ws://127.0.0.1:" + port + suffix;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await delay(250);
+  }
+  throw Error("Windows executable did not open its game window: " + output());
+}
+
+async function verify() {
+  if (process.platform !== "win32") throw Error("Run this packaged Windows check on Windows");
+  await fs.access(executable);
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), "misdiagnosed-package-"));
+  const processHandle = spawn(executable, [
+    "--remote-debugging-port=0", "--enable-logging=stderr", "--user-data-dir=" + profile
+  ], { cwd: path.dirname(executable), stdio: ["ignore", "pipe", "pipe"] });
+  let logs = "";
+  let browser;
+  for (const stream of [processHandle.stdout, processHandle.stderr]) {
+    stream.on("data", chunk => { logs = (logs + chunk.toString()).slice(-12000); });
+  }
+  const exited = once(processHandle, "exit");
+  try {
+    const endpoint = await devToolsEndpoint(processHandle, profile, () => logs);
+    browser = await chromium.connectOverCDP(endpoint);
+    const context = browser.contexts()[0];
+    const page = context.pages()[0] ?? await context.waitForEvent("page");
+    assert.ok(await page.evaluate(() => /Windows NT.*Win64.*x64/.test(navigator.userAgent)));
+    await page.locator("#chooseCase001").waitFor();
+    const local = await page.evaluate(async () => {
+      const catalog = await UGCatalog.load();
+      const gameEntries = catalog.packages.flatMap(pack => pack.cases).filter(entry => /^case-\d{3}$/.test(entry.id));
+      const responses = await Promise.all(gameEntries.map(entry => fetch(UGCatalog.asset(entry.legacyRoute))));
+      return { origin: location.origin, count: responses.filter(response => response.ok).length,
+        sandboxed: typeof process === "undefined", bridge: typeof UGDesktopProgress.getItem === "function" };
+    });
+    assert.deepEqual(local, { origin: "misdiagnosed://game", count: 20, sandboxed: true, bridge: true });
+    console.log("Native Windows x64 Misdiagnosed.exe launched and read 20 bundled routes.");
+  } finally {
+    try { await browser?.close(); }
+    finally {
+      if (processHandle.exitCode === null) processHandle.kill();
+      await exited;
+      await fs.rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
+    }
+  }
+}
+
+verify().catch(error => { console.error(error); process.exitCode = 1; });
