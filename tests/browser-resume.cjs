@@ -109,13 +109,16 @@ async function main() {
     const verified = [];
     for (const n of selection.length ? selection : allCases) {
       const results = [];
-      for (const [index, row] of currentRows(n).entries()) results.push(await run(browser, n, row, index === 0 || Boolean(row.previousEnding)));
+      for (const [index, row] of currentRows(n).entries()) {
+        const checkpoints = index === 0 || Boolean(row.previousEnding) || (n === 7 && row.route.includes("t6"));
+        results.push(await run(browser, n, row, checkpoints));
+      }
       verified.push({ n, results });
       console.log(caseId(n), results.length, new Set(results.map(x => x.ending)).size, results.reduce((a,x) => a+x.resumed,0));
     }
     if (!selection.length) {
-      assert.equal(verified.reduce((total, { results }) => total + results.length, 0), 138);
-      assert.equal(verified.reduce((total, { results }) => total + new Set(results.map(x => x.ending)).size, 0), 111);
+      assert.equal(verified.reduce((total, { results }) => total + results.length, 0), 145);
+      assert.equal(verified.reduce((total, { results }) => total + new Set(results.map(x => x.ending)).size, 0), 112);
       assert.equal(new Set(verified.flatMap(({ results }) => results.flatMap(x => x.achievements))).size, 10);
     }
   } finally {

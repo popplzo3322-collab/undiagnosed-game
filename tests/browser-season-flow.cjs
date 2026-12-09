@@ -23,8 +23,12 @@ async function expectOrder(page) {
   assert.equal(await page.locator('[href*="case011.html"]').count(), 0);
 }
 
-async function play(page, n, { route, answers }) {
+async function playActions(page, n, route) {
   await page.evaluate("(" + clickLegacy.toString() + ")(" + n + "," + JSON.stringify(route.split(/\s+/)) + ")");
+}
+
+async function play(page, n, { route, answers }) {
+  await playActions(page, n, route);
   await submit(page, answers);
 }
 
@@ -201,6 +205,60 @@ async function checkEnding(browser, n, row, fatal, options) {
   } finally { await context.close(); }
 }
 
+async function checkDkaProgression(browser, options) {
+  const context = await browser.newContext(options);
+  try {
+    const page = await context.newPage();
+    const address = target + "/case007.html";
+    await page.goto(address);
+    await page.evaluate(seedPreviousCase, 7);
+    await start(page, 7);
+    const therapy = page.getByRole("button", { name: "처치", exact: true });
+    const handoff = page.getByRole("button", { name: /응급 안정화·집중치료 인계/ });
+    await therapy.click();
+    assert.equal(await handoff.count(), 0);
+    assert.equal(await page.locator("#statetitle").textContent(), "복통과 빠른 호흡");
+    await page.evaluate(() => treat(6));
+    assert.equal(await page.locator("#ap").textContent(), "4 AP");
+
+    for (const [title, pressure, warning] of [
+      ["탈수와 순환 악화", "96/62", "체액 상태와 전해질"],
+      ["산증 악화 의심 · 의식 변화", "90/56", "응급 안정화와 집중치료 인계"],
+      ["중증 순환부전 위험", "78/46", "마지막 응급 대응 기회"]
+    ]) {
+      await page.locator("#next").click();
+      assert.equal(await page.locator("#statetitle").textContent(), title);
+      assert.match(await page.locator("#vitals").textContent(), new RegExp(pressure));
+      assert.match(await page.locator("#statehint").textContent(), new RegExp(warning));
+      assert.equal(await handoff.isVisible(), title !== "탈수와 순환 악화");
+    }
+    await page.locator("#next").click();
+    await submit(page, { guess: "dka", plan: "continue" });
+    const record = finalRecord(page);
+    await record.getByText("보류", { exact: true }).waitFor();
+    assert.match(await page.locator("#endingTitle").textContent(), /멈추지 못한 산증/);
+    assert.equal(await assignment(page).count(), 0);
+    await record.getByRole("link", { name: "증례 목록으로 돌아가기" }).click();
+    await expectOrder(page);
+    assert.equal(await card(page, "case-008").isDisabled(), true);
+
+    await page.goto(address);
+    await start(page, 7);
+    await play(page, 7, survivalMinimums[7]);
+    await assignment(page).getByRole("button", { name: "나중에 확인" }).click();
+    await page.goto(address);
+    await start(page, 7);
+    await playActions(page, 7, "| | x2");
+    await page.locator("#labmodal").getByText("7.08", { exact: true }).waitFor();
+    await play(page, 7, { route: "| |" });
+    await record.getByText("해금 유지", { exact: true }).waitFor();
+    assert.equal(await record.getByText("보류", { exact: true }).count(), 0);
+    assert.deepEqual(await page.evaluate(() => UGProgress.readPersisted().cases["case-007"].endings),
+      ["D-untreated", "D"]);
+    assert.equal(await assignment(page).count(), 0);
+  } finally { await context.close(); }
+}
+
 async function checkMusicAndFinalTurn(browser) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   try {
@@ -242,6 +300,7 @@ async function checkMusicAndFinalTurn(browser) {
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
   try {
     await progressionCheck(browser, { viewport: { width: 1300, height: 870 } });
+    await checkDkaProgression(browser);
     await oldSaveAndFinalCheck(browser);
     await checkMusicAndFinalTurn(browser);
     for (let n = 1; n <= 10; n++) {
@@ -253,6 +312,7 @@ async function checkMusicAndFinalTurn(browser) {
     try {
       const { defaultBrowserType, ...iphone } = devices["iPhone 13"];
       await progressionCheck(mobile, iphone);
+      await checkDkaProgression(mobile, iphone);
       for (let n = 1; n <= 10; n++) await checkEnding(mobile, n, deaths[n][0], true, iphone);
     } finally { if (mobile !== browser) await mobile.close(); }
     if (release) {

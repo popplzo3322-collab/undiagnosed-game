@@ -81,8 +81,8 @@ async function checkRoutes(page) {
     count += rows.length;
     endings += ids.size;
   }
-  assert.deepEqual([count, endings, achievements.size], [138, 111, 10]);
-  console.log("138 desktop routes · 111 ending IDs · 10 achievements · 20 minimum AP routes");
+  assert.deepEqual([count, endings, achievements.size], [145, 112, 10]);
+  console.log("145 desktop routes · 112 ending IDs · 10 achievements · 20 minimum AP routes");
 }
 
 async function smoke(profile) {

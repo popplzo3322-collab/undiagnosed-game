@@ -190,7 +190,8 @@
             "C": "SURVIVED",
             "D": "SURVIVED",
             "D-alarm": "SURVIVED",
-            "D-arrhythmia": "DECEASED"
+            "D-arrhythmia": "DECEASED",
+            "D-untreated": "DECEASED"
           }
         },
         {

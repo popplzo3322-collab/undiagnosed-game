@@ -3,7 +3,7 @@ const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const scenarios = require("./legacy-scenarios.cjs");
 const { seedPreviousCase } = require("./legacy-controls.cjs");
-const { changedRoute, newDeaths, revisedNarrative } = require("./season1-endings.cjs");
+const { currentOutcome, revisedNarrative } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const baseline = process.env.CASE_BASELINE ?? "http://127.0.0.1:3001";
@@ -78,7 +78,7 @@ async function run(browser, n, scenario) {
   try {
     const [left, right] = await Promise.all([open(context, baseline, n), open(context, target, n)]);
     const id = "case-" + String(n).padStart(3, "0");
-    const oldOutcome = changedRoute(n, scenario.route);
+    const expected = currentOutcome(n, scenario);
     const endingId = page => page.evaluate(id => globalThis.UGProgress?.read().cases[id]?.lastEnding, id);
     const compare = async (stage) => {
       const [before, after] = await Promise.all([snapshot(left.page), snapshot(right.page)]);
@@ -91,10 +91,16 @@ async function run(browser, n, scenario) {
           ending[1] = ending[1].replace("획득한 성취: 응급 상황 대응", "");
         }
       }
-      if (observed && observed === newDeaths[n]?.id) {
-        assert.equal(original ?? scenario.ending ?? oldOutcome, oldOutcome, "Reviewed predecessor outcome");
-        assert.ok(oldOutcome, "New outcome is limited to specifically reviewed comparison routes");
-        assert.match(after.nodes.ending[1], new RegExp(newDeaths[n].title));
+      if (n === 7 && expected.ending === "D-untreated" && after.state.turn >= 2) {
+        // Detailed new vital signs, warnings and rescue gates are checked separately in browser-season-flow.
+        for (const key of ["speech", "vitals"]) {
+          assert.notEqual(after.nodes[key][1], before.nodes[key][1], "Untreated CASE 007 deteriorates");
+          after.nodes[key][1] = before.nodes[key][1];
+        }
+      }
+      if (observed && expected.previousEnding && observed === expected.ending) {
+        assert.equal(original ?? scenario.ending ?? expected.previousEnding, expected.previousEnding, "Reviewed predecessor outcome");
+        assert.match(after.nodes.ending[1], new RegExp(expected.text));
         assert.match(after.nodes.ending[1], /사망/);
         // Replace the reviewed terminal narrative and outcome field only. Control state and all treatment data still match.
         after.nodes.ending[1] = before.nodes.ending[1];
@@ -131,7 +137,7 @@ async function run(browser, n, scenario) {
     await compare("ending");
     const saved = await right.page.evaluate(id => UGProgress.read().cases[id], id);
     assert.ok(saved?.lastEnding, "Case " + n + " completed and recorded");
-    if (oldOutcome || scenario.ending) assert.equal(saved.lastEnding, oldOutcome ? newDeaths[n].id : scenario.ending, "Case " + n + " outcome");
+    if (expected.ending) assert.equal(saved.lastEnding, expected.ending, "Case " + n + " outcome");
     if (scenario.achievements) assert.deepEqual(saved.achievements, scenario.achievements);
     if (n === 1 && saved.lastEnding === "A") assert.equal(saved.achievements.length, 5);
     if (n >= 17 && saved.lastEnding === "A") assert.deepEqual(saved.achievements, [id + "-achievement"]);

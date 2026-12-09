@@ -19,8 +19,28 @@ function reset(){UGUI.prepareCase();
 }
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
+function needsDkaStabilization(){
+ return !g.safeInsulin&&!g.tx.replace&&!g.tx.rescue;
+}
+function dkaDeterioration(){
+ // A completed handoff stops turn-based deterioration. It does not resolve the acidosis.
+ // Give the original early arrhythmia its own clinical course.
+ if(g.complication&&g.tx.insulin<3)return undefined;
+ return needsDkaStabilization() ? DKA_DECLINE[(g.tx.handoff||g.turn)-2] : undefined;
+}
 function encounterState(){
  const hydrated=!!(g.tx.fluid||g.tx.replace);
+ const decline=dkaDeterioration();
+ if(decline){
+  const handedOff=!!g.tx.handoff;
+  const speech=handedOff?"중환자팀과 함께 호흡·순환을 지지하고 있습니다. 의식과 대사 상태를 계속 관찰합니다.":decline.speech;
+  const rhythm=g.complication?" 불규칙한 박동도 계속 관찰됩니다.":"";
+  const hint=g.complication?"인슐린을 중단하고 불규칙한 박동과 전해질 이상에 응급 대응할 수 있습니다.":decline.hint;
+  const circulation=hydrated?1:0;
+  return ["S"+g.turn+" · 재평가",handedOff?"집중치료 인계":decline.title,speech+rhythm+(g.response?"\n\n"+g.response:""),
+   "36.9",decline.bp[circulation],decline.pulse[circulation],decline.rr,"99",
+   handedOff?"중환자팀이 순환과 전해질을 감시하며 치료를 이어갑니다.":hint];
+ }
  const states=[
   ["복통과 빠른 호흡","환자가 구토 봉투를 쥔 채 문장 중간마다 깊게 숨을 들이쉽니다."],
   ["숨을 쉬는 데 힘이 들어요","환자가 침대에 등을 기대지만 깊은 호흡은 이어집니다."],
@@ -39,8 +59,9 @@ function history(i){
 function potassium(){if(g.complication){if(g.tx.restart)return 3.6;if(g.tx.rescue&&g.turn>g.tx.rescue)return 3.7;return 2.7;}return g.safeInsulin?3.6:g.tx.replace&&g.turn>g.tx.replace?3.7:3.0;}
 function reportData(type){
  const k=potassium();
+ const decline=dkaDeterioration();
  const rowK=["칼륨",k.toFixed(1)+" mmol/L","3.5–5.0",k<3.5?"LOW":""];
- const metabolic=[["정맥혈 pH",g.safeInsulin?"7.27":"7.18","정맥혈 참고치 7.31–7.41","LOW"],["HCO₃⁻",g.safeInsulin?"15 mmol/L":"10 mmol/L","22–28","LOW"],["β-하이드록시부티레이트",g.safeInsulin?"2.4 mmol/L":"5.4 mmol/L","< 0.6","HIGH"]];
+ const metabolic=[["정맥혈 pH",decline?.ph??(g.safeInsulin?"7.27":"7.18"),"정맥혈 참고치 7.31–7.41","LOW"],["HCO₃⁻",(decline?.bicarbonate??(g.safeInsulin?"15":"10"))+" mmol/L","22–28","LOW"],["β-하이드록시부티레이트",(decline?.ketones??(g.safeInsulin?"2.4":"5.4"))+" mmol/L","< 0.6","HIGH"]];
  const glucose=["혈당",g.safeInsulin?"218 mg/dL":"348 mg/dL","임상 상황에 따라 해석","HIGH"];
  return {
   blood:{sample:"정맥혈",rows:[glucose,rowK,["Na⁺","133 mmol/L","135–145","LOW"],["Cl⁻","98 mmol/L","98–107"],["Cr","1.3 mg/dL","0.7–1.3"],["WBC","13,200 /µL","4,000–11,000","HIGH"],["Hb","15.7 g/dL","13–17"],["혈소판","268,000 /µL","150,000–450,000"]],note:"채혈 시점의 수치입니다."},
@@ -72,7 +93,12 @@ function study(i){
  g.labs.push({...reportData(x.type),type:x.type,title:x.title,taken:g.turn});
  log("검사 결과 · "+x.title,"검사 결과 보관함에서 상세 소견을 열 수 있습니다.");render();openReport(g.labs.length-1);
 }
-function treatmentVisible(t){if(t.key==="rescue")return g.complication;if(t.key==="restart")return g.complication&&g.recovered&&g.verified;return t.key!=="replace"||g.x.has(0); }
+function treatmentVisible(t){
+ if(t.key==="rescue")return g.complication;
+ if(t.key==="restart")return g.complication&&g.recovered&&g.verified;
+ if(t.key==="handoff")return g.turn>=3&&!g.complication&&needsDkaStabilization();
+ return t.key!=="replace"||g.x.has(0);
+}
 function treat(i){
  const t=T[i];if(!t||!canAct(t.cost||2,false)||g.t.has(i)||!treatmentVisible(t))return;
  gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;
@@ -82,7 +108,8 @@ function treat(i){
   antiemetic:"구토는 줄었지만 가만히 누워서도 숨이 깊고 빠릅니다.",
   insulin:"인슐린 투여를 시작했습니다. 혈당·칼륨 및 산염기 상태를 추적하며 치료 반응을 평가합니다.",
   rescue:"인슐린을 중단하고 칼륨 보충과 지속적인 심전도 감시를 시작했습니다. 즉시 정상화된 것으로 판단하지 않고 전해질 및 리듬을 재확인합니다.",
-  restart:"전해질과 심장 리듬이 안정된 것을 확인해 인슐린 치료를 재개했습니다. 혈당과 케톤·산염기 상태를 추적합니다."
+  restart:"전해질과 심장 리듬이 안정된 것을 확인해 인슐린 치료를 재개했습니다. 혈당과 케톤·산염기 상태를 추적합니다.",
+  handoff:"응급팀과 호흡·순환을 평가하고 정맥 수액 및 전해질 감시를 시작했습니다. 중환자팀이 순환과 대사 상태의 치료를 이어갑니다."
  };
  if(t.key==="insulin"){
   g.safeInsulin=g.verified;
@@ -111,10 +138,15 @@ function submitFinal(){
  const plan=$("plan").value;
  const ready=g.x.has(0)&&g.x.has(2)&&g.x.has(5)&&g.x.has(6)&&g.safeInsulin;
  let title="치료 지연",body="환자의 호흡은 여전히 깊고 빠릅니다. 다음 근무자가 대사 이상을 다시 평가하고 치료를 이어갑니다.";
- const fatal=persistentArrhythmia();
- if(fatal){
+ let deathEnding;
+ if(persistentArrhythmia()){
+  deathEnding="D-arrhythmia";
   title="박동 뒤의 정적";
   body="불규칙한 박동이 여러 차례 이어졌지만 응급 대응이 시작되지 않았습니다. 심한 칼륨 저하와 대사 이상이 지속되며 환자의 의식과 순환이 악화되었습니다. 의료진이 응급 소생을 시도했으나 치명적인 부정맥에서 회복하지 못해 환자는 사망했습니다. 진료 기록에는 두근거림이 처음 시작된 시각이 남았습니다.";
+ }else if(needsDkaStabilization()&&!g.tx.handoff){
+  deathEnding="D-untreated";
+  title="멈추지 못한 산증";
+  body="준호 씨의 호흡은 시간이 지날수록 깊고 빨라졌습니다.\n\n처음에는 복통을 호소하던 그는 어느 순간부터 의료진의 질문에도 제대로 대답하지 못했습니다.\n\n진료가 끝난 뒤에도 혈압은 계속 떨어졌고, 뒤늦게 시작된 응급처치에도 심각한 대사 이상과 순환부전은 회복되지 않았습니다.\n\n준호 씨는 끝내 사망했습니다.\n\n동생은 병원에 오기 전, 오빠가 했던 말을 떠올렸습니다.\n\n“그냥 배탈인가 봐. 조금 쉬면 괜찮아지겠지.”\n\n그날의 복통은 단순한 배탈이 아니었습니다.";
  }else if(g.complication){
   if(g.recovered){title="다시 고른 박동";body=g.tx.restart?"응급 대응으로 심장 리듬과 전해질이 안정되었고 인슐린 치료를 재개했습니다. 초기 치료가 지연되어 추가 입원 치료가 필요합니다.":"응급 대응으로 불규칙한 박동이 줄고 전해질이 안정되었습니다. 케톤산증 치료는 아직 끝나지 않아 전문팀이 치료를 이어갑니다.";}else{title="모니터 알람";body=g.tx.rescue?"인슐린을 중단하고 칼륨 보충과 감시를 시작했지만 재검으로 안정 여부를 확인하지 못했습니다. 추가 응급 평가가 필요합니다.":"환자의 불규칙한 박동이 지속됩니다. 의료진은 인슐린 투여를 중단하고 전해질 이상에 대한 응급 대응을 시작합니다. 케톤산증 치료가 지연됩니다.";}
  }else if(g.safeInsulin&&plan==="stop"){
@@ -125,7 +157,7 @@ function submitFinal(){
   title="야간 인계";body="환자의 상태는 안정되었고 입원 치료를 이어갑니다. 다음 근무자가 케톤과 산증의 경과를 다시 확인합니다.";
  }
  const grade=title==="한 문장을 끝까지"?"A":title==="다시 고른 박동"||title==="야간 인계"?"B":title==="내려간 숫자"?"C":"D";const endingId=({"다시 고른 박동":"B-recovery","모니터 알람":"D-alarm"})[title]||grade;
- gameplay.complete(fatal?"D-arrhythmia":endingId);window.UGSFX?.ending(grade);
+ gameplay.complete(deathEnding??endingId);window.UGSFX?.ending(grade);
  $("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=grade==="A"?"최종 진단 · 당뇨병성 케톤산증. 깊고 빠른 호흡, 케톤 증가와 산증이 주요 단서였습니다. 이 환자는 칼륨이 낮아 보충 후 재확인을 거쳐 인슐린을 시작해야 했습니다. 혈당이 먼저 떨어져도 케톤산증이 지속될 수 있습니다. 심전도는 부정맥을 확인하는 유용한 검사이며, 응급 대응과 전해질 확인을 지연시키지 않아야 합니다.":"";$("final").classList.toggle("hidden",!(grade==="A"));
 }
@@ -156,7 +188,7 @@ function render(){
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
- $("statecode").textContent=p[0];$("statetitle").style.color=g.complication&&!g.recovered?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
+ $("statecode").textContent=p[0];$("statetitle").style.color=(g.complication&&!g.recovered)||(g.turn>=3&&needsDkaStabilization()&&!g.tx.handoff)?"#ff9a9a":"";$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("statehint").textContent=p[8];
  window.UGSFX?.observe(g.turn,p[5],g.ended);$("vitals").innerHTML=[["체온",p[3]+"°C"],["혈압",p[4]+" mmHg"],["심박수",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]+"%"]].map(v=>'<div><small>'+esc(v[0])+'</small><b>'+esc(v[1])+'</b></div>').join("");
  const treated=[...g.t].map(i=>T[i].title);$("flags").innerHTML=(treated.length?treated:["기록된 처치 없음"]).map(t=>"<span>"+esc(t)+"</span>").join("");
  $("journal").innerHTML=g.logs.map(item=>'<div class="entry '+(item.tone==="alert"?"alert":"")+'"><small>'+item.turn+'턴 · 진료 기록</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p></div>').join("");

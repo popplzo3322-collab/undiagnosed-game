@@ -1,6 +1,8 @@
 const { scenarios, minimums, variants, delayedReports } = require("./logic-fixtures.cjs");
 
 const pass = "| | | | |";
+const untreatedDka = { id: "D-untreated", title: "멈추지 못한 산증" };
+const finalHandoff = { ending: "D", route: "| | | t6 |", ap: 2 };
 const newDeaths = {
   2: { id: "D-respiratory-failure", title: "짧아지는 숨" },
   4: { id: "D-hypoxia", title: "멈춘 시계" },
@@ -15,11 +17,10 @@ const rerouted = {
   2: [[pass, "D"], ["t7 | | | |", "C"], ["| | | x7 | |", "D"]],
   4: [[pass, "D"], ["x0 | | | |", "D-missed-exposure"]],
   6: [[pass, "D"]],
-  7: [["t2 | | | |", "D-alarm"]],
+  7: [[pass, "D", untreatedDka], ["t2 | | | |", "D-alarm"]],
   9: [[pass, "C"]],
   10: [[pass, "C"], ["| | | x4 | |", "C"]]
 };
-const changedRoute = (n, route) => rerouted[n]?.find(([tokens]) => tokens === route.trim())?.[1];
 
 const revisedNarrative = {
   1: {
@@ -42,7 +43,16 @@ const additional = {
   2: [{ ending: "D", route: "t5 | | | |", ap: 2 }, { ending: "C", route: "t7 t5 | | | |", ap: 4 }],
   4: [{ ending: "D", route: "t4 | | | |", ap: 2 }, { ending: "D-missed-exposure", route: "x0 t4 | | | |", ap: 4 }],
   6: [{ ending: "D", route: "t1 | | | |", ap: 2 }],
-  7: [{ ending: "D-alarm", route: "| | t2 | |", ap: 1, text: "환자의 불규칙한 박동이 지속됩니다" }],
+  7: [
+    { ending: "D-alarm", route: "x0 t1 | | t2 | |", ap: 5, text: "환자의 불규칙한 박동이 지속됩니다" },
+    { ending: untreatedDka.id, route: "| | t2 | |", ap: 1 },
+    { ending: untreatedDka.id, route: "h0 x0 | x2 | | |", ap: 5 },
+    { ending: untreatedDka.id, route: "t3 | | | |", ap: 2 },
+    { ending: untreatedDka.id, route: "t0 | | | |", ap: 2 },
+    finalHandoff,
+    { ending: "D", route: "t0 | | t6 | |", ap: 4 },
+    { ending: "D", route: "x0 t1 | x5 | | |", ap: 5 }
+  ],
   9: [{ ending: "C", route: "| | | x3 t4 |", ap: 4 }],
   10: [
     { ending: "C", route: "x1 t1 | | | |", ap: 4 },
@@ -57,7 +67,10 @@ const deaths = {
   4: [{ ending: newDeaths[4].id, route: pass, ap: 0 }],
   5: [{ ending: "D", route: pass, ap: 0 }],
   6: [{ ending: newDeaths[6].id, route: pass, ap: 0 }],
-  7: [{ ending: newDeaths[7].id, route: "t2 | | | |", ap: 1, answers: { guess: "dka", plan: "continue" } }],
+  7: [
+    { ending: untreatedDka.id, route: pass, ap: 0, answers: { guess: "dka", plan: "continue" } },
+    { ending: newDeaths[7].id, route: "t2 | | | |", ap: 1, answers: { guess: "dka", plan: "continue" } }
+  ],
   8: [{ ending: "D", route: "| | | |", ap: 0, answers: { guess: "pneumonia", plan: "observe" } }],
   9: [{ ending: newDeaths[9].id, route: pass, ap: 0 }],
   10: [{ ending: newDeaths[10].id, route: pass, ap: 0 }]
@@ -70,18 +83,19 @@ const survivalMinimums = {
   4: additional[4][0],
   5: { ending: "C", route: "t1 | | | |", ap: 1 },
   6: additional[6][0],
-  7: { ending: "D", route: pass, ap: 0 },
+  7: finalHandoff,
   8: { ending: "B-heart-failure", route: "| | | t10 |", ap: 2 },
   9: { ending: "C", route: "t5 | | | |", ap: 1 },
   10: { ending: "B-rescue", route: "| | t7 | |", ap: 2 }
 };
 
 function currentOutcome(n, row) {
-  const previousEnding = changedRoute(n, row.route);
-  if (!previousEnding) return row;
+  const change = rerouted[n]?.find(([tokens]) => tokens === row.route.trim());
+  if (!change) return row;
+  const [, previousEnding, alternateEnding] = change;
   const ending = row.ending ?? row.id;
   if (ending !== undefined && ending !== previousEnding) throw Error("Invalid legacy fixture " + n + " " + row.route);
-  const { id, title } = newDeaths[n];
+  const { id, title } = alternateEnding ?? newDeaths[n];
   return { ...row, id, ending: id, previousEnding, text: title };
 }
 
@@ -93,4 +107,4 @@ function currentRows(n) {
   return [...previous.map(row => currentOutcome(n, row)), ...(additional[n] ?? [])];
 }
 
-module.exports = { changedRoute, newDeaths, revisedNarrative, currentOutcome, currentRows, deaths, survivalMinimums };
+module.exports = { revisedNarrative, currentOutcome, currentRows, deaths, survivalMinimums };

@@ -63,7 +63,7 @@ test("every reachable Season 1 ending ID has an explicit survival status and the
     total += ids.size;
     deathCount += fatalIds.size;
   }
-  assert.deepEqual([total, deathCount], [61, 12]);
+  assert.deepEqual([total, deathCount], [62, 13]);
 });
 
 test("migration grants access from exact surviving endings and preserves old starts and records", () => {

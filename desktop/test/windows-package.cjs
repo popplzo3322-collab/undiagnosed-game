@@ -6,7 +6,7 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright");
-const { clickLegacy } = require("../../tests/legacy-controls.cjs");
+const { clickLegacy, seedPreviousCase } = require("../../tests/legacy-controls.cjs");
 
 const seasonOne = process.argv.includes("--season-1");
 const executable = path.resolve(__dirname, "../dist", seasonOne ? "season-1" : ".",
@@ -86,6 +86,21 @@ async function verify() {
       await page.reload();
       await page.locator('.world-case[data-case-id="case-002"][href]').waitFor({ state: "attached" });
       assert.equal(await page.locator("dialog.ug-emr").count(), 0);
+
+      await page.goto("misdiagnosed://game/case007.html");
+      await page.evaluate(seedPreviousCase, 7);
+      await page.locator("#start").click();
+      await page.evaluate("(" + clickLegacy.toString() + ') (7,["|","|","|","|"])');
+      await page.locator("#guess").selectOption("dka");
+      await page.locator("#plan").selectOption("continue");
+      await page.locator("#submit").click();
+      await record.getByText("보류", { exact: true }).waitFor();
+      assert.match(await page.locator("#endingTitle").textContent(), /멈추지 못한 산증/);
+      assert.equal(await page.evaluate(() => UGProgress.readPersisted().cases["case-007"].lastEnding), "D-untreated");
+      await record.getByRole("link", { name: "증례 목록으로 돌아가기" }).click();
+      const nextCase = page.locator('.world-case[data-case-id="case-008"]');
+      await nextCase.waitFor();
+      assert.equal(await nextCase.isDisabled(), true);
     }
     console.log("Native Windows x64 Misdiagnosed.exe launched and read " + local.count + " bundled routes.");
   } finally {
