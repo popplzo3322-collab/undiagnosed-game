@@ -10,13 +10,13 @@ CASE 001부터 시작해 환자가 생존하는 엔딩을 저장하면 바로 �
 | 004 | `A`, `B`, `C`, `C-followup`, `D`, `D-missed-exposure` | `D-hypoxia` | — |
 | 005 | `A`, `B`, `C` | `D` | — |
 | 006 | `A`, `B`, `C`, `D` | `D-systemic-complications` | — |
-| 007 | `A`, `B`, `B-recovery`, `C`, `D`, `D-alarm` | `D-arrhythmia` | — |
+| 007 | `A`, `B`, `B-recovery`, `C`, `D`, `D-alarm` | `D-arrhythmia`, `D-untreated` | — |
 | 008 | `A`, `B`, `B-heart-failure`, `B-stroke`, `C`, `C-stroke` | `D` | — |
 | 009 | `A`, `B`, `B-rescue`, `B-source`, `C`, `D`, `D-support` | `D-circulatory-failure` | — |
 | 010 | `A`, `B`, `B-no-dialysis`, `B-rescue`, `C`, `D` | `D-electrolyte-crisis` | — |
-| **합계** | **49** | **12** | **0** |
+| **합계** | **49** | **13** | **0** |
 
-CASE 001의 `D`와 `D-shock`, CASE 005와 CASE 008의 `D`는 제작자 확정에 따라 사망으로 분류했다. CASE 003의 두 사망 ID는 이전 판정과 동일하다. 6개 신규 분기 ID와 55개 이전 ID는 실제 저장 키를 기준으로 집계했다. [분류 데이터](../cases/catalog.json) · [분기별 판정과 검증 경로](season1-death-endings.md)
+CASE 001의 `D`와 `D-shock`, CASE 005와 CASE 008의 `D`는 제작자 확정에 따라 사망으로 분류했다. CASE 003의 두 사망 ID는 이전 판정과 동일하다. CASE 007의 `D-untreated`를 포함해 실제 저장 키 기준 62개를 집계했다. [CASE 007 무처치 사망 판정](case007-untreated-ending.md) [분류 데이터](../cases/catalog.json) · [분기별 판정과 검증 경로](season1-death-endings.md)
 
 ## 저장 호환
 
