@@ -2,12 +2,13 @@ name: Windows PC test package
 
 on:
   push:
-    branches: [feature/windows-electron]
+    branches: [feature/windows-electron, feature/season1-case-order]
     paths:
       - ".github/workflows/windows-pc.yml"
       - "desktop/**"
       - "engine/**"
       - "cases/**"
+      - "scripts/**"
       - "tests/**"
       - "*.html"
       - "*.js"
@@ -38,15 +39,30 @@ jobs:
           node desktop/node_modules/electron/install.js
       - name: Run shared and desktop tests
         run: |
-          node --test tests/core.test.cjs
+          node --test tests/core.test.cjs tests/case-flow.test.cjs
           npm --prefix desktop test
           npm --prefix desktop run test:desktop -- --all-routes
       - name: Build Windows x64
-        run: npm --prefix desktop run package:win
+        run: |
+          if ($env:GITHUB_REF_NAME -eq "feature/season1-case-order") {
+            npm --prefix desktop run package:win:season1
+          } else {
+            npm --prefix desktop run package:win
+          }
       - name: Launch the packaged Windows executable
-        run: node desktop/test/windows-package.cjs
+        run: |
+          if ($env:GITHUB_REF_NAME -eq "feature/season1-case-order") {
+            node desktop/test/windows-package.cjs --season-1
+          } else {
+            node desktop/test/windows-package.cjs
+          }
       - name: Archive the portable package
-        run: Compress-Archive -Path desktop/dist/Misdiagnosed-win32-x64 -DestinationPath desktop/dist/Misdiagnosed-Windows-x64.zip
+        run: |
+          $directory = "desktop/dist/Misdiagnosed-win32-x64"
+          if ($env:GITHUB_REF_NAME -eq "feature/season1-case-order") {
+            $directory = "desktop/dist/season-1/Misdiagnosed-win32-x64"
+          }
+          Compress-Archive -Path $directory -DestinationPath desktop/dist/Misdiagnosed-Windows-x64.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Misdiagnosed-Windows-x64

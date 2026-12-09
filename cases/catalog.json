@@ -33,6 +33,15 @@
             "emergency-response": {
               "ko": "응급 상황 대응"
             }
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "며칠째 계속된 통증을 호소하는 환자. 어디서부터 문제를 살펴야 할까요?"
           }
         },
         {
@@ -40,6 +49,15 @@
           "legacyRoute": "case002.html",
           "title": {
             "ko": "그녀가 변하기 시작했다"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "갑작스러운 행동 변화와 불안. 환자와 보호자는 서로 다른 이야기를 합니다."
           }
         },
         {
@@ -47,6 +65,15 @@
           "legacyRoute": "case003.html",
           "title": {
             "ko": "마지막 산책"
+          },
+          "context": {
+            "ko": "응급실 / 동물병원"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "의식 없는 환자와 함께 구조된 강아지. 두 개의 기록에서 사건의 원인을 찾아보세요."
           }
         },
         {
@@ -54,6 +81,15 @@
           "legacyRoute": "case004.html",
           "title": {
             "ko": "99%"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "입문 · 낮은 난이도"
+          },
+          "summary": {
+            "ko": "정상처럼 보이는 수치와 심한 두통. 검사 결과와 환자 상태가 일치하지 않습니다."
           }
         },
         {
@@ -61,6 +97,15 @@
           "legacyRoute": "case005.html",
           "title": {
             "ko": "다 나은 줄 알았는데"
+          },
+          "context": {
+            "ko": "소아응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "명절 뒤 장염 진료를 받고 돌아온 아이. 설사는 줄었지만 어째서 상태가 나빠졌을까요?"
           }
         },
         {
@@ -68,6 +113,15 @@
           "legacyRoute": "case006.html",
           "title": {
             "ko": "맥박은 잡힙니다"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "입문 · 낮은 난이도"
+          },
+          "summary": {
+            "ko": "골절 정복과 부목 고정 후 환자의 종아리 통증이 다시 심해집니다."
           }
         },
         {
@@ -75,6 +129,15 @@
           "legacyRoute": "case007.html",
           "title": {
             "ko": "배가 아픈데 숨이 차요"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "입문 · 낮은 난이도"
+          },
+          "summary": {
+            "ko": "구토와 복통으로 내원한 환자가 깊고 빠르게 숨을 쉽니다."
           }
         },
         {
@@ -82,6 +145,15 @@
           "legacyRoute": "case008.html",
           "title": {
             "ko": "열이 떨어지지 않습니다"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "2주째 지속되는 발열. 치료를 시작했지만 기대한 변화는 보이지 않습니다."
           }
         },
         {
@@ -89,6 +161,15 @@
           "legacyRoute": "case009.html",
           "title": {
             "ko": "붉지 않은 피"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "저녁 식사 후 찾아온 호흡곤란. 눈앞의 환자와 측정값을 함께 살펴보세요."
           }
         },
         {
@@ -96,9 +177,19 @@
           "legacyRoute": "case010.html",
           "title": {
             "ko": "치료는 성공적이었습니다"
+          },
+          "context": {
+            "ko": "혈액종양내과 병동 · 시즌 마지막 사건"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "첫 치료 후 안도했던 환자. 다음 날 새벽, 예상하지 못한 변화가 시작됩니다."
           }
         }
-      ]
+      ],
+      "order": "case-number"
     },
     {
       "id": "season-2",
@@ -108,10 +199,32 @@
       },
       "cases": [
         {
+          "id": "tutorial-002",
+          "legacyRoute": "tutorial002.html",
+          "title": {
+            "ko": "그날, 병원 밖에서"
+          },
+          "context": {
+            "ko": "시즌 2 · 튜토리얼"
+          },
+          "summary": {
+            "ko": "제한된 자원 속에서 여러 환자의 우선순위를 판단합니다."
+          }
+        },
+        {
           "id": "case-011",
           "legacyRoute": "case011.html",
           "title": {
             "ko": "이제 괜찮은 줄 알았어요"
+          },
+          "context": {
+            "ko": "일반 내과 병동"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "입원 다음 날에도 회복되지 않는 환자. 이전 기록과 현재 상태를 비교하세요."
           }
         },
         {
@@ -119,6 +232,15 @@
           "legacyRoute": "case012.html",
           "title": {
             "ko": "내일도 전화드릴게요"
+          },
+          "context": {
+            "ko": "응급실 / 입원 진료"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "안부 전화에 응답하지 않은 환자. 구조 당시의 기록과 현재 상태를 확인하세요."
           }
         },
         {
@@ -126,6 +248,15 @@
           "legacyRoute": "case013.html",
           "title": {
             "ko": "나라면 할 수 있을 줄 알았다"
+          },
+          "context": {
+            "ko": "응급실 / 집중치료"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "복어를 먹고 응급실에 도착한 어부. 환자의 이야기를 듣고 변화하는 상태를 평가하세요."
           }
         },
         {
@@ -133,6 +264,15 @@
           "legacyRoute": "case014.html",
           "title": {
             "ko": "침대에서 잔 줄 알았어요"
+          },
+          "context": {
+            "ko": "응급실 / 입원 진료"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "과음 다음 날 몸이 아파 응급실을 찾은 직장인. 환자와 친구의 이야기를 듣고 검사 결과를 비교하세요."
           }
         },
         {
@@ -140,6 +280,15 @@
           "legacyRoute": "case015.html",
           "title": {
             "ko": "이번엔 제가 드릴게요"
+          },
+          "context": {
+            "ko": "복합 환자 / 집중치료"
+          },
+          "difficulty": {
+            "ko": "고난도"
+          },
+          "summary": {
+            "ko": "간이식을 앞둔 아버지와 아들. 제한된 행동력으로 두 사람의 상태를 함께 평가하세요."
           }
         },
         {
@@ -147,6 +296,15 @@
           "legacyRoute": "case016.html",
           "title": {
             "ko": "바다가 준 선물"
+          },
+          "context": {
+            "ko": "신경과 외래 / 영상 추리"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "낚시 경력 15년의 유튜버가 저지른 황당한 실수. 과거 영상과 검사 기록을 비교하세요."
           }
         },
         {
@@ -160,6 +318,15 @@
               "ko": "오늘 저녁은 치킨이닭!",
               "en": "Winner Winner Chicken Dinner!"
             }
+          },
+          "context": {
+            "ko": "응급실 / 식사 기록 추리"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "평소와 다를 것 없는 가족 저녁 식사. 한밤중 응급실에 찾아온 환자의 위기를 넘기고 원인을 찾아내세요."
           }
         },
         {
@@ -173,6 +340,15 @@
               "ko": "늦게 피는 꽃도 아름답다",
               "en": "Even Late Blooms Are Beautiful"
             }
+          },
+          "context": {
+            "ko": "호흡기 / 의무기록 추리"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "눈 내리는 한겨울, 네 번째 기흉으로 돌아온 환자. 반복되는 입원 기록에 숨은 원인을 찾으세요."
           }
         },
         {
@@ -186,6 +362,15 @@
               "ko": "왕위를 계승하는 중입니다, 아버지.",
               "en": "Succeeding you, Father."
             }
+          },
+          "context": {
+            "ko": "신경계 / 가족 문진"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "평생 농장을 지켜 온 고집 센 낙농업자. 환자와 가족의 진술을 비교하고 점차 약해지는 호흡의 원인을 찾아내세요."
           }
         },
         {
@@ -199,6 +384,38 @@
               "ko": "네가 태어나던 날, 엄마의 세상이 시작되었단다.",
               "en": "The day you were born, my world began."
             }
+          },
+          "context": {
+            "ko": "SEASON II FINALE"
+          },
+          "difficulty": {
+            "ko": "최고 난이도"
+          },
+          "summary": {
+            "ko": "첫 크리스마스를 준비하던 세 식구. 여러 장기의 응급상황에 대응하고 흩어진 단서의 연결고리를 찾으세요."
+          }
+        }
+      ],
+      "released": false
+    },
+    {
+      "id": "side-stories",
+      "label": {
+        "ko": "특별편",
+        "en": "Side stories"
+      },
+      "cases": [
+        {
+          "id": "side-001",
+          "legacyRoute": "side001.html",
+          "title": {
+            "ko": "한 명이 부족합니다"
+          },
+          "context": {
+            "ko": "SIDE STORY 001 · 다수 환자 / 현장 조사"
+          },
+          "summary": {
+            "ko": "대학 연구동의 화학물질 사고. 네 환자의 우선순위와 현장 기록을 확인하세요."
           }
         }
       ]

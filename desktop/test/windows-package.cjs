@@ -7,7 +7,9 @@ const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright");
 
-const executable = path.resolve(__dirname, "../dist/Misdiagnosed-win32-x64/Misdiagnosed.exe");
+const seasonOne = process.argv.includes("--season-1");
+const executable = path.resolve(__dirname, "../dist", seasonOne ? "season-1" : ".",
+  "Misdiagnosed-win32-x64/Misdiagnosed.exe");
 
 async function devToolsEndpoint(child, profile, output) {
   for (let retry = 0; retry < 120; retry++) {
@@ -52,8 +54,17 @@ async function verify() {
       return { origin: location.origin, count: responses.filter(response => response.ok).length,
         sandboxed: typeof process === "undefined", bridge: typeof UGDesktopProgress.getItem === "function" };
     });
-    assert.deepEqual(local, { origin: "misdiagnosed://game", count: 20, sandboxed: true, bridge: true });
-    console.log("Native Windows x64 Misdiagnosed.exe launched and read 20 bundled routes.");
+    assert.deepEqual(local, { origin: "misdiagnosed://game", count: seasonOne ? 10 : 20, sandboxed: true, bridge: true });
+    const ids = await page.locator('[data-package-id="season-1"] .world-case').evaluateAll(cards =>
+      cards.map(card => card.dataset.caseId));
+    assert.deepEqual(ids, Array.from({ length: 10 }, (_, index) => "case-" + String(index + 1).padStart(3, "0")));
+    assert.equal(await page.locator('[data-package-id="season-2"]').count(), 0);
+    if (seasonOne) {
+      const future = await page.evaluate(async () => Promise.all(["case011.html", "cases/case011-data.js",
+        "case-reference-season2.js"].map(file => fetch(file).then(response => response.status))));
+      assert.deepEqual(future, [404, 404, 404]);
+    }
+    console.log("Native Windows x64 Misdiagnosed.exe launched and read " + local.count + " bundled routes.");
   } finally {
     try { await browser?.close(); }
     finally {

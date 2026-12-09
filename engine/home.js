@@ -1,50 +1,65 @@
 (function () {
   "use strict";
 
-  const extra = document.getElementById("additional-cases");
-  const state = UGProgress.read();
-  const language = state.settings.language;
+  const target = document.getElementById("case-packages");
+  const language = UGProgress.read().settings.language;
   const tr = UGLocale.translator(language);
+  const local = field => field?.[language] ?? field?.ko;
 
-  for (const card of document.querySelectorAll(".world-case")) {
-    const id = card.id === "chooseCase001" ? "001" : card.getAttribute("href")?.match(/case(\d+)\.html$/)?.[1];
-    if (id && state.cases["case-" + id]?.clears) {
-      const status = document.createElement("span");
-      status.textContent = "✓ 클리어";
-      card.appendChild(status);
+  function text(tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+
+  function cardFor(entry, sequence, progress) {
+    const available = sequence.available(entry.id, progress);
+    const inPage = entry.id === "case-001";
+    const card = document.createElement(inPage || !available ? "button" : "a");
+    card.className = "world-case";
+    card.dataset.caseId = entry.id;
+    if (card.tagName === "A") card.href = UGCatalog.caseUrl(entry);
+    else {
+      card.type = "button";
+      card.disabled = !available;
     }
+    if (inPage) card.id = "chooseCase001";
+    if (entry.thumbnail) {
+      const image = document.createElement("img");
+      image.src = UGCatalog.asset(entry.thumbnail);
+      image.alt = "";
+      image.className = "world-case-image";
+      card.appendChild(image);
+    }
+    const number = UGCaseFlow.caseLabel(entry);
+    const heading = [number, local(entry.context)].filter(Boolean).join(" · ");
+    if (heading) card.appendChild(text("small", heading));
+    card.appendChild(text("strong", local(entry.title)));
+    if (entry.difficulty) card.appendChild(text("small", local(entry.difficulty)));
+    if (entry.summary) card.appendChild(text("span", local(entry.summary)));
+    if (!available) card.appendChild(text("span", tr("caseLocked")));
+    else if (progress.cases[entry.id]?.clears) card.appendChild(text("span", "✓ " + tr("cleared")));
+    return card;
   }
 
   UGCatalog.load().then(catalog => {
-    for (const pack of catalog.packages) {
-      const entries = pack.cases.filter(entry => entry.path);
-      if (!entries.length) continue;
-      const heading = document.createElement("h3");
-      heading.className = "world-difficulty";
-      heading.textContent = pack.label?.[language] ?? pack.label?.ko ?? tr("demoCases");
-      const cards = document.createElement("div");
-      cards.className = "world-cases";
-      for (const entry of entries) {
-        const link = document.createElement("a");
-        link.className = "world-case";
-        link.href = UGCatalog.playUrl(entry.id);
-        const title = document.createElement("strong");
-        title.textContent = entry.title[language] ?? entry.title.ko;
-        link.appendChild(title);
-        const description = entry.summary?.[language] ?? entry.summary?.ko;
-        if (description) {
-          const text = document.createElement("span");
-          text.textContent = description;
-          link.appendChild(text);
-        }
-        if (state.cases[entry.id]?.clears) {
-          const status = document.createElement("span");
-          status.textContent = "✓ " + tr("cleared");
-          link.appendChild(status);
-        }
-        cards.appendChild(link);
-      }
-      extra.append(heading, cards);
+    const sequence = UGCaseFlow.createSequence(catalog);
+    function render() {
+      const progress = UGProgress.read();
+      target.replaceChildren(...UGCatalog.publishedPackages(catalog).flatMap(pack => {
+        const heading = text("h3", local(pack.label));
+        heading.className = "world-difficulty";
+        const cards = document.createElement("div");
+        cards.className = "world-cases";
+        cards.dataset.packageId = pack.id;
+        cards.append(...UGCatalog.orderedCases(pack).map(entry => cardFor(entry, sequence, progress)));
+        return [heading, cards];
+      }));
     }
-  }).catch(() => { /* Original case links remain available independently of the catalog. */ });
+    render();
+    window.addEventListener("case-progress-changed", render);
+    window.addEventListener("storage", event => { if (event.key === "misdiagnosed.progress" || event.key === null) render(); });
+  }).catch(() => {
+    target.textContent = tr("loadError");
+  });
 })();

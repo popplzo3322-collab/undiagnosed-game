@@ -41,7 +41,7 @@
     details.append(title, metrics);
     if (entry) {
       const link = document.createElement("a");
-      link.href = entry.legacyRoute ? UGCatalog.asset(entry.legacyRoute) : UGCatalog.playUrl(entry.id);
+      link.href = UGCatalog.caseUrl(entry);
       link.textContent = labelFor(entry, id);
       details.appendChild(link);
     }
@@ -54,18 +54,19 @@
     document.title = "UNDIAGNOSED · " + tr("progress");
     lookup("progress-title").textContent = tr("progress");
     lookup("back").textContent = tr("cases");
-    const ids = new Set([...Object.keys(saved.cases), ...Object.keys(saved.runs)]);
     const empty = lookup("progress-empty");
-    empty.textContent = tr("noRecords");
-    empty.hidden = ids.size > 0;
     const warning = lookup("save-warning");
     warning.hidden = !saved.readOnly;
     warning.textContent = tr("saveVersion");
-    if (!ids.size) return;
-    const catalog = await UGCatalog.load().catch(() => ({ packages: [] }));
-    const entries = catalog.packages.flatMap(pack => pack.cases);
+    const catalog = await UGCatalog.load().catch(() => null);
+    empty.textContent = catalog ? tr("noRecords") : tr("loadError");
+    if (!catalog) { empty.hidden = false; return; }
+    const entries = UGCatalog.publishedPackages(catalog).flatMap(pack => UGCatalog.orderedCases(pack));
+    const ids = entries.map(entry => entry.id)
+      .filter(id => Object.hasOwn(saved.cases, id) || Object.hasOwn(saved.runs, id));
+    empty.hidden = ids.length > 0;
     const byId = new Map(entries.map(item => [item.id, item]));
-    const entriesForProgress = await Promise.all([...ids].sort().map(async id => {
+    const entriesForProgress = await Promise.all(ids.map(async id => {
       const entry = byId.get(id);
       const caseData = entry?.path ? await UGCatalog.json(entry.path).catch(() => undefined) : undefined;
       return stats(entry, id, saved.cases[id], Object.hasOwn(saved.runs, id), caseData);

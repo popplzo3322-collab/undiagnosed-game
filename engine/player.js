@@ -258,7 +258,7 @@
     find("notice").textContent = translate("loading");
     const id = new URL(location.href).searchParams.get("case");
     const catalog = await UGCatalog.load();
-    const pack = catalog.packages.find(group => group.cases.some(item => item.id === id));
+    const pack = UGCatalog.publishedPackages(catalog).find(group => group.cases.some(item => item.id === id));
     const entry = pack?.cases.find(item => item.id === id);
     if (!entry?.path) throw new Error("Unknown case");
     base = UGCatalog.asset(entry.path);

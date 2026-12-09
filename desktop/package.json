@@ -12,7 +12,8 @@
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
     "test:desktop": "node test/smoke.cjs",
-    "package:win": "node package-win.cjs"
+    "package:win": "node package-win.cjs",
+    "package:win:season1": "node package-win.cjs --season-1"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",

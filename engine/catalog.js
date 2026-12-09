@@ -1,9 +1,12 @@
 (function (root) {
   "use strict";
 
+  const isAssetPath = path => typeof path === "string" &&
+    /^(?:\.\/)?[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(path) &&
+    !path.split("/").some(segment => segment === "..");
+
   function asset(path, base = document.baseURI) {
-    if (typeof path !== "string" || !/^(?:\.\/)?[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(path) ||
-        path.split("/").some(segment => segment === "..")) throw new Error("Invalid resource path");
+    if (!isAssetPath(path)) throw new Error("Invalid resource path");
     const url = new URL(path, base);
     if (url.origin !== location.origin) throw new Error("Invalid resource origin");
     return url.href;
@@ -15,36 +18,61 @@
     return response.json();
   }
 
-  let loaded;
-  function load() {
-    loaded ??= readCatalog().catch(error => { loaded = undefined; throw error; });
-    return loaded;
+  function caseNumber(entry) {
+    return Number(/^case-(\d+)$/.exec(entry.id)?.[1]);
   }
 
-  async function readCatalog() {
-    const catalog = await json("./cases/catalog.json");
+  function validate(catalog) {
     if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.packages)) throw new Error("Invalid catalog");
     const ids = new Set();
     for (const group of catalog.packages) {
-      if (typeof group.id !== "string" || ids.has(group.id) || !Array.isArray(group.cases)) throw new Error("Invalid case package");
+      if (typeof group.id !== "string" || ids.has(group.id) || !Array.isArray(group.cases) ||
+          (group.order !== undefined && group.order !== "case-number") ||
+          (group.released !== undefined && typeof group.released !== "boolean")) throw new Error("Invalid case package");
       ids.add(group.id);
-      if (group.modules !== undefined) {
-        if (!Array.isArray(group.modules)) throw new Error("Invalid package modules");
-        for (const path of group.modules) asset(path);
+      if (group.modules !== undefined && (!Array.isArray(group.modules) || !group.modules.every(isAssetPath))) {
+        throw new Error("Invalid package modules");
       }
+      const numbers = new Set();
       for (const entry of group.cases) {
         if (!/^[a-z][a-z0-9_-]*$/.test(entry.id) || ids.has(entry.id) ||
             !entry.title || typeof entry.title.ko !== "string") throw new Error("Invalid catalog entry");
         ids.add(entry.id);
-        if (Boolean(entry.path) === Boolean(entry.legacyRoute)) throw new Error("Invalid case route");
-        asset(entry.path ?? entry.legacyRoute);
+        if (Boolean(entry.path) === Boolean(entry.legacyRoute) || !isAssetPath(entry.path ?? entry.legacyRoute) ||
+            (entry.thumbnail !== undefined && !isAssetPath(entry.thumbnail))) throw new Error("Invalid case resource");
+        if (group.order === "case-number") {
+          const number = caseNumber(entry);
+          if (!Number.isSafeInteger(number) || number < 1 || numbers.has(number)) throw new Error("Invalid case number");
+          numbers.add(number);
+        }
       }
     }
     return catalog;
   }
 
+  let loaded;
+  function load() {
+    loaded ??= json("./cases/catalog.json").then(validate).catch(error => { loaded = undefined; throw error; });
+    return loaded;
+  }
+
+  function publishedPackages(catalog) {
+    return catalog.packages.filter(pack => pack.released !== false);
+  }
+
+  function orderedCases(pack) {
+    return pack.order === "case-number"
+      ? [...pack.cases].sort((left, right) => caseNumber(left) - caseNumber(right))
+      : [...pack.cases];
+  }
+
   function playUrl(id) {
     return "play.html?case=" + encodeURIComponent(id);
+  }
+
+  function caseUrl(entry) {
+    if (entry.id === "case-001") return asset(entry.legacyRoute) + "?case1";
+    return entry.legacyRoute ? asset(entry.legacyRoute) : playUrl(entry.id);
   }
 
   function loadModule(path) {
@@ -57,5 +85,7 @@
     });
   }
 
-  root.UGCatalog = { load, asset, json, playUrl, loadModule };
+  const api = { load, asset, json, caseNumber, validate, publishedPackages, orderedCases, playUrl, caseUrl, loadModule };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.UGCatalog = api;
 })(globalThis);

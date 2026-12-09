@@ -33,13 +33,17 @@
 
   function openCase(id, { revision = 1, ...rules } = {}) {
     const run = UGRuns.open(UGProgress, id, "legacy", revision);
+    const flow = UGCaseFlow.connect(id);
     let active = false;
     let capture = () => null;
     let notify = () => {};
     let achievements = () => [];
     const session = UGCore.createSession({ ...rules, onComplete(result) {
       if (active && !run.isCurrent()) notify();
-      else if (active) run.complete(result);
+      else if (active) {
+        const before = UGProgress.read();
+        if (run.complete(result)) void flow.complete(before, UGProgress.read());
+      }
       active = false;
     } });
 
@@ -140,7 +144,15 @@
       refresh();
     }
 
-    return { ...session, connect, checkpointRun: flush };
+    return {
+      ...session,
+      reset(initial) {
+        flow.clear();
+        return session.reset(initial);
+      },
+      connect,
+      checkpointRun: flush
+    };
   }
 
   root.UGGame = { openCase };

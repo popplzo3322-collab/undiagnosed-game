@@ -106,3 +106,34 @@
 }
 
 #resumeRun[hidden] { display: none !important; }
+
+.world-case-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.world-case:disabled .world-case-image { filter: grayscale(1) brightness(.62); }
+.ug-case-next { margin: 14px 0 0; }
+.ug-emr {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-height: 85vh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #56758a;
+  border-radius: 12px;
+  background: #183044;
+  color: #e9f2fa;
+}
+.ug-emr::backdrop { background: #09111ac9; }
+.ug-emr small { color: #8fc6d9; }
+.ug-emr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ug-emr-actions button, .ug-emr-actions a {
+  padding: 9px 13px;
+  border: 1px solid #7798ab;
+  border-radius: 8px;
+  color: #e9f2fa;
+  background: #294a60;
+  font: inherit;
+}

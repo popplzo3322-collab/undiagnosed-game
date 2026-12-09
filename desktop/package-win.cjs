@@ -3,6 +3,8 @@ const os = require("node:os");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const { copyWebAssets } = require("./assets.cjs");
+const { stageSeason1 } = require("../scripts/stage-season1.cjs");
+const seasonOne = process.argv.includes("--season-1");
 const { version, productName, devDependencies } = require("./package.json");
 
 const runtimeFiles = ["main.cjs", "assets.cjs", "protocol.cjs", "preload.cjs", "save-repository.cjs", "platform.cjs"];
@@ -16,7 +18,10 @@ async function build() {
       name: "misdiagnosed", productName, version, main: "main.cjs", private: true
     }));
     await Promise.all(runtimeFiles.map(file => fs.copyFile(path.join(__dirname, file), path.join(stage, file))));
-    copyWebAssets(path.resolve(__dirname, ".."), path.join(stage, "web"));
+    const source = path.resolve(__dirname, "..");
+    const bundle = path.join(stage, "web");
+    if (seasonOne) stageSeason1(source, bundle);
+    else copyWebAssets(source, bundle);
 
     const disabled = [
       FuseV1Options.RunAsNode,
@@ -28,7 +33,7 @@ async function build() {
       name: productName,
       executableName: productName,
       dir: stage,
-      out: path.join(__dirname, "dist"),
+      out: path.join(__dirname, "dist", seasonOne ? "season-1" : "."),
       platform: "win32",
       arch: "x64",
       electronVersion: devDependencies.electron,

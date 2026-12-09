@@ -10,6 +10,8 @@ const contentTypes = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".ogg": "audio/ogg",
   ".wav": "audio/wav"
 };
@@ -25,13 +27,13 @@ function isAsset(relative) {
   const extension = path.posix.extname(relative);
   if (!Object.hasOwn(contentTypes, extension)) return false;
   if (parts.length === 1) return [".html", ".css", ".js", ".svg", ".png", ".webp"].includes(extension);
-  return ["engine", "cases"].includes(parts[0]);
+  return ["engine", "cases", "assets"].includes(parts[0]);
 }
 
 function copyWebAssets(source, destination, relative = "") {
   for (const entry of fs.readdirSync(path.join(source, relative), { withFileTypes: true })) {
     const next = relative ? relative + "/" + entry.name : entry.name;
-    if (entry.isDirectory() && (relative || ["engine", "cases"].includes(entry.name))) {
+    if (entry.isDirectory() && (relative || ["engine", "cases", "assets"].includes(entry.name))) {
       copyWebAssets(source, destination, next);
     } else if (entry.isFile() && isAsset(next)) {
       const target = path.join(destination, next);

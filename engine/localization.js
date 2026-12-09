@@ -4,6 +4,8 @@
   const messages = {
     ko: {
       cases: "전체 사건 목록", progress: "플레이 기록", restart: "처음부터", next: "다음 턴 →",
+      nextCase: "다음 증례", caseLocked: "미해금", emrAssignment: "신규 환자 배정 알림",
+      emrAvailable: "배정 상태 · 진료 가능", emrLater: "나중에 확인", emrOpen: "진료 기록 열기 →",
       turn: "진료 턴", ap: "남은 행동력", tests: "이번 턴 검사", patient: "환자 현재 상태",
       actions: "행동 선택", history: "문진", test: "검사", treatment: "처치", record: "의무기록",
       reports: "검사 결과 보관함", reportReady: "검사 결과 도착", journal: "진료 기록",
@@ -28,6 +30,8 @@
     },
     en: {
       cases: "Case selection", progress: "Play history", restart: "Restart", next: "Next turn →",
+      nextCase: "Next case", caseLocked: "Locked", emrAssignment: "New patient assignment",
+      emrAvailable: "Assignment ready", emrLater: "Review later", emrOpen: "Open chart →",
       turn: "Turn", ap: "AP remaining", tests: "Tests this turn", patient: "Patient status",
       actions: "Actions", history: "Interview", test: "Test", treatment: "Treat", record: "Records",
       reports: "Test reports", reportReady: "Result available", journal: "Clinical notes",
