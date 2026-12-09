@@ -39,7 +39,7 @@ function byteRange(header, size) {
 }
 
 function createHandler(root) {
-  const realRoot = fs.realpathSync(root);
+  let realRoot;
   return async request => {
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
     const url = new URL(request.url);
@@ -48,8 +48,10 @@ function createHandler(root) {
     if (!isAsset(relative)) return new Response(null, { status: 404 });
     let file, size;
     try {
-      file = await fs.promises.realpath(path.join(realRoot, relative));
-      const resolved = path.relative(realRoot, file);
+      // Use the same realpath implementation for both paths so Windows volume aliases match.
+      const canonicalRoot = await (realRoot ??= fs.promises.realpath(root));
+      file = await fs.promises.realpath(path.join(canonicalRoot, relative));
+      const resolved = path.relative(canonicalRoot, file);
       if (path.isAbsolute(resolved) || resolved.startsWith(".." + path.sep) || resolved === "..") {
         return new Response(null, { status: 403 });
       }

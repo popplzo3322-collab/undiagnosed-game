@@ -17,7 +17,7 @@ const rerouted = {
   6: [[pass, "D"]],
   7: [["t2 | | | |", "D-alarm"]],
   9: [[pass, "C"]],
-  10: [[pass, "C"]]
+  10: [[pass, "C"], ["| | | x4 | |", "C"]]
 };
 const changedRoute = (n, route) => rerouted[n]?.find(([tokens]) => tokens === route.trim())?.[1];
 
