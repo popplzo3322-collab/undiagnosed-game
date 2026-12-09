@@ -35,6 +35,7 @@ function gameUrl(raw) {
 
 function configureSession() {
   const gameSession = session.defaultSession;
+  gameSession.setSpellCheckerEnabled(false);
   gameSession.webRequest.onBeforeRequest((details, callback) => {
     callback({ cancel: !gameUrl(details.url) && !details.url.startsWith("data:") });
   });
@@ -176,6 +177,7 @@ function createWindow() {
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
+      spellcheck: false,
       webSecurity: true,
       devTools: !app.isPackaged
     }

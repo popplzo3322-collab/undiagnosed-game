@@ -19,7 +19,11 @@ function readFile(file) {
   try {
     const info = fs.fstatSync(descriptor);
     if (!info.isFile()) throw new Error("Not a progress file");
-    if (info.size > maxBytes) throw new Error("Progress file too large");
+    if (info.size > maxBytes) {
+      const error = new Error("Progress file too large");
+      error.code = "ERR_PROGRESS_SIZE";
+      throw error;
+    }
     const data = Buffer.alloc(info.size + 1);
     const bytes = fs.readSync(descriptor, data, 0, data.length, 0);
     if (bytes !== info.size) throw new Error("Progress file changed while reading");
@@ -64,8 +68,15 @@ function createSaveRepository(directory, parseProgress, onProgress = () => {}) {
   }
 
   function ensureWritable() {
-    const stored = parseProgress(read(primary));
-    if (stored?.readOnly || (!stored && parseProgress(read(backup))?.readOnly)) {
+    function inspect(key) {
+      try { return parseProgress(read(key)); }
+      catch (error) {
+        if (error.code === "ERR_PROGRESS_SIZE") return null;
+        throw error;
+      }
+    }
+    const stored = inspect(primary);
+    if (stored?.readOnly || (!stored && inspect(backup)?.readOnly)) {
       throw new Error("A newer progress version is present");
     }
   }

@@ -35,6 +35,10 @@ test("profile files survive recreation and recover an intact backup", temporary(
   const exported = path.join(directory, "exported.json");
   restarted.exportBackup(exported);
   assert.equal(fs.readFileSync(exported, "utf8"), intact);
+  // A damaged primary that is too large to load must still be replaceable from the backup.
+  fs.truncateSync(path.join(directory, "progress.json"), 16 * 1024 * 1024 + 1);
+  restarted.importBackup(exported);
+  assert.equal(restarted.read(primary), intact);
 }));
 
 test("verified import replaces both files and retains the previous save", temporary(directory => {
