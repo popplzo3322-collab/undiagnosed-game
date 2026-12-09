@@ -4,8 +4,10 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { orderedCases, publishedPackages, validate } = require("../engine/catalog.js");
-const { createSequence } = require("../engine/case-flow.js");
+const { createSequence, survival } = require("../engine/case-flow.js");
+const { createStore, KEY } = require("../engine/progress.js");
 const { stageSeason1 } = require("../scripts/stage-season1.cjs");
+const { scenarios, variants, delayedReports } = require("./logic-fixtures.cjs");
 const catalog = require("../cases/catalog.json");
 
 const season = catalog.packages.find(pack => pack.id === "season-1");
@@ -23,26 +25,89 @@ test("the case number controls order, including two and three digit numbers", ()
 
 test("the next case never leaves its published package", () => {
   const sequence = createSequence(catalog);
-  for (let i = 0; i < expected.length - 1; i++) assert.equal(sequence.next(expected[i], empty).id, expected[i + 1]);
+  for (const [index, id] of expected.entries()) {
+    assert.equal(sequence.available(id, empty), index === 0);
+    assert.equal(sequence.next(id, empty), null);
+  }
   assert.equal(sequence.next("case-010", empty), null);
+  assert.equal(sequence.grant("case-010", "A"), undefined);
   assert.equal(sequence.next("case-011", empty), null);
   assert.equal(sequence.available("case-011", empty), false);
   assert.ok(!publishedPackages(catalog).some(pack => pack.id === "season-2"));
-  assert.equal(sequence.assignment("case-001", empty, { cases: { "case-001": { plays: 1 } } }), null);
 });
 
-test("an eligibility policy uses the same next case and preserves old records", () => {
-  const sequence = createSequence(catalog, ({ previous }, progress) => progress.cases[previous.id]?.plays > 0);
-  const completed = { cases: { "case-003": { plays: 1, endings: ["A"], achievements: ["old"] } }, runs: {} };
+test("every reachable Season 1 ending ID has an explicit survival status and the correct grant", () => {
+  const sequence = createSequence(catalog);
+  const deaths = ["case-003/dog", "case-003/none"];
+  const unresolved = ["case-001/D", "case-001/D-shock", "case-005/D", "case-008/D"];
+  let total = 0;
+  for (const [i, entry] of orderedCases(season).entries()) {
+    const n = i + 1;
+    const ids = new Set([...scenarios[n].map(row => row.ending).filter(Boolean),
+      ...variants.filter(row => row.n === n).map(row => row.id),
+      ...delayedReports.filter(row => row.n === n).map(row => row.ending)]);
+    assert.deepEqual(Object.keys(entry.endingSurvival).sort(), [...ids].sort(), entry.id);
+    for (const id of ids) {
+      const key = entry.id + "/" + id;
+      const verdict = deaths.includes(key) ? "DECEASED" : unresolved.includes(key) ? "UNDETERMINED" : "SURVIVED";
+      assert.equal(survival(entry, id), verdict, key);
+      const next = verdict === "SURVIVED" ? expected[i + 1] : undefined;
+      assert.equal(sequence.grant(entry.id, id), next, key);
+    }
+    assert.equal(sequence.grant(entry.id, "unknown-id"), undefined);
+    total += ids.size;
+  }
+  assert.equal(total, 55);
+});
+
+test("migration grants access from exact surviving endings and preserves old starts and records", () => {
+  const sequence = createSequence(catalog);
+  const completed = { cases: { "case-003": { plays: 2, endings: ["none", "bothIncomplete"], achievements: ["old"] } }, runs: {} };
+  const death = { cases: { "case-003": { plays: 1, endings: ["none"], clears: 1 } }, runs: {} };
+  const unknown = { cases: { "case-001": { plays: 1, endings: ["D-shock"] } }, runs: {} };
   assert.equal(sequence.available("case-001", empty), true);
   assert.equal(sequence.next("case-003", empty), null);
+  assert.equal(sequence.next("case-003", death), null);
+  assert.equal(sequence.next("case-001", unknown), null);
   assert.equal(sequence.next("case-003", completed).id, "case-004");
-  assert.equal(sequence.assignment("case-003", empty, completed).id, "case-004");
-  assert.equal(sequence.assignment("case-003", completed, completed), null);
+  assert.equal(sequence.assignment("case-003", "bothIncomplete", death, completed).id, "case-004");
+  assert.equal(sequence.assignment("case-003", "bothIncomplete", completed, completed), null);
+  assert.equal(sequence.blockedOutcome("case-003", "none", completed), "DECEASED");
   const resumed = { ...empty, runs: { "case-007": { revision: 1 } } };
   assert.equal(sequence.available("case-007", resumed), true);
+  assert.equal(sequence.available("case-008", resumed), false);
+  assert.equal(sequence.available("case-006", resumed), false);
   assert.equal(sequence.available("case-003", completed), true);
   assert.deepEqual(completed.cases["case-003"].achievements, ["old"]);
+});
+
+test("a durable grant is saved with the completion and survives stale and fatal replays", () => {
+  const storage = new Map();
+  const store = createStore({ getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) });
+  const sequence = createSequence(catalog);
+  const result = { ending: "human", clear: false, achievements: ["existing"], apSpent: 10, testsOrdered: 1, turnsPlayed: 4 };
+  assert.equal(store.saveRun("case-003", { stamp: "first" }), true);
+  assert.equal(store.complete("case-003", result, "first", sequence.grant("case-003", result.ending)), true);
+  assert.equal(store.complete("case-003", result, "first", "case-004"), false);
+  assert.equal(store.saveRun("case-003", { stamp: "second" }), true);
+  assert.equal(store.complete("case-003", { ...result, ending: "none" }, "second"), true);
+  const saved = JSON.parse(storage.get(KEY));
+  assert.equal(saved.version, 2);
+  assert.equal(saved.cases["case-003"].plays, 2);
+  assert.deepEqual(saved.cases["case-003"].unlockedCases, ["case-004"]);
+  assert.deepEqual(saved.cases["case-003"].endings, ["human", "none"]);
+  assert.deepEqual(saved.cases["case-003"].achievements, ["existing"]);
+  assert.equal(saved.runs["case-003"], undefined);
+  saved.cases["case-003"].endings = ["none"];
+  assert.equal(sequence.available("case-004", saved), true);
+});
+
+test("a completion that cannot be written does not grant persistent access", () => {
+  const store = createStore({ getItem: () => null, setItem() { throw Error("Cannot write"); } });
+  const ending = { ending: "B", clear: false, achievements: [], apSpent: 2, testsOrdered: 0, turnsPlayed: 4 };
+  assert.equal(store.complete("case-001", ending, undefined, "case-002"), true);
+  assert.equal(store.read().temporary, true);
+  assert.equal(createSequence(catalog).available("case-002", store.readPersisted()), false);
 });
 
 test("the release staging excludes future cases, reference and tutorial files", t => {

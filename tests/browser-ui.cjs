@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { chromium, devices } = require("playwright");
+const { seedPreviousCase } = require("./legacy-controls.cjs");
 
 const base = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const address = page => new URL(page, base).href;
@@ -22,6 +23,7 @@ async function legacyPage(browser, n, viewport, mobile) {
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto(address(filename(n)));
+    await page.evaluate(seedPreviousCase, n);
     if (n === 1) {
       await page.locator("#chooseCase001").click();
       await page.locator("#startCase").click();

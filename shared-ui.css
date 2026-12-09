@@ -137,3 +137,23 @@
   background: #294a60;
   font: inherit;
 }
+
+.world-case-locked { cursor: not-allowed; }
+.world-case-locked:not(:has(.world-case-image)) { filter: grayscale(1) brightness(.62); }
+.world-case-visual { position: relative; width: 100%; }
+.world-case-image-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.world-case .world-case-image-lock { font-size: 28px; }
+.ug-shell .ug-case-next > p { color: #e9f2fa; }
+@keyframes ug-case-color {
+  from { filter: grayscale(1) brightness(.62); }
+  to { filter: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world-case-reveal:not(:has(.world-case-image)),
+  .world-case-reveal .world-case-image { animation: ug-case-color 1.5s ease-out both; }
+}

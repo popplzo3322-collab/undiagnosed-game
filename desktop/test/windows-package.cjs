@@ -6,6 +6,7 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright");
+const { clickLegacy } = require("../../tests/legacy-controls.cjs");
 
 const seasonOne = process.argv.includes("--season-1");
 const executable = path.resolve(__dirname, "../dist", seasonOne ? "season-1" : ".",
@@ -63,6 +64,21 @@ async function verify() {
       const future = await page.evaluate(async () => Promise.all(["case011.html", "cases/case011-data.js",
         "case-reference-season2.js"].map(file => fetch(file).then(response => response.status))));
       assert.deepEqual(future, [404, 404, 404]);
+      await page.goto("misdiagnosed://game/?cases");
+      await page.locator("#chooseCase001").waitFor();
+      assert.equal(await page.locator(".world-case:disabled").count(), 9);
+      await page.locator("#chooseCase001").click();
+      await page.locator("#startCase").click();
+      await page.evaluate("(" + clickLegacy.toString() + ') (1,["tT-02","|","|","|","|"])');
+      const dialog = page.getByRole("dialog", { name: "신규 환자 배정 알림" });
+      assert.match(await dialog.textContent(), /CASE 002/);
+      const saved = await page.evaluate(() => UGProgress.readPersisted().cases["case-001"]);
+      assert.equal(saved.lastEnding, "B");
+      assert.equal(saved.clears, 0);
+      assert.deepEqual(saved.unlockedCases, ["case-002"]);
+      await page.reload();
+      await page.locator('.world-case[data-case-id="case-002"][href]').waitFor({ state: "attached" });
+      assert.equal(await page.locator("dialog.ug-emr").count(), 0);
     }
     console.log("Native Windows x64 Misdiagnosed.exe launched and read " + local.count + " bundled routes.");
   } finally {

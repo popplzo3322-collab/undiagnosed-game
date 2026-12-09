@@ -42,6 +42,14 @@
           },
           "summary": {
             "ko": "며칠째 계속된 통증을 호소하는 환자. 어디서부터 문제를 살펴야 할까요?"
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "A2": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "UNDETERMINED",
+            "D-shock": "UNDETERMINED"
           }
         },
         {
@@ -58,6 +66,12 @@
           },
           "summary": {
             "ko": "갑작스러운 행동 변화와 불안. 환자와 보호자는 서로 다른 이야기를 합니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED"
           }
         },
         {
@@ -74,6 +88,13 @@
           },
           "summary": {
             "ko": "의식 없는 환자와 함께 구조된 강아지. 두 개의 기록에서 사건의 원인을 찾아보세요."
+          },
+          "endingSurvival": {
+            "both": "SURVIVED",
+            "bothIncomplete": "SURVIVED",
+            "human": "SURVIVED",
+            "dog": "DECEASED",
+            "none": "DECEASED"
           }
         },
         {
@@ -90,6 +111,14 @@
           },
           "summary": {
             "ko": "정상처럼 보이는 수치와 심한 두통. 검사 결과와 환자 상태가 일치하지 않습니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "C-followup": "SURVIVED",
+            "D": "SURVIVED",
+            "D-missed-exposure": "SURVIVED"
           }
         },
         {
@@ -106,6 +135,12 @@
           },
           "summary": {
             "ko": "명절 뒤 장염 진료를 받고 돌아온 아이. 설사는 줄었지만 어째서 상태가 나빠졌을까요?"
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "UNDETERMINED"
           }
         },
         {
@@ -122,6 +157,12 @@
           },
           "summary": {
             "ko": "골절 정복과 부목 고정 후 환자의 종아리 통증이 다시 심해집니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED"
           }
         },
         {
@@ -138,6 +179,14 @@
           },
           "summary": {
             "ko": "구토와 복통으로 내원한 환자가 깊고 빠르게 숨을 쉽니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "B-recovery": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED",
+            "D-alarm": "SURVIVED"
           }
         },
         {
@@ -154,6 +203,15 @@
           },
           "summary": {
             "ko": "2주째 지속되는 발열. 치료를 시작했지만 기대한 변화는 보이지 않습니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "B-heart-failure": "SURVIVED",
+            "B-stroke": "SURVIVED",
+            "C": "SURVIVED",
+            "C-stroke": "SURVIVED",
+            "D": "UNDETERMINED"
           }
         },
         {
@@ -170,6 +228,15 @@
           },
           "summary": {
             "ko": "저녁 식사 후 찾아온 호흡곤란. 눈앞의 환자와 측정값을 함께 살펴보세요."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "B-rescue": "SURVIVED",
+            "B-source": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED",
+            "D-support": "SURVIVED"
           }
         },
         {
@@ -186,10 +253,19 @@
           },
           "summary": {
             "ko": "첫 치료 후 안도했던 환자. 다음 날 새벽, 예상하지 못한 변화가 시작됩니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "B-no-dialysis": "SURVIVED",
+            "B-rescue": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED"
           }
         }
       ],
-      "order": "case-number"
+      "order": "case-number",
+      "unlock": "surviving-ending"
     },
     {
       "id": "season-2",

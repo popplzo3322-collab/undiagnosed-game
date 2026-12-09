@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const { open } = require("./browser.cjs");
-const { clickLegacy } = require("./legacy-controls.cjs");
+const { clickLegacy, seedPreviousCase } = require("./legacy-controls.cjs");
 const witnesses = require("./legacy-action-witnesses.json");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
@@ -11,16 +11,17 @@ const numbers = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Ob
 
 async function states(page, n) {
   return page.evaluate(
-    "(() => { const click = " + clickLegacy.toString() + "; const n = " + n +
-    "; const witnesses = " + JSON.stringify(witnesses[n]) + "; return (" + probe.toString() + ")(click, n, witnesses); })()"
+    "(() => { const click = " + clickLegacy.toString() + "; const seed = " + seedPreviousCase.toString() + "; const n = " + n +
+    "; const witnesses = " + JSON.stringify(witnesses[n]) + "; return (" + probe.toString() + ")(click, seed, n, witnesses); })()"
   );
 }
 
-function probe(click, n, witnesses) {
+function probe(click, seed, n, witnesses) {
   return Object.fromEntries(Object.entries(witnesses).map(([name, route]) => {
     localStorage.clear();
     UGReports.close();
     document.getElementById("reset").click();
+    seed(n);
     document.getElementById(n === 1 ? "startCase" : "start").click();
     click(n, route.split(/\s+/));
     return [name, JSON.stringify({ state: g, stats: gameplay.summary() },

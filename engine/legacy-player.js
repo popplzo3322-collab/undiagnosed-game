@@ -41,8 +41,10 @@
     const session = UGCore.createSession({ ...rules, onComplete(result) {
       if (active && !run.isCurrent()) notify();
       else if (active) {
-        const before = UGProgress.read();
-        if (run.complete(result)) void flow.complete(before, UGProgress.read());
+        const before = UGProgress.readPersisted();
+        if (run.complete(result, flow.grant(result.ending))) {
+          void flow.complete(result.ending, before, UGProgress.read(), () => get("reset")?.click());
+        }
       }
       active = false;
     } });
@@ -70,14 +72,24 @@
       start.parentElement.after(notice);
       const liveNotice = notice.cloneNode();
       liveNotice.hidden = true;
-      document.querySelector("main .ug-header").after(liveNotice);
+      const main = document.querySelector("main");
+      main.querySelector(".ug-header").after(liveNotice);
+      const accessNotice = notice.cloneNode();
+      accessNotice.hidden = true;
+      notice.after(accessNotice);
+      let accessReady;
 
       function inspect() {
         return run.inspect();
       }
 
       function refresh(inspected = inspect()) {
-        resume.hidden = inspected.status !== "ready";
+        const allowed = flow.canEnter(UGProgress.readPersisted());
+        start.disabled = !allowed;
+        main.inert = !allowed;
+        resume.hidden = !allowed || inspected.status !== "ready";
+        accessNotice.hidden = allowed || accessReady === undefined;
+        accessNotice.textContent = translate(accessReady ? "casePrerequisite" : "loadError");
         start.textContent = inspected.status === "empty" ? originalLabel : translate("newRun");
         UGRuns.showNotice(notice, inspected, translate);
       }
@@ -89,6 +101,7 @@
       };
 
       start.onclick = function (event) {
+        if (!flow.canEnter(UGProgress.readPersisted())) { refresh(); return; }
         const previous = inspect();
         if (!UGRuns.allowNew(previous.status, translate)) return;
         if (!run.begin(capture(), previous)) { refresh(); return; }
@@ -98,6 +111,7 @@
       };
 
       function resumeFrom(inspected) {
+        if (!flow.canEnter(UGProgress.readPersisted())) { refresh(); return; }
         if (inspected.status !== "ready") { refresh(inspected); return; }
         const data = inspected.data;
         const initial = session.checkpoint();
@@ -141,6 +155,9 @@
         if (!intro.classList.contains("hidden")) refresh();
         else if (active && !run.isCurrent()) notify();
       });
+      root.addEventListener("pageshow", () => { if (!active) refresh(); });
+      root.addEventListener("case-progress-changed", () => { if (!active) refresh(); });
+      void flow.ready.then(ready => { accessReady = ready; refresh(); });
       refresh();
     }
 

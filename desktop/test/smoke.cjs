@@ -66,6 +66,15 @@ async function checkRoutes(page) {
       await submit(page, row.answers);
       const result = await page.evaluate(id => UGProgress.read().cases[id], id);
       assert.equal(result.lastEnding, row.ending, id);
+      if (n === 1 && row === minimums[n]) {
+        await page.getByRole("dialog", { name: "신규 환자 배정 알림" }).waitFor();
+        assert.deepEqual(result.unlockedCases, ["case-002"]);
+      }
+      if (n === 3 && ["none", "dog"].includes(row.ending)) {
+        await page.getByText("다음 증례를 진행하려면 환자가 생존하는 엔딩에 도달해야 합니다.", { exact: true }).waitFor();
+        assert.equal(await page.locator("dialog.ug-emr").count(), 0);
+        assert.deepEqual(result.unlockedCases, ["case-004"]);
+      }
       if (row.text) assert.match(await page.locator("#ending").textContent(), new RegExp(row.text));
       if (row.ap !== undefined) assert.equal(result.apSpent - previous, row.ap, id);
       for (const achievement of result.achievements) achievements.add(achievement);
@@ -113,6 +122,8 @@ async function smoke(profile) {
     await play(page, 1, "| | | |");
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-001"].plays), 1);
     assert.equal(await page.evaluate(() => UGProgress.read().runs["case-001"]), undefined);
+    await page.getByText(/환자의 생존 여부가 확인되지 않아/).waitFor();
+    assert.equal(await page.locator("dialog.ug-emr").count(), 0);
 
     const display = await app.evaluate(({ BrowserWindow, Menu }) => {
       const window = BrowserWindow.getAllWindows()[0];

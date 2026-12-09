@@ -61,4 +61,14 @@ function clickLegacy(n, tokens) {
   }
 }
 
-module.exports = { clickLegacy };
+// Independent case fixtures use a completed predecessor. Progression tests play it instead.
+function seedPreviousCase(number) {
+  if (number < 2 || number > 10 || typeof UGCaseFlow === "undefined" || !UGCaseFlow.survival) return;
+  const id = "case-" + String(number - 1).padStart(3, "0");
+  if (UGProgress.read().cases[id]?.plays) return;
+  UGProgress.complete(id, { ending: number === 4 ? "both" : "A", clear: true, achievements: [],
+    apSpent: 0, testsOrdered: 0, turnsPlayed: 4 });
+  window.dispatchEvent(new Event("case-progress-changed"));
+}
+
+module.exports = { clickLegacy, seedPreviousCase };

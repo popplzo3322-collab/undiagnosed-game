@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const scenarios = require("./legacy-scenarios.cjs");
+const { seedPreviousCase } = require("./legacy-controls.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const baseline = process.env.CASE_BASELINE ?? "http://127.0.0.1:3001";
@@ -14,6 +15,7 @@ async function open(context, base, number) {
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400) errors.push(response.url() + " " + response.status()); });
   await page.goto(url(base, number));
+  await page.evaluate(seedPreviousCase, number);
   if (number === 1) await page.locator("#chooseCase001").click();
   await page.locator(number === 1 ? "#startCase" : "#start").click();
   assert.deepEqual(errors, [], "Page initialization");

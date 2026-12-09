@@ -4,6 +4,7 @@
   const isAssetPath = path => typeof path === "string" &&
     /^(?:\.\/)?[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(path) &&
     !path.split("/").some(segment => segment === "..");
+  const survivalValues = new Set(["SURVIVED", "DECEASED", "UNDETERMINED"]);
 
   function asset(path, base = document.baseURI) {
     if (!isAssetPath(path)) throw new Error("Invalid resource path");
@@ -28,6 +29,7 @@
     for (const group of catalog.packages) {
       if (typeof group.id !== "string" || ids.has(group.id) || !Array.isArray(group.cases) ||
           (group.order !== undefined && group.order !== "case-number") ||
+          (group.unlock !== undefined && group.unlock !== "surviving-ending") ||
           (group.released !== undefined && typeof group.released !== "boolean")) throw new Error("Invalid case package");
       ids.add(group.id);
       if (group.modules !== undefined && (!Array.isArray(group.modules) || !group.modules.every(isAssetPath))) {
@@ -40,6 +42,11 @@
         ids.add(entry.id);
         if (Boolean(entry.path) === Boolean(entry.legacyRoute) || !isAssetPath(entry.path ?? entry.legacyRoute) ||
             (entry.thumbnail !== undefined && !isAssetPath(entry.thumbnail))) throw new Error("Invalid case resource");
+        if (group.unlock === "surviving-ending") {
+          const outcomes = entry.endingSurvival;
+          if (!outcomes || typeof outcomes !== "object" || Array.isArray(outcomes) || !Object.keys(outcomes).length ||
+              !Object.values(outcomes).every(value => survivalValues.has(value))) throw new Error("Invalid ending survival data");
+        }
         if (group.order === "case-number") {
           const number = caseNumber(entry);
           if (!Number.isSafeInteger(number) || number < 1 || numbers.has(number)) throw new Error("Invalid case number");

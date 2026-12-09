@@ -29,12 +29,12 @@
       catch { return null; }
     }
 
-    function read() {
+    function read(includeTemporary = true) {
       const raw = readStorage(KEY);
       const fresh = { version: VERSION, settings: { ...defaults, sfxEnabled: readStorage("ug-sfx") !== "off" }, cases: {}, runs: {} };
       const primary = parseProgress(raw);
       if (primary?.readOnly) return { ...fresh, readOnly: true };
-      if (fallback && raw === fallback.previous) return { ...fallback.data, temporary: true };
+      if (includeTemporary && fallback && raw === fallback.previous) return { ...fallback.data, temporary: true };
       const backup = !primary ? parseProgress(readStorage(BACKUP_KEY)) : null;
       if (backup?.readOnly) return { ...fresh, readOnly: true };
       const data = primary ?? backup;
@@ -80,7 +80,7 @@
       });
     }
 
-    function complete(caseId, result, expectedRun) {
+    function complete(caseId, result, expectedRun, grant) {
       if (!idPattern.test(caseId) || !idPattern.test(result.ending)) return false;
       return update(data => {
         if (expectedRun !== undefined && data.runs[caseId]?.stamp !== expectedRun) return false;
@@ -93,6 +93,10 @@
         entry.apSpent += result.apSpent;
         entry.testsOrdered += result.testsOrdered;
         entry.turnsPlayed += result.turnsPlayed;
+        if (typeof grant === "string" && idPattern.test(grant)) {
+          const grants = Array.isArray(entry.unlockedCases) ? entry.unlockedCases : [];
+          entry.unlockedCases = [...new Set([...grants, grant])];
+        }
         delete data.runs[caseId];
       });
     }
@@ -130,6 +134,7 @@
 
     return {
       read: () => structuredClone(read()),
+      readPersisted: () => structuredClone(read(false)),
       isTemporary: () => Boolean(fallback),
       complete, unlockAchievement, settings, saveRun, backupRun
     };

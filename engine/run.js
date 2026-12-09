@@ -100,9 +100,9 @@
       return isCurrent() && write(data, current, achievements);
     }
 
-    function complete(result) {
+    function complete(result, grant) {
       if (!current || temporary) return false;
-      const committed = store.complete(id, result, current.stamp);
+      const committed = store.complete(id, result, current.stamp, grant);
       current = undefined;
       lastPayload = undefined;
       return committed;
