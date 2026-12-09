@@ -1,6 +1,10 @@
 const assert = require("node:assert/strict");
-const { existsSync } = require("node:fs");
+const { existsSync, mkdtempSync, rmSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { chromium, devices, webkit } = require("playwright");
+const { stageSeason1 } = require("../scripts/stage-season1.cjs");
 const { submit } = require("./browser.cjs");
 const { clickLegacy, seedPreviousCase } = require("./legacy-controls.cjs");
 const { minimums, variants } = require("./logic-fixtures.cjs");
@@ -67,6 +71,37 @@ async function missingThumbnailCheck(browser) {
     await first.click();
     await page.locator("#startCase").waitFor();
   } finally { await page.close(); }
+}
+
+async function caseListRetryCheck(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.route("**/cases/catalog.json", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.goto(target + "/?cases");
+    const error = page.locator("#case-packages").getByRole("alert");
+    assert.equal(await error.textContent(), "사건 목록을 불러오지 못했습니다.");
+    await page.getByRole("button", { name: "사건 목록 다시 불러오기" }).click();
+    await expectOrder(page);
+    await card(page, expected[0]).click();
+    await start(page, 1);
+    await play(page, 1, minimums[1]);
+    await assignment(page).getByRole("link").click();
+    await page.waitForURL(/case002\.html$/);
+    await start(page, 2);
+  } finally { await page.close(); }
+}
+
+async function localFileHelpCheck(browser) {
+  const directory = mkdtempSync(path.join(tmpdir(), "misdiagnosed-web-package-"));
+  const page = await browser.newPage();
+  try {
+    stageSeason1(path.resolve(__dirname, ".."), directory);
+    await page.goto(pathToFileURL(path.join(directory, "index.html")).href + "?cases");
+    await page.getByText(/START-HERE\.txt/).waitFor();
+  } finally {
+    await page.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 async function playActions(page, n, route) {
@@ -352,6 +387,7 @@ async function checkMusicAndFinalTurn(browser) {
   const executablePath = process.env.CHROMIUM_PATH || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
   try {
+    await caseListRetryCheck(browser);
     await progressionCheck(browser, { viewport: { width: 1300, height: 870 } });
     await missingThumbnailCheck(browser);
     await checkDkaProgression(browser);
@@ -365,6 +401,7 @@ async function checkMusicAndFinalTurn(browser) {
     const mobile = process.env.CASE_WEBKIT === "1" ? await webkit.launch() : browser;
     try {
       const { defaultBrowserType, ...iphone } = devices["iPhone 13"];
+      if (mobile !== browser) await localFileHelpCheck(mobile);
       await progressionCheck(mobile, iphone);
       await checkDkaProgression(mobile, iphone);
       for (let n = 1; n <= 10; n++) await checkEnding(mobile, n, deaths[n][0], true, iphone);

@@ -126,6 +126,7 @@ test("the release stages both thumbnail sizes for season one and excludes future
   const release = validate(JSON.parse(fs.readFileSync(path.join(staged, "cases/catalog.json"), "utf8")));
   assert.deepEqual(release.packages.map(pack => pack.id), ["season-1"]);
   assert.deepEqual(release.packages[0].cases.map(entry => entry.id), expected);
+  assert.match(fs.readFileSync(path.join(staged, "START-HERE.txt"), "utf8"), /http:\/\/127\.0\.0\.1:8765\/\?cases/);
   for (const entry of release.packages[0].cases) {
     assert.ok(fs.existsSync(path.join(staged, entry.legacyRoute)));
     const base = "assets/season-1/thumbnails/" + entry.id.replace("-", "");

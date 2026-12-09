@@ -34,6 +34,7 @@ function stageSeason1(source, destination) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(source, relative), target);
   }
+  fs.copyFileSync(path.join(source, "docs/season1-web-start.txt"), path.join(destination, "START-HERE.txt"));
   fs.writeFileSync(path.join(destination, catalogPath), JSON.stringify({
     schemaVersion: catalog.schemaVersion,
     packages: [{ ...season, cases }]

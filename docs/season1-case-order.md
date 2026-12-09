@@ -17,7 +17,7 @@ npm ci --prefix desktop
 npm --prefix desktop run package:win:season1
 ```
 
-웹 빌드는 새 디렉터리에 생성한다. Windows 실행 폴더는 `desktop/dist/season-1/Misdiagnosed-win32-x64/`다. 두 빌드 모두 Case 011~020의 HTML과 케이스 스크립트, 시즌 2 참고서 및 튜토리얼을 포함하지 않는다. 원본 저장소와 전체 증례 QA 빌드는 기존 20개 증례의 개발 파일을 유지한다.
+웹 빌드는 새 디렉터리에 생성한다. 웹 검수 ZIP에는 `START-HERE.txt`가 포함된다. 압축을 푼 웹 파일은 로컬 HTTP 서버 또는 HTTPS 미리보기에서 열어야 브라우저가 증례 목록 JSON을 읽을 수 있다. Windows 실행 폴더는 `desktop/dist/season-1/Misdiagnosed-win32-x64/`다. 두 빌드 모두 Case 011~020의 HTML과 케이스 스크립트, 시즌 2 참고서 및 튜토리얼을 포함하지 않는다. 원본 저장소와 전체 증례 QA 빌드는 기존 20개 증례의 개발 파일을 유지한다.
 
 ```sh
 node --test tests/core.test.cjs tests/case-flow.test.cjs

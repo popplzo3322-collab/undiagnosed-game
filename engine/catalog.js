@@ -62,6 +62,7 @@
 
   let loaded;
   function load() {
+    if (root.location?.protocol === "file:") return Promise.reject(new Error("Open the game over HTTP(S) or in the desktop app"));
     loaded ??= json("./cases/catalog.json", { cache: "no-cache" }).then(validate).catch(error => { loaded = undefined; throw error; });
     return loaded;
   }

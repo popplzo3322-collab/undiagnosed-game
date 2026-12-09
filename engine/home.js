@@ -6,6 +6,11 @@
   const language = UGProgress.read().settings.language;
   const tr = UGLocale.translator(language);
   const local = field => field?.[language] ?? field?.ko;
+  if (location.protocol === "file:") {
+    target.textContent = tr("caseFileHelp");
+    return;
+  }
+
   const visibleCards = new WeakSet();
   const revealObserver = new IntersectionObserver(entries => {
     for (const { target: card, intersectionRatio } of entries) {
@@ -114,6 +119,8 @@
     window.addEventListener("case-progress-changed", render);
     window.addEventListener("storage", event => { if (event.key === "misdiagnosed.progress" || event.key === null) render(); });
   }).catch(() => {
-    target.textContent = tr("loadError");
+    const message = text("p", tr("caseListLoadError"));
+    message.setAttribute("role", "alert");
+    target.replaceChildren(message, UGUI.button(tr("caseListRetry"), () => location.reload(), { className: "button" }));
   });
 })();
