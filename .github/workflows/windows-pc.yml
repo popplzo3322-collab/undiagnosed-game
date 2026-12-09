@@ -1,0 +1,56 @@
+name: Windows PC test package
+
+on:
+  push:
+    branches: [feature/windows-electron]
+    paths:
+      - ".github/workflows/windows-pc.yml"
+      - "desktop/**"
+      - "engine/**"
+      - "cases/**"
+      - "tests/**"
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "*.svg"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install locked dependencies and the test runtime
+        run: |
+          npm ci --prefix desktop
+          node desktop/node_modules/electron/install.js
+      - name: Run shared and desktop tests
+        run: |
+          node --test tests/core.test.cjs
+          npm --prefix desktop test
+          npm --prefix desktop run test:desktop -- --all-routes
+      - name: Build Windows x64
+        run: npm --prefix desktop run package:win
+      - name: Launch the packaged Windows executable
+        run: node desktop/test/windows-package.cjs
+      - name: Archive the portable package
+        run: Compress-Archive -Path desktop/dist/Misdiagnosed-win32-x64 -DestinationPath desktop/dist/Misdiagnosed-Windows-x64.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Misdiagnosed-Windows-x64
+          path: desktop/dist/Misdiagnosed-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
