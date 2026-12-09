@@ -23,6 +23,50 @@ async function expectOrder(page) {
   assert.equal(await page.locator('[href*="case011.html"]').count(), 0);
 }
 
+async function expectThumbnails(page) {
+  for (const id of expected) {
+    const locked = id !== expected[0];
+    const picture = card(page, id).locator(".world-case-image");
+    await picture.scrollIntoViewIfNeeded();
+    await page.waitForFunction(id => {
+      const image = document.querySelector(`[data-case-id="${id}"] .world-case-image`);
+      return image?.complete && image.naturalWidth > 0;
+    }, id);
+    const visual = await picture.evaluate(image => {
+      const bounds = image.getBoundingClientRect();
+      const lock = image.nextElementSibling?.getBoundingClientRect();
+      return {
+        path: new URL(image.currentSrc).pathname,
+        filter: getComputedStyle(image).filter,
+        loading: image.loading,
+        aspectError: Math.abs(bounds.width * 9 / 16 - bounds.height),
+        fits: bounds.left >= 0 && bounds.right <= innerWidth + 1,
+        lockCentered: lock && Math.abs(lock.x + lock.width / 2 - bounds.x - bounds.width / 2) < 1 &&
+          Math.abs(lock.y + lock.height / 2 - bounds.y - bounds.height / 2) < 1
+      };
+    });
+    assert.match(visual.path, new RegExp(`/assets/season-1/thumbnails/${id.replace("-", "")}(?:-960)?\\.webp$`));
+    assert.equal(visual.filter, locked ? "grayscale(1) brightness(0.62)" : "none", id);
+    assert.equal(Boolean(visual.lockCentered), locked, id);
+    assert.equal(visual.loading, "lazy");
+    assert.ok(visual.aspectError < 1 && visual.fits, id);
+  }
+}
+
+async function missingThumbnailCheck(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.route("**/assets/season-1/thumbnails/case001*.webp", route => route.fulfill({ status: 404 }));
+    await page.goto(target + "/?cases");
+    const first = card(page, expected[0]);
+    await first.waitFor();
+    await first.locator(".world-case-visual").waitFor({ state: "detached" });
+    assert.match(await first.textContent(), /조용한 복통/);
+    await first.click();
+    await page.locator("#startCase").waitFor();
+  } finally { await page.close(); }
+}
+
 async function playActions(page, n, route) {
   await page.evaluate("(" + clickLegacy.toString() + ")(" + n + "," + JSON.stringify(route.split(/\s+/)) + ")");
 }
@@ -55,6 +99,7 @@ async function progressionCheck(browser, options) {
     await expectOrder(page);
     for (const id of expected.slice(1)) assert.equal(await card(page, id).isDisabled(), true);
     assert.equal(await card(page, expected[0]).isEnabled(), true);
+    await expectThumbnails(page);
     await directLockCheck(page);
     await page.reload();
     await page.getByText(/앞선 증례에서 환자가 생존/).waitFor();
@@ -104,10 +149,16 @@ async function progressionCheck(browser, options) {
 
     await page.getByRole("link", { name: "전체 사건 목록" }).click();
     const revealed = card(page, "case-004");
+    const picture = revealed.locator(".world-case-image");
+    await picture.scrollIntoViewIfNeeded();
     await page.locator('.world-case-reveal[data-case-id="case-004"]').waitFor();
     assert.equal(await revealed.isEnabled(), true);
     assert.doesNotMatch(await revealed.textContent(), /잠김/);
-    assert.equal(await revealed.evaluate(node => getComputedStyle(node.querySelector("img") ?? node).animationDuration), "1.5s");
+    assert.equal(await picture.evaluate(image => getComputedStyle(image).animationDuration), "1.5s");
+    assert.equal(await revealed.locator(".world-case-image-lock").count(), 0);
+    await picture.evaluate(image => Promise.all(image.getAnimations().map(animation => animation.finished)));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(
+      '.world-case-reveal[data-case-id="case-004"] .world-case-image')).filter === "none");
     await page.reload();
     await expectOrder(page);
     assert.equal(await revealed.isEnabled(), true);
@@ -300,6 +351,7 @@ async function checkMusicAndFinalTurn(browser) {
   const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
   try {
     await progressionCheck(browser, { viewport: { width: 1300, height: 870 } });
+    await missingThumbnailCheck(browser);
     await checkDkaProgression(browser);
     await oldSaveAndFinalCheck(browser);
     await checkMusicAndFinalTurn(browser);
@@ -320,6 +372,7 @@ async function checkMusicAndFinalTurn(browser) {
       try {
         await page.goto(release + "/?cases");
         await expectOrder(page);
+        await expectThumbnails(page);
         for (const asset of ["/case011.html", "/cases/case011.js", "/cases/case011-data.js", "/case-reference-season2.js"]) {
           assert.equal((await page.request.get(release + asset)).status(), 404, asset);
         }

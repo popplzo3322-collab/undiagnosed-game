@@ -8,6 +8,7 @@ on:
       - "desktop/**"
       - "engine/**"
       - "cases/**"
+      - "assets/**"
       - "scripts/**"
       - "tests/**"
       - "*.html"

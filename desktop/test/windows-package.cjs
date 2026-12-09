@@ -67,6 +67,19 @@ async function verify() {
       await page.goto("misdiagnosed://game/?cases");
       await page.locator("#chooseCase001").waitFor();
       assert.equal(await page.locator(".world-case:disabled").count(), 9);
+      for (const [index, id] of ids.entries()) {
+        const picture = page.locator(`[data-case-id="${id}"] .world-case-image`);
+        await picture.scrollIntoViewIfNeeded();
+        await page.waitForFunction(id => {
+          const image = document.querySelector(`[data-case-id="${id}"] .world-case-image`);
+          return image?.complete && image.naturalWidth > 0;
+        }, id);
+        assert.match(await picture.evaluate(image => image.currentSrc), new RegExp(
+          `^misdiagnosed://game/assets/season-1/thumbnails/${id.replace("-", "")}(?:-960)?\\.webp$`));
+        assert.equal(await picture.evaluate(image => getComputedStyle(image).filter),
+          index === 0 ? "none" : "grayscale(1) brightness(0.62)");
+        assert.equal(await page.locator(`[data-case-id="${id}"] .world-case-image-lock`).count(), index === 0 ? 0 : 1);
+      }
       await page.locator("#chooseCase001").click();
       await page.locator("#startCase").click();
       await page.evaluate("(" + clickLegacy.toString() + ') (1,["|","|","|","|"])');
@@ -76,6 +89,14 @@ async function verify() {
       assert.equal(await page.locator("dialog.ug-emr").count(), 0);
       await record.getByRole("button", { name: "현재 증례 다시 도전" }).click();
       await page.locator("#startCase").click();
+      await page.evaluate(() => {
+        const cue = UGSFX.cue;
+        window.assignmentCues = 0;
+        UGSFX.cue = (...args) => {
+          if (args[0] === "assignment") window.assignmentCues++;
+          return cue(...args);
+        };
+      });
       await page.evaluate("(" + clickLegacy.toString() + ') (1,["tT-02","|","|","|","|"])');
       const dialog = page.getByRole("dialog", { name: "신규 환자 배정 알림" });
       assert.match(await dialog.textContent(), /CASE 002/);
@@ -83,9 +104,18 @@ async function verify() {
       assert.equal(saved.lastEnding, "B");
       assert.equal(saved.clears, 0);
       assert.deepEqual(saved.unlockedCases, ["case-002"]);
+      assert.equal(await page.evaluate(() => window.assignmentCues), 1);
+      await dialog.getByRole("button", { name: "나중에 확인" }).click();
+      await page.locator("#homeCases").click();
+      const nextThumbnail = page.locator('[data-case-id="case-002"] .world-case-image');
+      await nextThumbnail.scrollIntoViewIfNeeded();
+      await page.locator('.world-case-reveal[data-case-id="case-002"]').waitFor();
+      assert.equal(await nextThumbnail.evaluate(image => getComputedStyle(image).animationDuration), "1.5s");
+      assert.equal(await page.locator('[data-case-id="case-002"] .world-case-image-lock').count(), 0);
       await page.reload();
       await page.locator('.world-case[data-case-id="case-002"][href]').waitFor({ state: "attached" });
       assert.equal(await page.locator("dialog.ug-emr").count(), 0);
+      assert.equal(await page.locator('[data-case-id="case-002"].world-case-reveal').count(), 0);
 
       await page.goto("misdiagnosed://game/case007.html");
       await page.evaluate(seedPreviousCase, 7);

@@ -84,10 +84,12 @@
     catch { /* The animation is optional when session storage is unavailable. */ }
   }
 
-  function takeReveals() {
-    const queue = revealQueue();
-    try { root.sessionStorage.removeItem(revealKey); } catch { /* Ignore unavailable storage. */ }
-    return queue;
+  function consumeReveal(id) {
+    const remaining = revealQueue().filter(pending => pending !== id);
+    try {
+      if (remaining.length) root.sessionStorage.setItem(revealKey, JSON.stringify(remaining));
+      else root.sessionStorage.removeItem(revealKey);
+    } catch { /* Ignore unavailable storage. */ }
   }
 
   function showAssignment(entry, language, tr) {
@@ -233,7 +235,7 @@
     };
   }
 
-  const api = { caseLabel, survival, createSequence, takeReveals, connect };
+  const api = { caseLabel, survival, createSequence, pendingReveals: revealQueue, consumeReveal, connect };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.UGCaseFlow = api;
 })(globalThis);

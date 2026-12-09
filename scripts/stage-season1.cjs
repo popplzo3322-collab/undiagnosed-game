@@ -14,6 +14,7 @@ function stageSeason1(source, destination) {
   for (const entry of cases) {
     files.add(entry.legacyRoute);
     if (entry.thumbnail) files.add(entry.thumbnail);
+    if (entry.thumbnailLarge) files.add(entry.thumbnailLarge);
   }
 
   // The legacy pages declare their local scripts, styles and images in HTML.

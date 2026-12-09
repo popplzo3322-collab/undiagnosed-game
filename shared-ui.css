@@ -108,12 +108,15 @@
 #resumeRun[hidden] { display: none !important; }
 
 .world-case-image {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
   border-radius: 8px;
 }
-.world-case:disabled .world-case-image { filter: grayscale(1) brightness(.62); }
+.world-case-locked .world-case-image,
+.world-case-pending-reveal .world-case-image { filter: grayscale(1) brightness(.62); }
 .ug-case-next { margin: 14px 0 0; }
 .ug-emr {
   box-sizing: border-box;
@@ -165,15 +168,42 @@
 }
 
 .world-case-locked { cursor: not-allowed; }
-.world-case-locked:not(:has(.world-case-image)) { filter: grayscale(1) brightness(.62); }
+.world-case-locked:not(:has(.world-case-image)),
+.world-case-pending-reveal:not(:has(.world-case-image)) { filter: grayscale(1) brightness(.62); }
 .world-case-visual { position: relative; width: 100%; }
 .world-case-image-lock {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #111820d9;
+  pointer-events: none;
 }
-.world-case .world-case-image-lock { font-size: 28px; }
+.world-case-image-lock::before,
+.world-case-image-lock::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+.world-case-image-lock::before {
+  top: 10px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #eef3f6;
+  border-radius: 7px 7px 0 0;
+}
+.world-case-image-lock::after {
+  top: 20px;
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  background: #eef3f6;
+}
 .ug-shell .ug-case-next > p { color: #e9f2fa; }
 @keyframes ug-case-color {
   from { filter: grayscale(1) brightness(.62); }
@@ -181,5 +211,5 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .world-case-reveal:not(:has(.world-case-image)),
-  .world-case-reveal .world-case-image { animation: ug-case-color 1.5s ease-out both; }
+  .world-case-reveal .world-case-image { animation: ug-case-color 1.5s ease-out; }
 }

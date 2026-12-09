@@ -41,7 +41,10 @@
             !entry.title || typeof entry.title.ko !== "string") throw new Error("Invalid catalog entry");
         ids.add(entry.id);
         if (Boolean(entry.path) === Boolean(entry.legacyRoute) || !isAssetPath(entry.path ?? entry.legacyRoute) ||
-            (entry.thumbnail !== undefined && !isAssetPath(entry.thumbnail))) throw new Error("Invalid case resource");
+            (entry.thumbnail !== undefined && !isAssetPath(entry.thumbnail)) ||
+            (entry.thumbnailLarge !== undefined && (!entry.thumbnail || !isAssetPath(entry.thumbnailLarge)))) {
+          throw new Error("Invalid case resource");
+        }
         if (group.unlock === "surviving-ending") {
           const outcomes = entry.endingSurvival;
           if (!outcomes || typeof outcomes !== "object" || Array.isArray(outcomes) || !Object.keys(outcomes).length ||

@@ -50,7 +50,9 @@
             "C": "SURVIVED",
             "D": "DECEASED",
             "D-shock": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case001.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case001-960.webp"
         },
         {
           "id": "case-002",
@@ -73,7 +75,9 @@
             "C": "SURVIVED",
             "D": "SURVIVED",
             "D-respiratory-failure": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case002.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case002-960.webp"
         },
         {
           "id": "case-003",
@@ -96,7 +100,9 @@
             "human": "SURVIVED",
             "dog": "DECEASED",
             "none": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case003.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case003-960.webp"
         },
         {
           "id": "case-004",
@@ -121,7 +127,9 @@
             "D": "SURVIVED",
             "D-missed-exposure": "SURVIVED",
             "D-hypoxia": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case004.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case004-960.webp"
         },
         {
           "id": "case-005",
@@ -143,7 +151,9 @@
             "B": "SURVIVED",
             "C": "SURVIVED",
             "D": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case005.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case005-960.webp"
         },
         {
           "id": "case-006",
@@ -166,7 +176,9 @@
             "C": "SURVIVED",
             "D": "SURVIVED",
             "D-systemic-complications": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case006.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case006-960.webp"
         },
         {
           "id": "case-007",
@@ -192,7 +204,9 @@
             "D-alarm": "SURVIVED",
             "D-arrhythmia": "DECEASED",
             "D-untreated": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case007.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case007-960.webp"
         },
         {
           "id": "case-008",
@@ -217,7 +231,9 @@
             "C": "SURVIVED",
             "C-stroke": "SURVIVED",
             "D": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case008.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case008-960.webp"
         },
         {
           "id": "case-009",
@@ -243,7 +259,9 @@
             "D": "SURVIVED",
             "D-support": "SURVIVED",
             "D-circulatory-failure": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case009.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case009-960.webp"
         },
         {
           "id": "case-010",
@@ -268,7 +286,9 @@
             "C": "SURVIVED",
             "D": "SURVIVED",
             "D-electrolyte-crisis": "DECEASED"
-          }
+          },
+          "thumbnail": "assets/season-1/thumbnails/case010.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case010-960.webp"
         }
       ],
       "order": "case-number",

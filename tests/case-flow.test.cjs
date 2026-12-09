@@ -118,7 +118,7 @@ test("a completion that cannot be written does not grant persistent access", () 
   assert.equal(createSequence(catalog).available("case-002", store.readPersisted()), false);
 });
 
-test("the release staging excludes future cases, reference and tutorial files", t => {
+test("the release stages both thumbnail sizes for season one and excludes future cases", t => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "misdiagnosed-season1-"));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
   const staged = path.join(work, "web");
@@ -126,9 +126,20 @@ test("the release staging excludes future cases, reference and tutorial files", 
   const release = validate(JSON.parse(fs.readFileSync(path.join(staged, "cases/catalog.json"), "utf8")));
   assert.deepEqual(release.packages.map(pack => pack.id), ["season-1"]);
   assert.deepEqual(release.packages[0].cases.map(entry => entry.id), expected);
-  for (const entry of release.packages[0].cases) assert.ok(fs.existsSync(path.join(staged, entry.legacyRoute)));
+  for (const entry of release.packages[0].cases) {
+    assert.ok(fs.existsSync(path.join(staged, entry.legacyRoute)));
+    const base = "assets/season-1/thumbnails/" + entry.id.replace("-", "");
+    assert.equal(entry.thumbnail, base + ".webp");
+    assert.equal(entry.thumbnailLarge, base + "-960.webp");
+    for (const file of [entry.thumbnail, entry.thumbnailLarge]) {
+      const image = fs.readFileSync(path.join(staged, file));
+      assert.equal(image.toString("ascii", 0, 4), "RIFF", file);
+      assert.equal(image.toString("ascii", 8, 12), "WEBP", file);
+    }
+  }
   for (const file of ["case011.html", "cases/case011.js", "cases/case011-data.js",
-    "case020.html", "case-reference-season2.js", "tutorial002.html", "side001.html", "cases/example/manifest.json"]) {
+    "case020.html", "case-reference-season2.js", "tutorial002.html", "side001.html", "cases/example/manifest.json",
+    "UNDIAGNOSED_Season1_Thumbnails_Originals.zip", "assets/season-1/thumbnails/case001.png"]) {
     assert.equal(fs.existsSync(path.join(staged, file)), false, file);
   }
   assert.throws(() => stageSeason1(path.resolve(__dirname, ".."), staged), /empty directory/);
