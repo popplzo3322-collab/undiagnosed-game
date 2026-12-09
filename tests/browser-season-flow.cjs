@@ -38,6 +38,7 @@ async function expectThumbnails(page) {
       return {
         path: new URL(image.currentSrc).pathname,
         filter: getComputedStyle(image).filter,
+        cardOpacity: getComputedStyle(image.closest(".world-case")).opacity,
         loading: image.loading,
         aspectError: Math.abs(bounds.width * 9 / 16 - bounds.height),
         fits: bounds.left >= 0 && bounds.right <= innerWidth + 1,
@@ -47,6 +48,7 @@ async function expectThumbnails(page) {
     });
     assert.match(visual.path, new RegExp(`/assets/season-1/thumbnails/${id.replace("-", "")}(?:-960)?\\.webp$`));
     assert.equal(visual.filter, locked ? "grayscale(1) brightness(0.62)" : "none", id);
+    assert.equal(visual.cardOpacity, "1", id);
     assert.equal(Boolean(visual.lockCentered), locked, id);
     assert.equal(visual.loading, "lazy");
     assert.ok(visual.aspectError < 1 && visual.fits, id);

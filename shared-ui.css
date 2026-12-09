@@ -168,6 +168,12 @@
 }
 
 .world-case-locked { cursor: not-allowed; }
+.world-case-locked:has(.world-case-image) {
+  opacity: 1;
+  background: #172938;
+  border-color: #344a5b;
+  color: #c5d5df;
+}
 .world-case-locked:not(:has(.world-case-image)),
 .world-case-pending-reveal:not(:has(.world-case-image)) { filter: grayscale(1) brightness(.62); }
 .world-case-visual { position: relative; width: 100%; }
