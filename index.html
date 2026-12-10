@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>미확진 | CASE 001 조용한 복통</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;color:#e9eef5;background:#0b1119;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button{font:inherit;cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}a{color:#9dd6ff}.app{max-width:1220px;margin:auto;padding:22px 22px 72px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:12px;color:#70c9dc;letter-spacing:.16em;font-weight:800}.top h1{margin:5px 0;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}.muted{color:#94a4b7}.sub{margin:5px 0 0;color:#a8b5c4;font-size:14px}.pill{background:#142738;color:#8cd9e8;border:1px solid #29455c;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:750}.button{border-radius:10px;border:1px solid #36516a;background:#1a2b3f;color:#e7f3ff;padding:10px 15px;font-weight:700}.button:hover:not(:disabled){border-color:#78c6ea;background:#203b55}.button.primary{background:#176c87;border-color:#2896b1}.button.warn{background:#6d3638;border-color:#995254}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:16px;margin-top:17px}.panel{background:#111c29;border:1px solid #2b3b4c;border-radius:16px;padding:18px;min-width:0}.wide{grid-column:1/-1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{background:#172637;border:1px solid #2b4054;border-radius:12px;padding:14px}.stat .label{font-size:11px;color:#98aabe;margin-bottom:4px}.stat strong{font-size:23px;font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:#b4c4d4}.cardhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.cardhead h2{margin:4px 0 5px;font-size:22px}.cardhead .code{font-size:11px;color:#70c9dc;letter-spacing:.07em;font-weight:800}.quote{margin-top:14px;padding:18px;border-radius:13px;background:#1a2a3a;border-left:3px solid #66b8c8;color:#f2f6fc;line-height:1.95;white-space:pre-wrap}.measures{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.measure{background:#0d1723;border-radius:10px;padding:11px}.measure span{font-size:11px;color:#91a6b9}.measure b{display:block;font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}.sectiontitle{font-size:13px;letter-spacing:.06em;color:#92bace;font-weight:850;margin:0 0 12px}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}.tab{border:1px solid #3b4b5c;border-radius:9px;background:#152435;color:#b7c8d8;padding:8px 11px;font-size:13px;font-weight:700}.tab.active{background:#235c73;border-color:#50a9c5;color:#fff}.actions{display:grid;gap:8px;max-height:470px;overflow:auto;padding-right:3px}.action{width:100%;text-align:left;border:1px solid #34485a;border-radius:11px;background:#172536;color:#ebf3fa;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:14px}.action:hover:not(:disabled){background:#21364b;border-color:#77a4bd}.action strong{display:block;font-size:14px}.action small{display:block;color:#95acbd;margin-top:3px;font-size:12px}.cost{white-space:nowrap;background:#263c4f;border-radius:6px;padding:5px 7px;color:#a6d7e7;font-weight:850;font-size:12px}.narrative{margin-top:12px;max-height:345px;overflow:auto}.entry{padding:12px;border-left:2px solid #4b8aa6;background:#172736;margin:0 0 8px;border-radius:0 9px 9px 0}.entry small{color:#96aabf}.entry strong{display:block;margin:4px 0;font-size:14px}.entry p{white-space:pre-wrap;line-height:1.75;font-size:13px;margin:5px 0 0;color:#d6e3ee}.entry.alert{border-left-color:#f0a366;background:#352a2b}.entry.good{border-left-color:#6bc8a3}.control{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}.track{display:flex;gap:5px;margin-top:11px}.dot{height:7px;flex:1;border-radius:20px;background:#304253}.dot.on{background:#51bfd2}.evidence{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tag{font-size:11px;padding:5px 8px;border-radius:6px;background:#1f3a4e;color:#b6dcf2}.tag.red{background:#542d32;color:#ffd9d9}.help{font-size:12px;line-height:1.8;color:#9dafc2}.openbook{background:#142536;border:1px solid #334f62;border-radius:12px;padding:14px;margin-top:12px}.openbook h3{margin:0 0 8px;font-size:14px}.openbook p{margin:7px 0;font-size:12px;line-height:1.85;color:#c1d1e0;white-space:pre-line}.over{margin:16px 0;padding:22px;border:1px solid #6ca5ab;border-radius:17px;background:linear-gradient(140deg,#173c47,#11232f)}.over h2{margin:0 0 12px}.over p{line-height:1.8}.optionrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mini{font-size:11px}.danger{color:#ffb7a7}.gold{color:#f8d18a}.hidden{display:none!important}.separator{height:1px;background:#2c4052;margin:15px 0}.details{background:#111d2a;border-radius:8px;padding:9px 12px;margin-top:12px}.details summary{cursor:pointer;font-size:13px;color:#d1e3f0}.details p{font-size:12px;line-height:1.8;color:#a5b9c9}.vitalswarn{color:#ffb7a7!important}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.app{padding:14px 13px 65px}.panel{padding:14px}.wide{grid-column:auto}.measures{grid-template-columns:repeat(3,1fr)}.measure b{font-size:15px}}@media(max-width:400px){.measures{grid-template-columns:repeat(2,1fr)}}
+
+/* 시작 전 독립된 응급실 초진 장면 */
+.intro-screen{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:radial-gradient(ellipse at 25% 0%,#183648 0%,#0b1119 52%);padding:24px 16px 55px}
+.intro-inner{max-width:790px;margin:24px auto 0}
+.intro-eyebrow{color:#70c9dc;font-size:12px;font-weight:850;letter-spacing:.15em}
+.intro-title{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:12px 0 8px;letter-spacing:-.05em}
+.intro-lead{font-size:15px;color:#aec2d0;line-height:1.85;margin:0 0 24px}
+.intro-paper{background:#152534;border:1px solid #365268;border-radius:18px;padding:clamp(20px,4vw,35px);box-shadow:0 18px 55px #0005}
+.intro-meta{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+.intro-meta span{background:#20394c;border:1px solid #345569;border-radius:8px;padding:7px 11px;font-size:12px;color:#d5e7f3}
+.intro-scene{font-size:15px;line-height:2.05;color:#d0dfeb;margin:15px 0 20px}
+.intro-speaker{color:#74d4df;font-weight:850;font-size:12px;letter-spacing:.02em;margin-bottom:7px}
+.intro-dialogue{border-left:3px solid #66b8c8;background:#1b3040;border-radius:0 12px 12px 0;padding:15px 18px;font-size:16px;line-height:2.05;color:#f6f9fc;margin:0 0 19px;white-space:pre-line}
+.intro-dialogue.family{border-left-color:#d3ab76;background:#2d2d35}
+.case001-scene{margin:0 0 16px;max-width:100%}
+.case001-scene img{display:block;width:100%;height:auto;border-radius:10px}
+.case001-scene.case001-opening{margin-bottom:20px}
+.ug-journal .case001-scene{margin:12px 0 0}
+.intro-record{border-top:1px solid #385064;padding-top:18px;margin-top:19px}
+.intro-record h3{margin:0 0 12px;font-size:14px;color:#bcd6e6}
+.intro-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.intro-vitals div{padding:10px;background:#0f1d2b;border-radius:9px}
+.intro-vitals small{display:block;color:#96aebe;font-size:11px}
+.intro-vitals b{display:block;margin-top:4px;font-size:15px}
+.intro-notice{color:#a7c0d2;font-size:12px;line-height:1.8;margin-top:15px}
+.intro-action{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:22px}
+.intro-action .button{padding:14px 23px;font-size:15px}
+body.intro-open{overflow:hidden}
+@media(max-width:500px){.intro-inner{margin:0 auto}.intro-vitals{grid-template-columns:repeat(2,1fr)}.intro-action .button{width:100%}}
+
+/* 공통 세계관 프롤로그와 CASE 선택 */
+.world-screen{position:fixed;inset:0;z-index:2000;overflow-y:auto;background:radial-gradient(ellipse at 20% 0%,#1c4658,#0b1119 58%);padding:24px 16px 65px}
+.world-inner{max-width:800px;margin:20px auto 0}
+.world-kicker{font-size:12px;font-weight:800;color:#74cfdf;letter-spacing:.18em}
+.world-inner h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.06em;margin:13px 0 4px}
+.world-subtitle{color:#acbdce;font-size:15px;margin:0 0 25px}
+.world-sheet{border:1px solid #34566a;background:linear-gradient(160deg,#172c3b,#101c29);border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 18px 55px #0007}
+.world-sheet h2{font-size:17px;color:#8ccbdc;margin:0 0 20px}
+.world-sheet p{font-size:15px;line-height:2.13;color:#d8e5ef;margin:0 0 18px;word-break:keep-all}
+.world-sheet .world-emphasis{border-left:3px solid #70c4d1;background:#1d3947;padding:16px 18px;font-weight:700;color:#f5fbff;border-radius:0 10px 10px 0}
+.world-selection{margin-top:26px;border-top:1px solid #34566a;padding-top:22px}
+.world-selection h2{font-size:17px;margin:0 0 8px}
+.world-selection .help{margin-bottom:16px}
+.world-difficulty{font-size:15px;color:#a8e0eb;margin:24px 0 10px}.world-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.world-case{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#1c3244;color:#f2f9ff;border:1px solid #43657a;border-radius:13px;padding:18px;min-height:150px;text-decoration:none}
+.world-case:hover,.world-case:focus-visible{background:#27475c;border-color:#8fd7e6}
+.world-case small{font-size:11px;letter-spacing:.1em;color:#83cadb;font-weight:850}
+.world-case strong{font-size:18px}
+.world-case span{font-size:12px;line-height:1.7;color:#aec4d4}
+.world-footnote{color:#94adbf;font-size:12px;line-height:1.8;margin-top:18px}
+@media(max-width:580px){.world-cases{grid-template-columns:1fr}.world-case{min-height:0}.world-inner{margin:0 auto}}
+
+/* AP 및 턴 막대: 공통 스타일 파일이 이전 캐시여도 표시 */
+.ug-shell .ug-stat .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .ug-stat .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .ug-stat .track .dot.on{background:#51bfd2}
+.ug-shell .ug-stat #stateDesc{display:block;margin-top:2px;font-size:11px;color:#a9becd}
+</style>
+<link rel="stylesheet" href="./shared-ui.css?v=9">
+</head>
+<body class="intro-open">
+
+<section class="world-screen" id="worldScreen" aria-labelledby="worldTitle">
+  <div class="world-inner">
+    <div class="world-kicker">UNDIAGNOSED · 의료 추리 게임</div>
+    <h1 id="worldTitle">미확진</h1>
+    <p class="world-subtitle">UNDIAGNOSED — 모든 증상에는 이유가 있다.</p>
+    <article class="world-sheet">
+      <h2>프롤로그 — 아직 이름 붙여지지 않은 병</h2>
+      <p>오전 2시 17분.</p>
+      <p>병원 복도에는 낮과 다른 종류의 정적이 흐릅니다. 멀리서 들려오는 의료기기의 규칙적인 신호음, 바닥을 스치는 이동 침대의 바퀴 소리, 간호사들의 짧은 대화. 그리고 누군가의 다급한 발걸음.</p>
+      <p>당신 앞에는 아직 진단명이 적히지 않은 의무기록 한 장이 놓여 있습니다. 환자의 이름과 나이, 몇 가지 증상, 그리고 간단한 활력징후. 그것이 지금 당신에게 주어진 정보의 전부입니다.</p>
+      <p>환자는 고통을 설명하려 애쓰지만, 모든 사람이 자신의 증상을 정확하게 말할 수 있는 것은 아닙니다. 어떤 환자는 아픈 곳을 잘못 짚고, 어떤 환자는 중요한 사실을 기억하지 못합니다. 때로는 말을 할 수조차 없습니다. 가족도 무슨 일이 벌어졌는지 알지 못할 수 있습니다.</p>
+      <p>당신은 질문을 던질 수 있습니다. 언제부터 아팠는지, 무엇이 달라졌는지, 이전에도 비슷한 일이 있었는지. 검사를 통해 보이지 않던 사실을 확인할 수도 있습니다. 하지만 어떤 검사도 모든 답을 알려주지는 않습니다.</p>
+      <p>치료를 시작할 수도 있습니다. 그러나 증상이 잠시 가라앉았다고 해서 원인이 해결된 것은 아닙니다. 예상하지 못한 부작용이 생기거나, 올바른 선택을 하고도 회복에 시간이 필요할 수 있습니다.</p>
+      <p>의학은 처음부터 정답을 알고 시작하는 일이 아닙니다. 같은 증상이 서로 다른 질환에서 나타나고, 분명해 보이는 단서가 우연이기도 합니다. 사소하게 지나친 한마디가 진단을 바꿀 수도 있습니다.</p>
+      <p class="world-emphasis">중요한 것은 첫 판단이 옳았는지가 아닙니다. 새로운 사실을 마주했을 때, 자신의 판단을 바꿀 수 있는가입니다.</p>
+      <p>그리고 의무기록의 숫자 뒤에는 한 사람이 있습니다. 어제까지 평범한 일상을 보내던 사람, 내일의 약속을 기대하던 사람, 가족에게 별일 없다고 말했던 사람이 지금 당신 앞에 있습니다.</p>
+      <p>이해하기 어려운 말을 하거나 낯선 행동을 보인다고 해도, 그 사람 자체가 이상한 것은 아닙니다. 아직 설명되지 않은 증상을 겪고 있을 수도 있습니다.</p>
+      <p>시간은 멈추지 않습니다. 모든 검사를 할 수도, 모든 가능성을 기다릴 수도 없습니다. 무엇을 먼저 물어보고, 어떤 검사를 선택하고, 언제 치료할지 결정해야 합니다.</p>
+      <p>당신은 의무기록의 첫 장을 펼칩니다. 확인된 사실은 많지 않습니다. 그러나 지금 당신을 기다리는 환자가 있습니다.</p>
+      <p><strong>환자 접수 준비 완료.<br>현재 진단: 미확진(UNDIAGNOSED)</strong></p>
+      <div class="world-selection" id="caseSelection">
+        <h2>담당할 사건을 선택하십시오</h2>
+        <p class="help">사건을 선택하면 해당 환자의 프롤로그가 공개됩니다. 질환의 정답은 진료가 끝나기 전까지 알려주지 않습니다.</p>
+        <div id="case-packages"></div>
+        <p><a class="ug-btn" href="./progress.html">플레이 기록</a></p>
+      </div>
+    </article>
+    <p class="world-footnote">본 작품은 가상의 인물과 진료 경과를 다루는 의료 추리 게임이며, 실제 의료행위를 위한 지침이 아닙니다.</p>
+<div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+  </div>
+</section>
+
+<section class="intro-screen" id="introScreen" aria-labelledby="introTitle">
+  <div class="intro-inner">
+    <div class="intro-eyebrow">UNDIAGNOSED · 미확진 / CASE 001</div>
+    <h1 class="intro-title" id="introTitle">조용한 복통</h1>
+    <figure class="case001-scene case001-opening"><img data-case001-scene="1" src="./assets/season-1/thumbnails/case001-960.webp" width="960" height="540" decoding="async" alt="식탁에서 윗배를 감싸 쥔 김막례"></figure>
+    <p class="intro-lead">응급실에 한 환자가 도착했습니다. 진료실 문이 열리고, 환자는 보호자의 부축을 받으며 의자에 앉습니다.</p>
+    <article class="intro-paper">
+      <div class="intro-meta"><span>환자 · 김막례</span><span>60세 · 여성</span><span>동행 · 가족 보호자 1명</span><span>응급실 초진</span></div>
+      <p class="intro-scene">김막례 님은 한 손으로 윗배를 감싸 쥐고 있습니다. 얼굴에는 피곤한 기색이 역력하지만, 의사의 질문에 또렷하게 대답할 수 있습니다. 옆에 앉은 보호자가 걱정스러운 표정으로 환자를 바라봅니다.</p>
+      <div class="intro-speaker">김막례 님</div>
+      <div class="intro-dialogue">“선생님… 제가 며칠째 배가 영 편하질 않아서요.
+
+한 일주일쯤 됐나 봐요. 처음에는 그냥 체했나 싶었어요. 그런데 명치께가 계속 아프고, 밥을 먹어도 속이 답답해서 시원찮더라고요.
+
+그냥 좀 쉬면 나을 줄 알았는데… 어제부터는 더 힘들어서요. 오늘은 도저히 못 참겠어서 왔어요.”</div>
+      <figure class="case001-scene"><img data-case001-scene="2" src="./assets/season-1/case001/scenes/case001_02_initial_exam.webp" width="960" height="540" loading="lazy" decoding="async" alt="응급실에서 초진을 받는 김막례"></figure>
+      <div class="intro-speaker">보호자</div>
+      <div class="intro-dialogue family">“평소에는 아프다고 잘 말씀 안 하시는 분인데, 며칠 동안 식사도 제대로 못 하셨어요. 집에서 좀 쉬시라고 했는데 계속 배가 아프다고 하셔서 제가 모시고 왔습니다.”</div>
+      <figure class="case001-scene"><img data-case001-scene="4" src="./assets/season-1/case001/scenes/case001_04_family_history.webp" width="960" height="540" loading="lazy" decoding="async" alt="응급실에서 의료진에게 상황을 설명하는 보호자"></figure>
+      <p class="intro-scene">간호사가 초기 활력징후를 기록합니다. 김막례 님은 진료실 의사를 올려다보며 묻습니다.</p>
+      <div class="intro-speaker">김막례 님</div>
+      <div class="intro-dialogue">“선생님, 그냥 소화가 안 되는 걸까요? 제가 왜 이러는지 좀 봐주세요….”</div>
+      <section class="intro-record" aria-label="초기 접수 기록">
+        <h3>응급실 초기 접수 기록</h3>
+        <div class="intro-vitals"><div><small>체온</small><b>37.5°C</b></div><div><small>혈압</small><b>132/82 mmHg</b></div><div><small>심박수</small><b>104회/분</b></div><div><small>호흡수</small><b>18회/분</b></div><div><small>산소포화도</small><b>97%</b></div><div><small>의식 상태</small><b>명료</b></div></div>
+        <p class="intro-notice">기록된 주호소: 일주일가량 지속된 상복부 불편감 및 통증 · 식사량 감소<br><br>이 기록은 접수 단계에서 얻은 기본 정보입니다. 자세한 병력과 검사 결과는 진료를 진행하며 직접 확인해야 합니다.</p>
+      </section>
+      <div class="intro-action"><span class="help">4턴 · 턴당 4 AP · 참고서 열람 무료</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="button" type="button" id="introToCases">전체 사건 목록</button><button class="button primary" type="button" id="startCase">환자 진료 시작 →</button></div></div>
+    </article>
+  </div>
+</section>
+<main class="ug-shell"><header class="ug-header"><div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 001</div><h1>조용한 복통</h1><p class="ug-subtitle">4턴 · 매 턴 4 AP · 문진 1 AP / 검사·치료 2 AP</p></div><nav class="ug-nav" aria-label="사건 탐색"><button id="homeCases" type="button" class="ug-btn">전체 사건 목록</button><button type="button" id="reset" class="ug-btn">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav></header><div class="ug-stats"><div class="ug-stat"><small>진료 턴</small><strong id="turnNo">1 / 4</strong><div class="track" id="turnTrack"></div></div><div class="ug-stat"><small>남은 행동력</small><strong id="apNo">4 AP</strong><div class="track" id="apTrack"></div></div><div class="ug-stat"><small>이번 턴 검사</small><strong id="testsNo">0 / 2</strong></div><div class="ug-stat"><small>진료 상태</small><strong id="stateNo" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 치료</small></div></div><div class="ug-grid"><section class="ug-card ug-patient" aria-label="환자 현재 상태"><div class="ug-eyebrow" id="stateCode">S1 · 초기 내원</div><h2 id="stateTitle">일주일째 이어진 통증</h2><div class="ug-diagnosis" id="stateTime">60세 여성 · 응급실 내원</div><span class="pill" id="stateTag">초기 평가</span><div class="quote" id="patientQuote"></div><div id="case001PatientScene"></div><div class="measures" id="vitals"></div><p class="ug-hint" id="currentNote"></p><div class="ug-patient-flags"><h3>치료 기록</h3><div class="evidence" id="flags"></div></div></section><section class="ug-card ug-actions"><h2>행동 선택</h2><div class="tabs" id="tabs"></div><div class="actions" id="actions"></div><div class="ug-actions-footer"><span class="ug-hint">4턴 · 매 턴 검사 최대 2회</span><button type="button" class="ug-btn-primary" id="endTurn">다음 턴 →</button></div></section><section class="ug-card ug-journal"><h2>진료 기록</h2><div class="narrative" id="journal"></div></section><section class="ug-card ug-evidence"><h2>획득한 정보</h2><div class="evidence" id="evidence"></div><p class="ug-hint">수집한 단서와 진료 기록을 비교하며 다음 판단을 정하세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상과 검사 결과를 종합해 가설을 기록하세요."></textarea></section><section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav tabs" id="bookTabs"></div><div class="ug-bookbody openbook" id="bookContent"></div><p class="ug-hint">모든 사건에서 열람 가능한 일반 의학 지식입니다. 참고서의 내용만으로 이 사건의 정답이 정해지지는 않습니다.</p></section><section id="ending" class="ug-final over hidden"></section></div><p class="ug-footer">의학적 검사·치료 수치는 교육용 가상 설정이며 실제 진료 지침이 아닙니다.</p><div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<template id="case001SceneImages">
+  <img data-case001-scene="2" src="./assets/season-1/case001/scenes/case001_02_initial_exam.webp" alt="응급실에서 초진을 받는 김막례">
+  <img data-case001-scene="3" src="./assets/season-1/case001/scenes/case001_03_ending_recovered.webp" alt="회복 후 외래 진료를 받는 김막례">
+  <img data-case001-scene="5" src="./assets/season-1/case001/scenes/case001_05_illness_worsening.webp" alt="통증과 오한이 심해진 김막례">
+  <img data-case001-scene="6" src="./assets/season-1/case001/scenes/case001_06_circulatory_deterioration.webp" alt="순환 상태가 악화된 김막례와 의료진">
+  <img data-case001-scene="7" src="./assets/season-1/case001/scenes/case001_07_temporary_improvement.webp" alt="병상에서 일시적으로 안정을 찾은 김막례">
+  <img data-case001-scene="8" src="./assets/season-1/case001/scenes/case001_08_recurrent_pain.webp" alt="다시 복통을 느끼는 김막례">
+  <img data-case001-scene="9" src="./assets/season-1/case001/scenes/case001_09_inpatient_recovery.webp" alt="수술 후 병실에서 회복 중인 김막례">
+  <img data-case001-scene="10" src="./assets/season-1/case001/scenes/case001_10_acute_drug_reaction.webp" alt="의식이 흐려진 김막례에게 응급 대응하는 의료진">
+  <img data-case001-scene="11" src="./assets/season-1/case001/scenes/case001_11_drug_reaction_stabilized.webp" alt="응급처치 후 호흡이 안정된 김막례">
+  <img data-case001-scene="12" src="./assets/season-1/case001/scenes/case001_12_ending_late_recovery.webp" alt="치료를 이어가며 회복 중인 김막례">
+  <img data-case001-scene="13" src="./assets/season-1/case001/scenes/case001_13_ending_ongoing_care.webp" alt="입원해 추가 치료를 기다리는 김막례">
+  <img data-case001-scene="14" src="./assets/season-1/case001/scenes/case001_14_ending_unresolved_drug_reaction.webp" alt="산소 마스크를 착용한 김막례와 응급 의료진">
+  <img data-case001-scene="15" src="./assets/season-1/case001/scenes/case001_15_ending_delayed_diagnosis.webp" alt="환자가 떠난 뒤 비어 있는 병상">
+  <img data-case001-scene="16" src="./assets/season-1/case001/scenes/case001_16_meal_recollection.webp" alt="문진에서 회상한 생선구이 식사">
+</template>
+<script src="./case-reference.js"></script>
+<script src="./report-ui.js?v=5"></script>
+<script src="./game-sfx.js?v=4"></script>
+<script src="./engine/core.js?v=2"></script>
+<script src="./engine/progress.js?v=3"></script>
+<script src="./engine/ui.js"></script>
+<script src="./engine/localization.js?v=6"></script>
+<script src="./engine/audio.js?v=2"></script>
+<script src="./engine/settings-ui.js"></script>
+<script src="./engine/run.js?v=2"></script>
+<script src="./engine/catalog.js?v=6"></script>
+<script src="./engine/case-flow.js?v=4"></script>
+<script src="./engine/legacy-player.js?v=4"></script>
+<script src="./cases/case001-data.js"></script>
+<script src="./cases/case001-scenes.js"></script>
+<script src="./cases/case001.js?v=5"></script>
+<script src="./engine/home.js?v=5"></script>
+</body></html>

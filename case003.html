@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미확진 | CASE 003 마지막 산책</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf2fa}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}a{color:#9cdaef}.hidden{display:none!important}
+main{max-width:1180px;margin:auto;padding:22px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.kicker{font-size:12px;letter-spacing:.13em;color:#81d2df;font-weight:800}h1{font-size:clamp(25px,4vw,39px);margin:6px 0}h2{font-size:20px;margin:0 0 12px}h3{font-size:15px;margin:8px 0}p{line-height:1.85}
+.btn,.choice{color:#edf5fc;border:1px solid #405c70;background:#1a2e40;border-radius:10px;padding:11px 14px;font-weight:700}.btn:hover:not(:disabled),.choice:hover:not(:disabled){background:#234559;border-color:#76bdd2}.primary{background:#17687e;border-color:#379ab5}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:15px}.panel{background:#121e2b;border:1px solid #2d4051;border-radius:16px;padding:18px;min-width:0}.wide{grid-column:1/-1}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:15px}.stat{background:#172838;padding:13px;border-radius:11px;border:1px solid #32485a}.stat small{display:block;color:#9bb1c3;font-size:11px}.stat strong{display:block;margin-top:6px;font-size:22px}
+.note{background:#1a3040;border-left:3px solid #63bfcf;border-radius:0 10px 10px 0;white-space:pre-wrap;line-height:1.85;padding:16px;color:#e0edf7}.dog{border-left-color:#e4bb7c;background:#322f2c}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.vitals div{background:#0c1824;padding:11px;border-radius:9px}.vitals small{display:block;color:#94adc0}.vitals b{font-size:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}.tabs button{border:1px solid #35546a;border-radius:8px;background:#16293b;color:#c1d8e7;padding:9px;font-weight:700}.tabs button.active{background:#256078;color:#fff}
+.actions{display:grid;gap:8px;max-height:450px;overflow:auto}.choice{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px}.choice strong{display:block;font-size:13px}.choice small{display:block;margin-top:4px;font-size:11px;color:#a8c0d0;font-weight:400}.cost{font-size:12px;color:#9de6ef;white-space:nowrap}
+.log{max-height:500px;overflow:auto}.entry{padding:12px;background:#192c3b;border-left:2px solid #66abc0;border-radius:0 10px 10px 0;margin-bottom:8px}.entry small{color:#9cbdcd}.entry strong{display:block;margin:4px 0}.entry p{font-size:13px;line-height:1.8;margin:0;white-space:pre-wrap}
+.flex{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.tag{display:inline-block;background:#224357;border-radius:6px;padding:5px 8px;margin:3px;font-size:11px;color:#cce8f2}
+.booknav{display:flex;gap:5px;overflow:auto;padding-bottom:10px}.booknav button{flex:none;border:1px solid #375166;border-radius:7px;background:#172938;color:#c1d4e0;padding:7px;font-size:11px}.booknav button.on{border-color:#79c9d2;background:#245a70}.bookbody{white-space:pre-wrap;font-size:13px;line-height:1.9;max-height:270px;overflow:auto}
+.cover{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 20% 0%,#244756,#0b1119 60%);overflow:auto;padding:22px}.cover-inner{max-width:760px;margin:20px auto 50px}.paper{background:#142635;border:1px solid #3b566b;border-radius:17px;padding:clamp(22px,5vw,36px)}.paper p{line-height:2;color:#d5e3ef}.paper blockquote{margin:20px 0;padding:15px 18px;background:#1b3443;border-left:3px solid #76ced8;line-height:1.9}.cover .btn{margin-top:18px}
+.result{background:#192d3d;border:1px solid #456174;border-radius:12px;padding:16px;margin-top:14px}.choices{display:grid;gap:10px;margin-top:14px}select{width:100%;background:#0d2030;color:#f2f7fc;border:1px solid #557285;border-radius:9px;padding:12px}.help{font-size:12px;color:#9fb5c7;line-height:1.7}.footer{text-align:center;color:#829db1;font-size:12px;line-height:1.8;margin-top:26px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}main{padding:14px 12px 42px}.panel{padding:14px}}
+@media(max-width:420px){.vitals{grid-template-columns:repeat(2,1fr)}.cover{padding:12px}}
+
+/* AP 및 턴 막대: 공통 스타일 파일이 이전 캐시여도 표시 */
+.ug-shell .ug-stat .track{display:flex!important;gap:5px;min-height:7px;align-items:center;margin-top:11px}
+.ug-shell .ug-stat .track .dot{display:block!important;flex:1 1 0;min-width:0;height:7px;border-radius:999px;background:#304253}
+.ug-shell .ug-stat .track .dot.on{background:#51bfd2}
+.ug-shell .ug-stat #stateDesc{display:block;margin-top:2px;font-size:11px;color:#a9becd}
+</style><link rel="stylesheet" href="./shared-ui.css?v=8">
+<link rel="stylesheet" href="./engine/legacy-scenes.css">
+</head><body>
+<section class="cover" id="intro"><div class="cover-inner"><div class="kicker">UNDIAGNOSED · 미확진 / CASE 003</div>
+<h1>마지막 산책</h1><p class="help">프롤로그 · 초안 v0.1</p>
+<figure class="case-scene"><img data-scene="1" src="./assets/season-1/thumbnails/case003-960.webp" alt="새벽 공원에서 강아지 곁에 쓰러진 남성" width="960" height="540" decoding="async"></figure><article class="paper">
+<p>오전 5시 18분. 아직 해가 완전히 뜨지 않은 공원 산책로에서 한 남성이 발견됩니다.</p>
+<p>구급대원은 들것을 밀며 응급실에 들어옵니다.</p>
+<figure class="case-scene"><img data-scene="2" src="./assets/season-1/case003/scenes/case003_02_ambulance_handoff.webp" alt="들것에 실려 응급실에 도착한 환자" width="960" height="540" loading="lazy" decoding="async"></figure>
+<blockquote>“30대 후반으로 보이는 남성입니다. 의식이 흐리고 질문에 대답하지 못합니다. 발견 당시에는 강아지 한 마리가 곁을 지키고 있었습니다.”</blockquote>
+<p>남성의 손에는 느슨하게 감긴 목줄이 남아 있습니다. 신원을 확인할 만한 서류는 보이지 않습니다.</p>
+<p>강아지는 다른 구조 인력에게 안전하게 인계되어 동물병원으로 향합니다. 이동 중 여러 차례 구역질을 했다는 짧은 무전이 전해집니다.</p>
+<figure class="case-scene"><img data-scene="3" src="./assets/season-1/case003/scenes/case003_03_dog_rescue_handoff.webp" alt="동물병원으로 인계되는 강아지" width="960" height="540" loading="lazy" decoding="async"></figure>
+<p>남자는 아무 말도 하지 못합니다. 강아지 역시 설명할 수 없습니다.</p>
+<p>지금 당신이 가진 것은 두 개의 불완전한 기록과, 둘이 같은 곳에서 발견됐다는 사실뿐입니다.</p>
+<blockquote>“의식이 떨어지고 있습니다. 선생님, 어디부터 확인할까요?”</blockquote>
+<p><strong>당신의 첫 번째 판단은 진단명을 맞히는 일이 아닙니다. 이 환자가 지금 안전하게 숨 쉬고, 혈액이 순환하고 있는지 확인하는 일입니다.</strong></p>
+<div class="flex"><span class="help">가상의 의료 추리 게임 · 실제 임상 판단용 아님</span><button id="start" class="btn primary">환자 인계받기 →</button></div>
+</article></div></section>
+<main class="ug-shell"><header class="ug-header"><div class="ug-heading"><div class="ug-kicker">UNDIAGNOSED · 미확진 · CASE 003</div><h1>마지막 산책</h1><p class="ug-subtitle">4턴 · 매 턴 6 AP · 사람·강아지 두 개의 진료 기록</p></div><nav class="ug-nav" aria-label="사건 탐색"><a href="./?cases" class="ug-btn">전체 사건 목록</a><button type="button" id="reset" class="ug-btn">처음부터</button><button type="button" class="ug-btn" id="ugSoundToggle" aria-pressed="true">효과음 ON</button></nav></header><div class="ug-stats"><div class="ug-stat"><small>진료 턴</small><strong id="turn">1 / 4</strong><div class="track" id="turnTrack" role="progressbar" aria-label="전체 턴 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"></div></div><div class="ug-stat"><small>남은 행동력</small><strong id="ap">6 AP</strong><div class="track" id="apTrack" role="progressbar" aria-label="이번 턴 남은 행동력" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6"></div></div><div class="ug-stat"><small>이번 턴 검사</small><strong id="count">0 / 2</strong></div><div class="ug-stat"><small>진료 상태</small><strong id="status" class="ug-stat-small">초기 평가</strong><small id="stateDesc">문진 · 검사 · 동물병원</small></div></div><div class="ug-grid"><section class="ug-card ug-patient" aria-label="환자 현재 상태"><span class="ug-eyebrow" id="statecode">S1 · 초기 평가</span><h2 id="statetitle">응답 없는 환자</h2><div id="speech" class="note"></div><div id="case003HumanScene"></div><div class="vitals" id="vitals"></div><p class="ug-hint">환자의 기도·호흡·순환에 대한 필수 초기 확인은 기본 평가에 포함됩니다.</p></section><section class="ug-card ug-actions"><h2>행동 선택</h2><div class="tabs" id="tabs"></div><div class="actions" id="actions"></div><div class="ug-actions-footer"><span class="ug-hint">4턴 · 매 턴 6 AP · 검사 최대 2회</span><button type="button" class="ug-btn-primary" id="next">다음 턴 →</button></div></section><section class="ug-card ug-card-wide ug-special"><span class="ug-eyebrow">두 번째 환자 · 동물병원</span><h2 id="dogtitle">구조된 강아지</h2><div class="ug-animal-text" id="dogtext"></div><div id="case003DogScene"></div><p class="ug-hint">동물병원 의료진이 진료를 맡고, 플레이어는 기록 확인과 치료 연계를 선택합니다.</p></section><section class="ug-card ug-journal"><h2>진료 기록</h2><div class="log" id="journal"></div></section><section class="ug-card ug-evidence"><h2>획득한 정보</h2><div class="" id="evidence"></div><p class="ug-hint">사람과 강아지의 기록을 각각 검토해 가설을 세워 보세요.</p><label class="ug-notes-label" for="memo">진단 가설 · 개인 메모</label><textarea id="memo" class="ug-notes" rows="3" placeholder="증상과 검사 결과를 종합해 가설을 기록하세요."></textarea></section><section class="ug-card ug-card-wide ug-book"><h2>통합 의학 참고서</h2><div class="ug-booknav booknav" id="books"></div><div class="ug-bookbody bookbody" id="book"></div><p class="ug-hint">모든 사건에서 열람 가능한 일반 의학 지식입니다. 참고서의 내용만으로 이 사건의 정답이 정해지지는 않습니다.</p></section><section class="ug-final hidden" id="ending"><span class="ug-eyebrow">FINAL · 추리 보고서</span><h2 id="endingTitle">두 개의 기록, 두 개의 질문</h2><p class="ug-hint" id="endingIntro">사람·강아지의 진료 대응을 각각 3점씩 평가합니다. 결말은 앞선 행동으로 결정되며 정답과 후일담은 제출 후 공개됩니다.</p><div class="choices" id="diagnosisForm">
+<label>사람의 의식저하를 일으킨 가장 가능성 높은 질환<select id="humanGuess"><option value="">진단 선택</option><option value="lepto">렙토스피라증</option><option value="sfts">중증열성혈소판감소증후군(SFTS)</option><option value="sepsis">일반 세균성 패혈증</option><option value="stroke">급성 뇌혈관질환</option></select></label>
+<label>사람과 강아지 질환의 관계<select id="linkGuess"><option value="">관계 선택</option><option value="same">동일한 감염병에 걸렸다</option><option value="dog">강아지가 사람에게 같은 병을 옮겼다</option><option value="distinct">두 환자는 서로 다른 감염병에 걸렸다</option><option value="none">두 환자 모두 감염병이 아니다</option></select></label>
+<button class="btn primary" id="submit">최종 소견 제출</button></div><div id="final" class="result hidden"></div></section></div><p class="ug-footer">본 작품의 인물·검사·경과는 가상이며, 실제 응급상황에서는 의료진의 판단을 따라야 합니다.</p><div class="studio-brand" style="margin:28px auto 0;padding:22px 8px 4px;border-top:1px solid rgba(158,179,165,.22);text-align:center;max-width:420px"><img src="./studio-pinetree-hill.svg" alt="Studio Pinetree Hill" width="220" height="117" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto" decoding="async"></div>
+</main>
+<template id="case003SceneImages">
+  <img data-scene="4" src="./assets/season-1/case003/scenes/case003_04_human_initial.webp" alt="초진에서 눈을 오래 뜨지 못하는 환자">
+  <img data-scene="5" src="./assets/season-1/case003/scenes/case003_05_human_support.webp" alt="수액 치료와 집중관찰을 받고 있는 환자">
+  <img data-scene="6" src="./assets/season-1/case003/scenes/case003_06_human_decline.webp" alt="의식이 더 흐려진 환자">
+  <img data-scene="7" src="./assets/season-1/case003/scenes/case003_07_dog_initial_exam.webp" alt="동물병원에서 초기 진찰을 받는 골든리트리버">
+  <img data-scene="8" src="./assets/season-1/case003/scenes/case003_08_dog_inpatient_care.webp" alt="동물병원에서 입원 치료를 받는 골든리트리버">
+  <img data-scene="9" src="./assets/season-1/case003/scenes/case003_09_collar_clue.webp" alt="목줄에 달린 인식표">
+  <img data-scene="10" src="./assets/season-1/case003/scenes/case003_10_ending_both.webp" alt="다시 함께 걷는 남성과 강아지">
+  <img data-scene="11" src="./assets/season-1/case003/scenes/case003_11_ending_both_incomplete.webp" alt="치료를 마친 뒤에도 남은 질문">
+  <img data-scene="12" src="./assets/season-1/case003/scenes/case003_12_ending_human.webp" alt="환자 곁에 남겨진 빈 목줄">
+  <img data-scene="13" src="./assets/season-1/case003/scenes/case003_13_ending_dog.webp" alt="환자의 발걸음을 기다리는 강아지">
+  <img data-scene="14" src="./assets/season-1/case003/scenes/case003_14_ending_none.webp" alt="둘이 함께 다니던 산책길">
+</template>
+<script src="./case-reference.js"></script>
+<script src="./report-ui.js?v=5"></script>
+<script src="./game-sfx.js?v=4"></script>
+<script src="./engine/core.js?v=2"></script>
+<script src="./engine/progress.js?v=3"></script>
+<script src="./engine/ui.js"></script>
+<script src="./engine/localization.js?v=5"></script>
+<script src="./engine/audio.js?v=2"></script>
+<script src="./engine/settings-ui.js"></script>
+<script src="./engine/run.js?v=2"></script>
+<script src="./engine/catalog.js?v=4"></script>
+<script src="./engine/case-flow.js?v=3"></script>
+<script src="./engine/legacy-player.js?v=4"></script>
+<script src="./cases/case003-data.js?v=2"></script>
+<script src="./engine/legacy-scenes.js"></script>
+<script src="./cases/case003.js?v=3"></script></body></html>

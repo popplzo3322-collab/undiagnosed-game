@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "id": "season-1",
+      "label": {
+        "ko": "시즌 1",
+        "en": "Season 1"
+      },
+      "cases": [
+        {
+          "id": "case-001",
+          "legacyRoute": "index.html",
+          "title": {
+            "ko": "조용한 복통"
+          },
+          "achievementTitles": {
+            "allergy-history": {
+              "ko": "약물 병력 확인"
+            },
+            "ct-evidence": {
+              "ko": "영상 단서 확보"
+            },
+            "source-control": {
+              "ko": "수술 시행"
+            },
+            "antibiotic-treatment": {
+              "ko": "항균 치료"
+            },
+            "early-source-control": {
+              "ko": "조기 처치"
+            },
+            "emergency-response": {
+              "ko": "응급 상황 대응"
+            }
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "며칠째 계속된 통증을 호소하는 환자. 어디서부터 문제를 살펴야 할까요?"
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "A2": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "DECEASED",
+            "D-shock": "DECEASED"
+          },
+          "thumbnail": "assets/season-1/thumbnails/case001.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case001-960.webp"
+        },
+        {
+          "id": "case-002",
+          "legacyRoute": "case002.html",
+          "title": {
+            "ko": "그녀가 변하기 시작했다"
+          },
+          "context": {
+            "ko": "응급실"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "갑작스러운 행동 변화와 불안. 환자와 보호자는 서로 다른 이야기를 합니다."
+          },
+          "endingSurvival": {
+            "A": "SURVIVED",
+            "B": "SURVIVED",
+            "C": "SURVIVED",
+            "D": "SURVIVED",
+            "D-respiratory-failure": "DECEASED"
+          },
+          "thumbnail": "assets/season-1/thumbnails/case002.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case002-960.webp"
+        },
+        {
+          "id": "case-003",
+          "legacyRoute": "case003.html",
+          "title": {
+            "ko": "마지막 산책"
+          },
+          "context": {
+            "ko": "응급실 / 동물병원"
+          },
+          "difficulty": {
+            "ko": "일반 난이도"
+          },
+          "summary": {
+            "ko": "의식 없는 환자와 함께 구조된 강아지. 두 개의 기록에서 사건의 원인을 찾아보세요."
+          },
+          "endingSurvival": {
+            "both": "SURVIVED",
+            "bothIncomplete": "SURVIVED",
+            "human": "SURVIVED",
+            "dog": "DECEASED",
+            "none": "DECEASED"
+          },
+          "thumbnail": "assets/season-1/thumbnails/case003.webp",
+          "thumbnailLarge": "assets/season-1/thumbnails/case003-960.webp"
+        }
+      ],
+      "order": "case-number",
+      "unlock": "surviving-ending"
+    }
+  ]
+}
