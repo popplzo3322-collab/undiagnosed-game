@@ -44,3 +44,18 @@
 .ug-reasoning-edge-focus{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
 .ug-reasoning-edge-focus[aria-pressed=true]{outline:2px solid #e5c681;outline-offset:2px}
 @media(max-width:650px){.ug-reasoning-grid{gap:28px 22px}}
+
+/* A scrollable canvas rather than a reflowing card grid. */
+.ug-reasoning-viewport{max-width:100%;max-height:min(65vh,660px);overflow:auto;overscroll-behavior:contain;border:1px solid #52675e;border-radius:8px;background:#23312f;touch-action:pan-x pan-y}
+.ug-reasoning-viewport:focus-visible{outline:2px solid #e5c681}
+.ug-reasoning .ug-reasoning-surface{box-sizing:border-box;max-width:none;min-width:860px;padding:0;border:0;border-radius:0}
+.ug-reasoning .ug-reasoning-grid{position:absolute;inset:0;display:block;pointer-events:none}
+.ug-reasoning .ug-reasoning-grid>p{padding:20px}
+.ug-reasoning .ug-reasoning-card{position:absolute;box-sizing:border-box;width:240px;height:280px;padding:6px;overflow:hidden;pointer-events:auto}
+.ug-reasoning-card .ug-reasoning-select{min-height:44px;overflow:hidden}
+.ug-reasoning-card .ug-reasoning-drag{flex:none;min-height:44px;cursor:grab;touch-action:none;user-select:none;text-align:center;font-size:12px;border-style:dashed}
+.ug-reasoning-card.is-memo .ug-reasoning-drag{color:#29291f;background:#f4e8c3;border-color:#968047}
+.ug-reasoning-card.is-moving{z-index:3;opacity:1;outline:2px solid #e5c681}
+.ug-reasoning-card.is-moving .ug-reasoning-drag{cursor:grabbing}
+.ug-reasoning-card .ug-reasoning-read,.ug-reasoning-card .ug-reasoning-focus,.ug-reasoning-memo-actions{flex:none}
+.ug-reasoning-move-status{font-size:12px;line-height:1.5;min-height:1.5em}
