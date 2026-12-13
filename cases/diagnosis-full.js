@@ -5,7 +5,7 @@
   const trial = root.UGDiagnosticData ?? require("./diagnosis-season1.js");
   const list = [
     c("adrenal-insufficiency","부신기능저하","adrenal insufficiency","副腎不全","부신 기능 저하"),
-    c("adrenal-crisis","부신 위기","adrenal crisis","副腎クリーゼ","급성 부신기능저하|급성 부신부전|부신기능저하 위기","adrenal-insufficiency"),
+    c("adrenal-crisis","부신 위기","adrenal crisis","副腎クリーゼ","급성 부신기능저하|급성 부신부전|부신기능저하 위기|스테로이드 중단에 따른 부신 위기","adrenal-insufficiency"),
     c("steroid-withdrawal","장기간 스테로이드 복용 중단","glucocorticoid withdrawal","糖質コルチコイド中止","스테로이드 중단|글루코코르티코이드 중단|스테로이드 갑작스러운 중단"),
     c("refeeding","재급식증후군","refeeding syndrome","リフィーディング症候群","재급식 증후군|재영양증후군"),
     c("feeding","영양 결핍 이후 급격한 영양 공급","rapid feeding after undernutrition","低栄養後の急速な栄養投与","재급식|영양 공급 재개|급격한 식사 재개"),
@@ -28,11 +28,11 @@
     c("pneumothorax","기흉","pneumothorax","気胸"),
     c("catamenial","월경성 기흉","catamenial pneumothorax","月経随伴性気胸","월경 관련 기흉|월경 연관 기흉","pneumothorax"),
     c("endometriosis","흉부 자궁내막증","thoracic endometriosis","胸腔内子宮内膜症","흉강 자궁내막증|흉부 내막증"),
-    c("botulism","상처 보툴리눔 중독","wound botulism","創傷性ボツリヌス症","창상 보툴리눔 중독|상처 보툴리즘","poisoning"),
+    c("botulism","상처성 보툴리눔 독소증","wound botulism","創傷性ボツリヌス症","창상 보툴리눔 중독|상처 보툴리즘|상처 보툴리눔 중독","poisoning"),
     c("botulism-general","보툴리눔 중독","botulism","ボツリヌス症","보툴리즘|보툴리누스 중독","neuromuscular"),
     c("botulinum","상처에서 생성된 보툴리눔 독소","botulinum toxin from a wound","創傷由来ボツリヌス毒素","보툴리눔 독소|보툴리누스 독소"),
     c("gtn","임신성 융모성 종양","gestational trophoblastic neoplasia","妊娠性絨毛性腫瘍","GTN|임신성 영양막 종양"),
-    c("choriocarcinoma","전이성 임신성 융모암","metastatic gestational choriocarcinoma","転移性妊娠性絨毛癌","임신성 융모암|융모막암|융모암","gtn"),
+    c("choriocarcinoma","전이성 임신성 융모상피암","metastatic gestational choriocarcinoma","転移性妊娠性絨毛癌","임신성 융모암|융모막암|융모암|임신성 융모상피암 및 출혈성 원격 전이|임신성 융모상피암|전이성 임신성 융모암","gtn"),
     c("brain-metastasis","출혈성 뇌전이","hemorrhagic brain metastasis","出血性脳転移","뇌 전이|출혈성 뇌 병변"),
   ];
   const rule = (exact, substantial = [], partial = [], broad = []) => ({ exact, substantial, partial, broad });

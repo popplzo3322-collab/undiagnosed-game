@@ -24,8 +24,8 @@
 | 016 | 환자 | 만성 메틸수은 중독 | 중독 | 대형 어류 반복 섭취 | — | 수은 / 화학종, 신경 / 시야, 영상 / 식사 |
 | 017 | 환자 | 알파갈 증후군 | 아나필락시스 | 포유류 고기 섭취 | 아나필락시스 | 알파갈 / IgE, 식사 / 사진첩 / 진드기 |
 | 018 | 환자 | 월경성 기흉 | 기흉 | 흉부 자궁내막증 | — | 월경 / 달력, 병리 / 흉부 / 기흉 |
-| 019 | 환자 | 상처 보툴리눔 중독 | 보툴리눔 중독, 신경근 전달 장애 | 상처에서 생성된 보툴리눔 독소 | 호흡부전 | 독소, 상처, 신경 / 환기 |
-| 020 | 환자 | 전이성 임신성 융모암 | 임신성 융모성 종양 | — | 출혈성 뇌전이 | hCG / 융모 / 종양, 뇌 / 두부, 골반 / 출혈 |
+| 019 | 환자 | 상처성 보툴리눔 독소증 | 보툴리눔 중독, 신경근 전달 장애 | 상처에서 생성된 보툴리눔 독소 | 호흡부전 | 독소, 상처, 신경 / 환기 |
+| 020 | 환자 | 전이성 임신성 융모상피암 | 임신성 융모성 종양 | — | 출혈성 뇌전이 | hCG / 융모 / 종양, 뇌 / 두부, 골반 / 출혈 |
 
 ## 의학 개념과 사용자 표현
 
@@ -72,7 +72,7 @@
 | antineoplastic | 항암치료 후 종양 세포 파괴 | tumor cell lysis after chemotherapy | 化学療法後の腫瘍細胞崩壊 | 항암 치료, 항암제, 종양 세포 용해 | — |
 | hyperkalemia | 고칼륨혈증 | hyperkalemia | 高カリウム血症 | 혈중 칼륨 상승, 높은 칼륨 | — |
 | adrenal-insufficiency | 부신기능저하 | adrenal insufficiency | 副腎不全 | 부신 기능 저하 | — |
-| adrenal-crisis | 부신 위기 | adrenal crisis | 副腎クリーゼ | 급성 부신기능저하, 급성 부신부전, 부신기능저하 위기 | adrenal-insufficiency |
+| adrenal-crisis | 부신 위기 | adrenal crisis | 副腎クリーゼ | 급성 부신기능저하, 급성 부신부전, 부신기능저하 위기, 스테로이드 중단에 따른 부신 위기 | adrenal-insufficiency |
 | steroid-withdrawal | 장기간 스테로이드 복용 중단 | glucocorticoid withdrawal | 糖質コルチコイド中止 | 스테로이드 중단, 글루코코르티코이드 중단, 스테로이드 갑작스러운 중단 | — |
 | refeeding | 재급식증후군 | refeeding syndrome | リフィーディング症候群 | 재급식 증후군, 재영양증후군 | — |
 | feeding | 영양 결핍 이후 급격한 영양 공급 | rapid feeding after undernutrition | 低栄養後の急速な栄養投与 | 재급식, 영양 공급 재개, 급격한 식사 재개 | — |
@@ -95,9 +95,9 @@
 | pneumothorax | 기흉 | pneumothorax | 気胸 | — | — |
 | catamenial | 월경성 기흉 | catamenial pneumothorax | 月経随伴性気胸 | 월경 관련 기흉, 월경 연관 기흉 | pneumothorax |
 | endometriosis | 흉부 자궁내막증 | thoracic endometriosis | 胸腔内子宮内膜症 | 흉강 자궁내막증, 흉부 내막증 | — |
-| botulism | 상처 보툴리눔 중독 | wound botulism | 創傷性ボツリヌス症 | 창상 보툴리눔 중독, 상처 보툴리즘 | poisoning |
+| botulism | 상처성 보툴리눔 독소증 | wound botulism | 創傷性ボツリヌス症 | 창상 보툴리눔 중독, 상처 보툴리즘, 상처 보툴리눔 중독 | poisoning |
 | botulism-general | 보툴리눔 중독 | botulism | ボツリヌス症 | 보툴리즘, 보툴리누스 중독 | neuromuscular |
 | botulinum | 상처에서 생성된 보툴리눔 독소 | botulinum toxin from a wound | 創傷由来ボツリヌス毒素 | 보툴리눔 독소, 보툴리누스 독소 | — |
 | gtn | 임신성 융모성 종양 | gestational trophoblastic neoplasia | 妊娠性絨毛性腫瘍 | GTN, 임신성 영양막 종양 | — |
-| choriocarcinoma | 전이성 임신성 융모암 | metastatic gestational choriocarcinoma | 転移性妊娠性絨毛癌 | 임신성 융모암, 융모막암, 융모암 | gtn |
+| choriocarcinoma | 전이성 임신성 융모상피암 | metastatic gestational choriocarcinoma | 転移性妊娠性絨毛癌 | 임신성 융모암, 융모막암, 융모암, 임신성 융모상피암 및 출혈성 원격 전이, 임신성 융모상피암, 전이성 임신성 융모암 | gtn |
 | brain-metastasis | 출혈성 뇌전이 | hemorrhagic brain metastasis | 出血性脳転移 | 뇌 전이, 출혈성 뇌 병변 | — |

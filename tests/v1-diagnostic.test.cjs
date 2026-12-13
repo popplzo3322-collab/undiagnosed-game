@@ -74,3 +74,21 @@ test("old saves retain settings and counters; one report annotates each compatib
   assert.deepEqual(entry.unlockedCases,["case-002"]);
   assert.deepEqual(entry.achievements,["ct-evidence"]);
 });
+
+test("accepted legacy diagnosis choices are recognized when transcribed into the report", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { minimums } = require("./logic-fixtures.cjs");
+  for (const [number, row] of Object.entries(minimums)) {
+    const id = number.padStart(3, "0");
+    const file = path.resolve(__dirname, "..", number === "1" ? "index.html" : `case${id}.html`);
+    const html = fs.readFileSync(file, "utf8");
+    for (const field of ["guess", "guessB", "humanGuess"].filter(key => row.answers?.[key])) {
+      const select = html.match(new RegExp(`<select[^>]*id="${field}"[^>]*>([\\s\\S]*?)</select>`))?.[1];
+      const option = select?.match(new RegExp(`<option[^>]*value="${row.answers[field]}"[^>]*>([^<]+)<`))?.[1];
+      assert.ok(option, id + " / " + field);
+      const policy = full.cases["case-" + id][field === "guessB" ? 1 : 0].fields.primary;
+      assert.equal(model.match(option,policy,full.concepts).status,"exact",id + " / " + option);
+    }
+  }
+});
