@@ -65,6 +65,13 @@ const api=(function createReviewAPI(){
     const history=doc.createElement("ol");details.append(history);
     for(const item of report.timeline)add(history,"li",`${item.turn}턴 · ${item.label}${Number.isInteger(item.cost)?` (${item.cost} AP)`:""}`);
     if(!report.traceComplete)add(section,"p","이전 저장 데이터에서는 행동별 AP 및 진료 순서를 완전히 복원할 수 없습니다.");
+    if(Array.isArray(report.reasoningLinks)){
+      add(section,"h3","나의 단서 연결");
+      const connections=doc.createElement("ul");section.append(connections);
+      for(const link of report.reasoningLinks)add(connections,"li",link.a+" ("+link.aTurn+"턴) ↔ "+link.b+" ("+link.bTurn+"턴)");
+      if(!report.reasoningLinks.length)add(connections,"li","작성한 연결 없음");
+      add(section,"p","자유롭게 기록한 추론 관계입니다. 연결 수나 사용 여부는 진료 등급에 영향을 주지 않습니다.");
+    }
     add(section,"p","게임 내 설정에 따른 평가입니다. 실제 임상 진료 평가 또는 지침이 아닙니다.");
     container.append(section);
     return section;
