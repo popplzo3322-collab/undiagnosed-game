@@ -30,3 +30,17 @@
 .ug-reasoning-editor label{display:block;font-size:13px}
 .ug-reasoning-editor textarea{display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:8px;font:inherit;font-size:16px;color:#29291f;background:#fff9e5;border:1px solid #b5a068;border-radius:6px;resize:vertical}
 .ug-reasoning-editor p{margin:6px 0;font-size:12px}
+
+/* Keep every connector in the whitespace between cards. */
+.ug-reasoning-grid{gap:34px 30px}
+.ug-reasoning-edge polyline{fill:none;stroke:#e5c681;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ug-reasoning-edge circle{fill:#e5c681}
+.ug-reasoning-edge.is-dim{opacity:.12}
+.ug-reasoning-card.is-dim{opacity:.42}
+.ug-reasoning-card.is-related{border-color:#e5c681}
+.ug-reasoning-card .ug-reasoning-focus{font-size:11px;min-height:44px;text-align:center;margin-top:5px;border-style:dashed}
+.ug-reasoning-card.is-memo .ug-reasoning-focus{color:#29291f;background:#f4e8c3;border-color:#968047}
+.ug-reasoning-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ug-reasoning-edge-focus{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.ug-reasoning-edge-focus[aria-pressed=true]{outline:2px solid #e5c681;outline-offset:2px}
+@media(max-width:650px){.ug-reasoning-grid{gap:28px 22px}}
