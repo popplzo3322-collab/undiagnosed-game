@@ -107,18 +107,57 @@ const api=(function boardAPI(){
   }
   return route;
 })();
+  const boardLayout=(function layoutAPI(){
+  const W=860,H=760,CW=240,CH=280,PAD=20,GAP=18,MAX_H=16000;
+  const valid=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=PAD&&p.x+CW<=W-PAD&&p.y>=PAD&&p.y+CH<=MAX_H-PAD;
+  const overlaps=(a,b)=>a.x<b.x+CW+GAP&&a.x+CW+GAP>b.x&&a.y<b.y+CH+GAP&&a.y+CH+GAP>b.y;
+  function layout(ids,saved={},minHeight=H){
+    const positions={};
+    for(const id of ids){const p=saved?.[id];if(valid(p)&&!Object.values(positions).some(q=>overlaps(p,q)))positions[id]={x:p.x,y:p.y};}
+    for(const id of ids){
+      if(Object.hasOwn(positions,id))continue;
+      for(let y=PAD;y+CH<=MAX_H-PAD;y+=CH+36){
+        let found=false;
+        for(let x=PAD;x+CW<=W-PAD;x+=CW+36){
+          const p={x,y};if(Object.values(positions).some(q=>overlaps(p,q)))continue;
+          positions[id]=p;found=true;break;
+        }
+        if(found)break;
+      }
+    }
+    const bottom=Math.max(0,...Object.values(positions).map(p=>p.y+CH));
+    const preferred=Number.isFinite(minHeight)?Math.round(minHeight):H;
+    return {positions,width:W,height:Math.min(MAX_H,Math.max(H,preferred,bottom+PAD+120))};
+  }
+  function move(positions,id,x,y,height){
+    if(!Object.hasOwn(positions,id)||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(height))return null;
+    const p={x:Math.round(Math.max(PAD,Math.min(W-PAD-CW,x))),y:Math.round(Math.max(PAD,Math.min(height-PAD-CH,y)))};
+    if(!valid(p)||Object.entries(positions).some(([k,q])=>k!==id&&overlaps(p,q)))return null;
+    return p;
+  }
+  return {layout,move,W,H,CW,CH,MAX_H};
+})();
   function mount(host,getState,onChange){
     const doc=host.ownerDocument;
     const make=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
     const button=(label,fn,cls)=>{const e=make("button",label,cls);e.type="button";e.onclick=fn;return e;};
     const panel=make("details",undefined,"ug-reasoning");
     const summary=make("summary","임상 추론 화이트보드");panel.append(summary);
-    panel.append(make("p","단서 두 개를 차례로 선택해 연결하세요. 연결 번호를 눌러 관련 카드와 선만 강조하거나, 아래 목록에서 하나의 연결을 확인할 수 있습니다. AP는 소모되지 않습니다.","ug-reasoning-help"));
+    panel.append(make("p","카드 위 이동 손잡이를 끌어 원하는 위치에 놓으세요. 단서 두 개를 선택하면 연결됩니다. 연결 번호로 관계를 강조할 수 있습니다. 보드는 가로·세로로 스크롤할 수 있으며 AP는 소모되지 않습니다.","ug-reasoning-help"));
     const toolbar=make("div",undefined,"ug-reasoning-toolbar"),status=make("span"),cancel=button("선택 취소",()=>{selected=null;draw();});
     status.setAttribute("role","status");
     const newMemo=button("+ 새 메모",()=>openEditor(null),"ug-reasoning-new");
     const showAll=button("전체 연결 보기",()=>{highlight=null;draw();});
-    toolbar.append(status,newMemo,cancel,showAll);panel.append(toolbar);
+    const expand=button("공간 늘리기",()=>{
+      const state=getState();if(!state||state.ended)return;
+      state.reasoningBoardHeight=Math.min(boardLayout.MAX_H,canvasLayout.height+400);onChange();draw();
+    });
+    const tidy=button("자동 정렬",()=>{
+      const state=getState();if(!state||state.ended||!root.confirm("카드 위치만 초기 배열로 되돌릴까요? 연결과 메모는 유지됩니다."))return;
+      state.reasoningPositions={};state.reasoningBoardHeight=boardLayout.H;onChange();draw();
+    });
+    toolbar.append(status,newMemo,cancel,showAll,expand,tidy);panel.append(toolbar);
+    const moveStatus=make("p","이동 손잡이: 드래그 또는 방향키 (Shift로 크게 이동)","ug-reasoning-move-status");moveStatus.setAttribute("role","status");panel.append(moveStatus);
     const editor=make("div",undefined,"ug-reasoning-editor");editor.hidden=true;
     const editorLabel=make("label","새 메모 · 가설, 의문점, 추론을 자유롭게 작성하세요.");
     const editorText=make("textarea");editorText.rows=4;editorText.maxLength=MAX_TEXT;editorText.placeholder="예: 식사 이력과 영상 소견이 관련 있을까?";
@@ -146,10 +185,51 @@ const api=(function boardAPI(){
     }
     const surface=make("div",undefined,"ug-reasoning-surface"),grid=make("div",undefined,"ug-reasoning-grid");
     const svg=doc.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("aria-hidden","true");svg.classList.add("ug-reasoning-lines");
-    surface.append(svg,grid);panel.append(surface);
+    const viewport=make("div",undefined,"ug-reasoning-viewport");viewport.tabIndex=0;viewport.setAttribute("aria-label","스크롤 가능한 추론 보드");surface.append(svg,grid);viewport.append(surface);panel.append(viewport);
     const info=make("div",undefined,"ug-reasoning-info");panel.append(info);
     const edgeList=make("ul",undefined,"ug-reasoning-list");panel.append(edgeList);host.append(panel);
     let selected=null,focused=null,highlight=null,lastState=null,cards=new Map(),routeCache=new Map(),geometryKey='';
+    let canvasLayout=boardLayout.layout([]),drag=null,frame=0;
+    const scheduleLines=()=>{if(!frame)frame=root.requestAnimationFrame(()=>{frame=0;drawLines();});};
+    function setPosition(card,p){card.style.left=p.x+"px";card.style.top=p.y+"px";}
+    function tryMove(id,x,y,save){
+      const state=getState(),card=cards.get(id);if(!state||state.ended||!card)return false;
+      const p=boardLayout.move(canvasLayout.positions,id,x,y,canvasLayout.height);
+      if(!p){moveStatus.textContent="다른 카드와 겹치지 않는 빈 공간에 놓아 주세요.";return false;}
+      canvasLayout.positions[id]=p;setPosition(card,p);
+      moveStatus.textContent="카드 위치 이동 중 · 연결선 자동 갱신";
+      scheduleLines();
+      if(save){state.reasoningPositions={...canvasLayout.positions};state.reasoningBoardHeight=canvasLayout.height;onChange();moveStatus.textContent="카드 위치 저장 완료";}
+      return true;
+    }
+    function attachMove(handle,id,card){
+      handle.addEventListener("pointerdown",e=>{
+        const state=getState();if(state.ended||drag||e.button!==0)return;
+        e.preventDefault();const p=canvasLayout.positions[id];if(!p)return;
+        drag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,sx:viewport.scrollLeft,sy:viewport.scrollTop,origin:{...p},state};
+        handle.setPointerCapture(e.pointerId);card.classList.add("is-moving");
+      });
+      handle.addEventListener("pointermove",e=>{
+        if(!drag||drag.id!==id||drag.pointer!==e.pointerId||getState()!==drag.state)return;
+        tryMove(id,drag.origin.x+e.clientX-drag.x+viewport.scrollLeft-drag.sx,drag.origin.y+e.clientY-drag.y+viewport.scrollTop-drag.sy,false);
+      });
+      function finish(e,cancelled){
+        if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
+        const old=drag;drag=null;card.classList.remove("is-moving");
+        if(getState()!==old.state||old.state.ended)return;
+        if(cancelled){canvasLayout.positions[id]=old.origin;setPosition(card,old.origin);scheduleLines();moveStatus.textContent="이동 취소";return;}
+        const p=canvasLayout.positions[id];tryMove(id,p.x,p.y,true);
+      }
+      handle.addEventListener("pointerup",e=>finish(e,false));
+      handle.addEventListener("pointercancel",e=>finish(e,true));
+      handle.addEventListener("lostpointercapture",e=>finish(e,true));
+      handle.addEventListener("keydown",e=>{
+        const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+        if(!dirs[e.key]||getState().ended)return;e.preventDefault();
+        const p=canvasLayout.positions[id],d=dirs[e.key],step=e.shiftKey?48:12;
+        if(tryMove(id,p.x+d[0]*step,p.y+d[1]*step,true))card.scrollIntoView({block:"nearest",inline:"nearest"});
+      });
+    }
     function drawLines(){
       svg.replaceChildren();
       const state=getState();if(!state||!panel.open)return;
@@ -176,8 +256,14 @@ const api=(function boardAPI(){
     }
     function draw(){
       const state=getState();if(!state)return;
-      if(lastState!==state){selected=null;focused=null;highlight=null;closeEditor();panel.open=false;lastState=state;}
+      if(lastState!==state){selected=null;focused=null;highlight=null;drag=null;closeEditor();panel.open=false;viewport.scrollLeft=0;viewport.scrollTop=0;lastState=state;}
       const items=nodes(state),edges=links(state),byId=new Map(items.map(c=>[c.id,c]));
+      if(drag){drag=null;}
+      canvasLayout=boardLayout.layout(items.map(c=>c.id),state.reasoningPositions,state.reasoningBoardHeight);
+      if(!state.ended){state.reasoningPositions=canvasLayout.positions;state.reasoningBoardHeight=canvasLayout.height;}
+      surface.style.width=canvasLayout.width+"px";surface.style.height=canvasLayout.height+"px";
+      expand.disabled=Boolean(state.ended)||canvasLayout.height>=boardLayout.MAX_H;
+      tidy.disabled=Boolean(state.ended)||!items.length;
       if(!byId.has(selected)||state.ended)selected=null;
       if(!byId.has(focused))focused=null;
       if(highlight&&(highlight.type==="card"?!byId.has(highlight.id):!edges.some(e=>e.join(":")===highlight.id)))highlight=null;
@@ -191,8 +277,15 @@ const api=(function boardAPI(){
       if(!items.length)grid.append(make("p","획득한 단서가 아직 없습니다."));
       for(const c of items){
         const box=make("div",undefined,"ug-reasoning-card");cards.set(c.id,box);
+        const position=canvasLayout.positions[c.id];if(!position)continue;
+        setPosition(box,position);
+        if(!state.ended){
+          const handle=button("⠿ 이동",()=>{},"ug-reasoning-drag");
+          handle.setAttribute("aria-label",c.title+" 위치 이동: 드래그 또는 방향키");
+          attachMove(handle,c.id,box);box.append(handle);
+        }
         if(c.note)box.classList.add("is-memo");
-        const select=button(c.note?`메모 · ${c.title}`:`${c.turn}턴 · ${c.title}`,()=>{
+        const select=button(c.note?`메모 · ${c.title.slice(0,44)}`:`${c.turn}턴 · ${c.title.slice(0,44)}`,()=>{
           focused=c.id;
           if(!selected){selected=c.id;highlight={type:"card",id:c.id};}else if(selected===c.id){selected=null;}else{toggle(state,selected,c.id);selected=null;highlight={type:"card",id:c.id};onChange();}
           draw();cards.get(c.id)?.querySelector("button")?.focus({preventScroll:true});
@@ -202,7 +295,7 @@ const api=(function boardAPI(){
         const detail=button(c.note?"메모 읽기":"결과 읽기",()=>{focused=c.id;drawInfo(byId);},"ug-reasoning-read");
         box.append(select,detail);
         const incident=edges.flatMap((e,i)=>e.includes(c.id)?[String(i+1).padStart(2,"0")]:[]);
-        const focusButton=button(incident.length?"연결 "+incident.join(" · ")+" 보기":"연결 없음",()=>{highlight={type:"card",id:c.id};draw();cards.get(c.id)?.querySelector(".ug-reasoning-focus")?.focus({preventScroll:true});},"ug-reasoning-focus");
+        const focusButton=button(incident.length?"연결 "+incident.slice(0,4).join(" · ")+(incident.length>4?" 외 "+(incident.length-4):"")+" 보기":"연결 없음",()=>{highlight={type:"card",id:c.id};draw();cards.get(c.id)?.querySelector(".ug-reasoning-focus")?.focus({preventScroll:true});},"ug-reasoning-focus");
         focusButton.disabled=!incident.length;box.append(focusButton);
         if(highlight){const related=highlight.type==="card"?(c.id===highlight.id||edges.some(e=>e.includes(c.id)&&e.includes(highlight.id))):highlight.id.split(":").includes(c.id);if(!related)box.classList.add("is-dim");else box.classList.add("is-related");}
         if(c.note&&!state.ended){
@@ -233,7 +326,7 @@ const api=(function boardAPI(){
     if(typeof ResizeObserver!=="undefined")new ResizeObserver(drawLines).observe(surface);
     return {render:draw};
   }
-  return {clues,notes,nodes,addNote,editNote,deleteNote,links,toggle,snapshot,mount,routePath};
+  return {clues,notes,nodes,addNote,editNote,deleteNote,links,toggle,snapshot,mount,routePath,boardLayout};
 })();
 if(typeof module==="object"&&module.exports)module.exports=api;else root.UGReasoningBoard=api;
 })(globalThis);
