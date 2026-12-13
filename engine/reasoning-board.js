@@ -113,7 +113,7 @@ const api=(function boardAPI(){
     const button=(label,fn,cls)=>{const e=make("button",label,cls);e.type="button";e.onclick=fn;return e;};
     const panel=make("details",undefined,"ug-reasoning");
     const summary=make("summary","임상 추론 화이트보드");panel.append(summary);
-    panel.append(make("p","단서 두 개를 차례로 선택하면 연결됩니다. 연결된 두 단서를 다시 선택하거나 아래 연결 목록에서 삭제할 수 있습니다. AP는 소모되지 않습니다.","ug-reasoning-help"));
+    panel.append(make("p","단서 두 개를 차례로 선택해 연결하세요. 연결 번호를 눌러 관련 카드와 선만 강조하거나, 아래 목록에서 하나의 연결을 확인할 수 있습니다. AP는 소모되지 않습니다.","ug-reasoning-help"));
     const toolbar=make("div",undefined,"ug-reasoning-toolbar"),status=make("span"),cancel=button("선택 취소",()=>{selected=null;draw();});
     status.setAttribute("role","status");
     const newMemo=button("+ 새 메모",()=>openEditor(null),"ug-reasoning-new");
@@ -149,17 +149,21 @@ const api=(function boardAPI(){
     surface.append(svg,grid);panel.append(surface);
     const info=make("div",undefined,"ug-reasoning-info");panel.append(info);
     const edgeList=make("ul",undefined,"ug-reasoning-list");panel.append(edgeList);host.append(panel);
-    let selected=null,focused=null,highlight=null,lastState=null,cards=new Map();
+    let selected=null,focused=null,highlight=null,lastState=null,cards=new Map(),routeCache=new Map(),geometryKey='';
     function drawLines(){
       svg.replaceChildren();
       const state=getState();if(!state||!panel.open)return;
       const rect=surface.getBoundingClientRect();if(!rect.width||!rect.height)return;
       svg.setAttribute("viewBox",`0 0 ${rect.width} ${rect.height}`);
       const rects=Object.fromEntries([...cards].map(([id,card])=>{const r=card.getBoundingClientRect();return [id,{l:r.left-rect.left,r:r.right-rect.left,t:r.top-rect.top,b:r.bottom-rect.top}];}));
+      const nextGeometry=JSON.stringify([rect.width,rect.height,rects]);
+      if(nextGeometry!==geometryKey){geometryKey=nextGeometry;routeCache.clear();}
       const entries=links(state).map((pair,i)=>({pair,i,active:!highlight||(highlight.type==="card"?pair.includes(highlight.id):pair.join(":")===highlight.id)}));
       entries.sort((a,b)=>Number(a.active)-Number(b.active));
       for(const {pair:[a,b],i,active} of entries){
-        const points=routePath(rects,a,b,{l:2,r:rect.width-2,t:2,b:rect.height-2});
+        const key=a+":"+b;
+        if(!routeCache.has(key))routeCache.set(key,routePath(rects,a,b,{l:2,r:rect.width-2,t:2,b:rect.height-2}));
+        const points=routeCache.get(key);
         if(!points)continue; // Never draw a misleading line through an obstacle.
         const group=doc.createElementNS(svg.namespaceURI,"g");group.classList.add("ug-reasoning-edge");if(!active)group.classList.add("is-dim");
         const path=doc.createElementNS(svg.namespaceURI,"polyline");
