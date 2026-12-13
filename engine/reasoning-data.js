@@ -25,9 +25,8 @@
     const detailed = new Set(Object.values(board.records).map(item => item.report.title));
     journal(state).forEach((item, index) => {
       const title = String(item.title ?? "");
-      const isDogRecord = caseId === "case-003" && /^DOG-01\s*·/.test(title);
-      const isDogResult = caseId === "case-003" && /^동물병원 전문검사 결과$/.test(title);
-      const type = history.test(title) ? "문진" : record.test(title) || isDogRecord ? "기록" : isDogResult ? "검사" : null;
+      const isDogRecord = caseId === "case-003" && /^DOG-(?:01|05)\s*·/.test(title);
+      const type = history.test(title) ? "문진" : record.test(title) || isDogRecord ? "기록" : null;
       const text = item.txt ?? item.body;
       if (type && !detailed.has(title.replace(/^(?:의무기록|기록)\s*·\s*/,"")) && typeof text === "string" && text.trim()) acquired.push({ id: `clue-${index}`, type, title, text, excerpt: type === "문진" ? answerExcerpt(text) : text, turn: item.turn });
     });

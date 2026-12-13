@@ -123,7 +123,7 @@ async function checkCase(browser, number) {
       await result.getByRole("button", { name: "상세 보기" }).click();
       await page.locator("#labmodal:not(.hidden)").waitFor();
       await page.keyboard.press("Escape");
-      await page.locator("#labmodal.hidden").waitFor();
+      await page.locator("#labmodal:not(.hidden)").waitFor({ state: "hidden" });
       assert.equal(await room(page).isVisible(), true);
       if (size) await page.screenshot({ path: path.join(size,"clinical-reasoning-2560.png"), animations:"disabled" });
       await closeRoom(page);
