@@ -19,3 +19,14 @@
 .ug-reasoning-list{padding-left:20px}
 .ug-reasoning-list li{margin:6px 0}
 @media(max-width:650px){.ug-reasoning-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.ug-reasoning-surface{padding:10px}.ug-reasoning-toolbar{flex-wrap:wrap}}
+
+.ug-reasoning-card.is-memo{background:#e7d6a2;border-color:#c4a95d;color:#29291f}
+.ug-reasoning-card.is-memo .ug-reasoning-select{color:#29291f;white-space:pre-wrap}
+.ug-reasoning-card.is-memo .ug-reasoning-read,.ug-reasoning-memo-actions button{background:#f4e8c3;color:#29291f;border-color:#968047}
+.ug-reasoning-memo-actions,.ug-reasoning-editor-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ug-reasoning-memo-actions button{flex:1;width:auto;text-align:center;font-size:12px}
+.ug-reasoning-editor{padding:12px;margin:10px 0;border:1px solid #8a9c8f;border-radius:8px}
+.ug-reasoning-editor[hidden]{display:none!important}
+.ug-reasoning-editor label{display:block;font-size:13px}
+.ug-reasoning-editor textarea{display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:8px;font:inherit;font-size:16px;color:#29291f;background:#fff9e5;border:1px solid #b5a068;border-radius:6px;resize:vertical}
+.ug-reasoning-editor p{margin:6px 0;font-size:12px}
