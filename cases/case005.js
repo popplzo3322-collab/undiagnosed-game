@@ -67,12 +67,12 @@ function canHistory(i){
 }
 function history(i){
  if(!canAct(1,false)||g.h.has(i)||!canHistory(i))return;
- gameplay.spend(1);g.h.add(i);log("H-"+String(i+1).padStart(2,"0")+" · "+H[i][0],H[i][1]);render();
+ gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);log("H-"+String(i+1).padStart(2,"0")+" · "+H[i][0],H[i][1]);render();
 }
 function study(i){
  const x=X[i];if(!x||!canAct(2,true)||g.x.has(i))return;
  if(x.type==="follow"&&!g.x.has(1))return;
- gameplay.spend(2,1);g.x.add(i);
+ gameplay.spend(2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);
  if(x.delay){
   const report={type:x.type,title:x.title,sample:"대변",rows:[["검사 진행","결과 대기 중","접수 완료",""]],note:g.turn===4?"검사실 접수가 완료되었습니다. 최종 보고 전에 검사 결과 확인 단계에서 도착합니다.":"검사실 접수가 완료되었습니다. 결과는 다음 진료 턴 이후에 도착할 예정입니다.",taken:g.turn,status:"pending"};
   const reportIndex=g.labs.push(report)-1;g.pending.push({type:x.type,due:g.turn+x.delay,reportIndex,ordered:g.turn});
@@ -86,7 +86,7 @@ function study(i){
 function treat(i){
  const action=T[i];if(!action||!canAct(action.cost||2,false)||g.t.has(i))return;
  if(action.key==="electrolyte"&&!g.x.has(1)&&!g.x.has(9))return;
- gameplay.spend(action.cost||2);g.t.add(i);g.tx[action.key]=g.turn;
+ gameplay.spend(action.cost||2, 0, { id: "TX-"+(i+1), label: action.title });g.t.add(i);g.tx[action.key]=g.turn;
  const responses={
  consult:"소아 신장·중환자팀 회신: 소변량 감소와 전신 상태를 재평가했습니다. 체액 균형·혈압·신장기능·전해질을 추적하고 확보한 결과에 따라 치료계획을 조정합니다.",
  monitor:"섭취·배설량, 소변량, 체중과 혈압을 집중 감시하기 시작합니다.",
@@ -179,6 +179,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("labmodal").classL
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

@@ -27,7 +27,7 @@ if(g.response&&g.response.turn===g.turn){code+="-R";title="처치 직후 재평�
 return {code,title,speech,temp,bp,hr,rr,spo:"99%"};
 }
 function actionAllowed(cost,tests){return gameplay.can(cost,tests?1:0);}
-function history(i){if(!actionAllowed(1,false)||g.h.has(i))return;if(i===3&&!g.h.has(2))return;if(i===6&&!g.h.has(3))return;if(i===10&&!g.h.has(2))return;gameplay.spend(1);g.h.add(i);log("H-"+String(i+1).padStart(2,"0")+" · "+H[i][0],H[i][1]);render();}
+function history(i){if(!actionAllowed(1,false)||g.h.has(i))return;if(i===3&&!g.h.has(2))return;if(i===6&&!g.h.has(3))return;if(i===10&&!g.h.has(2))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);log("H-"+String(i+1).padStart(2,"0")+" · "+H[i][0],H[i][1]);render();}
 function makeReport(type){const values={
 abga:{name:"동맥혈가스분석 · 기본 ABGA",sample:"동맥혈",rows:[["pH","7.33","7.35–7.45","LOW"],["PaO₂",(g.oxygenTurn?"230 mmHg":"95 mmHg"),(g.oxygenTurn?"고농도 산소 투여 중":"실내 공기 기준 80–100 mmHg"),"NORMAL"],["PaCO₂","36 mmHg","35–45 mmHg","NORMAL"],["HCO₃⁻","19 mmol/L","22–26 mmol/L","LOW"],["Lactate","3.8 mmol/L","0.5–2.0 mmol/L","HIGH"]],note:(g.oxygenTurn?"채혈 시점에는 고농도 산소를 투여 중이어서 PaO₂가 상승한 것으로 설정했습니다. ":"")+"기본 ABGA 장비 결과입니다. PaO₂는 혈장에 녹아 있는 산소의 분압을 나타냅니다. 수치만으로 두통과 신경학적 증상의 원인을 확정할 수 없습니다."},
 tox:{name:"일반 독성물질 선별검사 · 약물 및 알코올 패널",sample:"혈액 및 소변",rows:[["혈중 에탄올","< 10 mg/dL","정량한계 미만","NORMAL"],["아세트아미노펜","< 5 µg/mL","검사법 정량한계 미만","NORMAL"],["살리실산염","< 2 mg/dL","검사법 정량한계 미만","NORMAL"],["소변 주요 약물군 면역검사","검사 대상 항목 음성","검사법별 차이 있음","NORMAL"]],note:"이 결과는 열거된 물질에 대한 선별검사 결과입니다. 모든 약물이나 독성 물질에 대한 음성 결과를 뜻하지 않으며, 필요한 경우 별도의 표적 검사를 선택합니다."},
@@ -40,13 +40,13 @@ ct:{name:"뇌 CT 판독",sample:"비조영 뇌 CT",rows:[["급성 두개내 출�
 crp:{name:"염증 표지자",sample:"정맥혈",rows:[["CRP","3.1 mg/L","< 5 mg/L","NORMAL"]],note:"특이한 염증 수치 상승은 확인되지 않습니다. 단일 결과만으로 질환 전체를 배제하지 않습니다."},
 mra:{name:"뇌 MRI(DWI) 및 MRA 판독",sample:"뇌 MRI 확산강조영상 및 뇌혈관 MRA",rows:[["급성 확산 제한 병변","뚜렷하게 확인되지 않음","영상과 증상 종합","NORMAL"],["주요 뇌혈관 폐색","관찰되지 않음","-","NORMAL"],["양측 내경동맥 말단 협착 및 측부혈관","모야모야 양상 확인되지 않음","-","NORMAL"]],note:"이번 영상에서는 급성 뇌경색이나 모야모야병을 시사하는 전형적 혈관 소견이 보이지 않습니다. 다만 영상 음성만으로 일과성 허혈발작 및 모든 초기 허혈성 뇌졸중을 완전히 배제할 수는 없습니다. 신경학적 평가 결과와 함께 판단하십시오."}
 };const report=values[type];return {type,turn:g.turn,time:clock(g.turn),name:report.name,sample:report.sample,rows:report.rows,note:report.note,oxygen:g.oxygenTurn>0&&g.oxygenTurn<=g.turn};}
-function test(i){if(!actionAllowed(2,true)||g.x.has(i))return;gameplay.spend(2,1);g.x.add(i);const report=makeReport(X[i].type);g.reports.push(report);
+function test(i){if(!actionAllowed(2,true)||g.x.has(i))return;gameplay.spend(2,1, { id: "LAB-"+(i+1), label: X[i].title });g.x.add(i);const report=makeReport(X[i].type);g.reports.push(report);
 const type=X[i].type;
 const findings=type==="co"?"혈색소 분획 결과가 도착했습니다. 세부 수치와 검체 채취 시각을 확인하세요.":type==="abga"?"기본 ABGA에서 "+(g.oxygenTurn?"산소 투여 중 PaO₂ 상승":"실내 공기 상태의 정상 PaO₂")+", 젖산 상승과 경한 산증이 확인됩니다. 임상 소견과 함께 원인을 평가하십시오.":type==="tox"?"일반 독성물질 선별검사 결과가 도착했습니다. 검사 대상 항목과 결과를 확인하세요.":"검사실 결과지를 수령했습니다. 세부 수치를 확인하세요.";
 log("LAB-"+String(i+1).padStart(2,"0")+" · "+X[i].title,findings,type==="co"?"alert":"");
 render();openReport(g.reports.length-1);
 }
-function treat(i){if(!actionAllowed(2,false)||g.t.has(i))return;gameplay.spend(2);g.t.add(i);const prior=g.response&&g.response.turn===g.turn?g.response:null;const previous=prior?prior.text:"";let result="";
+function treat(i){if(!actionAllowed(2,false)||g.t.has(i))return;gameplay.spend(2, 0, { id: "TX-"+(i+1), label: T[i][0] });g.t.add(i);const prior=g.response&&g.response.turn===g.turn?g.response:null;const previous=prior?prior.text:"";let result="";
 if(i===0){g.oxygenTurn=g.turn;g.response={turn:g.turn,type:"oxygen",text:"고농도 산소를 투여합니다. 환자의 호흡과 순환을 다시 확인하며 어지러움이 일부 줄었다고 말합니다. 증상이 즉시 완전히 사라지는 것은 아니므로 반복 관찰이 필요합니다."};result="고농도 산소치료를 시작했습니다. 검사 결과를 기다리느라 치료를 지연하지 않습니다.";}
 if(i===1){g.hydrateTurn=g.turn;g.response={turn:g.turn,type:"hydrate",text:"수액과 오심 조절 후 약간 편해졌다고 말하지만 두통은 지속됩니다. 원인 평가가 필요합니다."};result="수액·오심 조절 후 환자는 메스꺼움이 조금 줄었다고 말합니다. 두통과 어지러움은 남아 있어 추가 평가가 필요합니다.";}
 if(i===2){g.response={turn:g.turn,type:"pain",text:"통증 점수는 일시적으로 낮아졌지만 어지러움과 집중력 저하는 남아 있습니다."};result="증상 조절이 시작됐습니다. 원인 평가와 응급 안정화는 별개입니다.";}
@@ -110,6 +110,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")$("labmodal"
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

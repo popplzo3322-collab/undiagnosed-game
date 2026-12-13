@@ -12,7 +12,7 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),x:new Set(),t:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return i!==10||g.turn>=2&&g.t.size>0;}
-function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];if(i===10){if(g.crisis&&!g.rescue){speaker="어머니";answer="갑자기 대답을 잘 못하고 가슴이 이상하다고 했어요.";}else if(g.dialysis){answer="가슴 두근거림은 줄었어요. 아직 힘은 없지만 아까보다는 나아요.";}else{answer="가슴은 좀 덜 두근거릴 때도 있는데 소변이 여전히 잘 안 나와요.";}}g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];if(i===10){if(g.crisis&&!g.rescue){speaker="어머니";answer="갑자기 대답을 잘 못하고 가슴이 이상하다고 했어요.";}else if(g.dialysis){answer="가슴 두근거림은 줄었어요. 아직 힘은 없지만 아까보다는 나아요.";}else{answer="가슴은 좀 덜 두근거릴 때도 있는데 소변이 여전히 잘 안 나와요.";}}g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
 function encounterState(){const bad=g.crisis&&!g.rescue,stable=g.dialysis&&g.k<5.5;const title=bad?"모니터 경고 · 순환 악화":g.rescue?"응급 대응 후 집중 관찰":stable?"집중치료 후 재평가":g.turn>=3?"배뇨 감소와 전신 증상":"항암치료 후 상태 변화";const speech=bad?"모니터에서 넓고 불규칙한 박동이 반복됩니다. 환자가 어지럼증을 호소하며 반응이 느려집니다.":g.rescue?"응급 안정화와 전문팀 평가가 진행 중입니다. 원인 치료와 추적 관찰이 필요합니다.":stable?"환자는 가슴 두근거림이 줄었다고 말합니다. 배설량과 대사 지표를 지속 추적하고 있습니다.":g.turn>=3?"환자는 손끝 저림과 무기력을 호소합니다. 소변량 감소가 이어집니다.":"환자는 손을 쥐었다 펴며 가슴이 두근거린다고 말합니다.";return ["S"+g.turn+" · 병동 진료",title,speech+(g.response?"\n\n"+g.response:""),"36.8",bad?"82/48":stable?"112/72":g.rescue?"104/66":"108/68",bad?"142":stable?"92":g.k>=6?"118":"108",bad?"30":stable?"20":"22","97","환자의 증상, 치료 전후 기록 및 실제 확보한 검사 결과를 종합하세요."];}
 function ecgFigure(k,bad){
  const severe=bad||k>=6.5,peaked=k>=6&&!severe,rate=severe?142:k>=6?118:g.dialysis?92:108;
@@ -35,10 +35,10 @@ gas:{sample:"정맥혈",rows:[["pH",g.cr>=2.5?"7.30":"7.36","7.31–7.41",g.cr>=
 image:{sample:"기존 종양 영상 비교 기록",rows:[["종괴","급격한 증가 소견 없음","조기 치료 반응의 정식 평가는 추후 필요"]],note:"현재 증상을 종양 진행만으로 설명하기 어렵습니다."}}[type];}
 function testVisible(x){return x.type!=="repeat"||!!(g.tx.potassium||g.tx.urate||g.tx.renal);}
 function testLocked(x,i){return !testVisible(x)||(["repeat","ecg","chem"].includes(x.type)?g.labs.some(r=>r.type===x.type&&r.taken===g.turn):g.x.has(i));}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);const index=g.labs.length;g.labs.push({...reportData(x.type),title:x.title,type:x.type,taken:g.turn,status:x.type==="infection"?"preliminary":"done"});if(x.type==="repeat")g.verified=!!(g.tx.renal&&g.tx.urate&&g.tx.potassium&&g.k<5.5&&g.ua<7.2);log("검사 · "+x.title,"검사 결과 보관함에서 상세 결과를 확인할 수 있습니다.");render();openReport(index);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);const index=g.labs.length;g.labs.push({...reportData(x.type),title:x.title,type:x.type,taken:g.turn,status:x.type==="infection"?"preliminary":"done"});if(x.type==="repeat")g.verified=!!(g.tx.renal&&g.tx.urate&&g.tx.potassium&&g.k<5.5&&g.ua<7.2);log("검사 · "+x.title,"검사 결과 보관함에서 상세 결과를 확인할 수 있습니다.");render();openReport(index);}
 function treatmentVisible(t){if(t.key==="potassium")return g.x.has(1)||g.x.has(2)||g.x.has(7)||g.crisis;if(t.key==="urate")return g.x.has(3)||g.x.has(7);if(t.key==="renal")return g.x.has(1)||g.x.has(3)||g.x.has(7)||g.crisis;if(t.key==="rescue")return g.crisis;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.key==="potassium"?g.tx.potassium===g.turn:t.key==="renal"?g.dialysis||g.tx.renal===g.turn:g.t.has(i));}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;let response="";
+function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;let response="";
 if(t.key==="fluid")response="체액 상태와 배설량을 확인하고 수액을 조절합니다. 소변량이 감소하므로 과도한 수액을 피하며 재평가합니다.";
 if(t.key==="potassium"){if(g.k>=6||g.crisis||g.k>=5.5&&g.x.has(2))g.k=Math.min(g.k,5.2);g.verified=false;response="전문팀이 심전도와 칼륨 수치를 평가했습니다. 필요한 경우 심근막 안정화 처치를 시행하고 칼륨을 낮추는 응급 치료와 혈당·리듬 감시를 시작합니다. 효과는 일시적일 수 있습니다.";}
 if(t.key==="urate"){g.ua=2.4;g.verified=false;response="혈액종양내과가 요산 상승 및 G6PD 안전성을 확인해 라스부리카제 치료를 시작했습니다. 요산이 낮아져도 다른 전해질과 신기능은 별도로 관리해야 합니다.";}
@@ -112,6 +112,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

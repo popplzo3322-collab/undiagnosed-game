@@ -29,7 +29,9 @@
       ["achievements", display(record?.achievements, caseData?.achievements, entry?.achievementTitles)],
       ["apSpent", record?.apSpent ?? 0],
       ["testsOrdered", record?.testsOrdered ?? 0],
-      ["turnsPlayed", record?.turnsPlayed ?? 0]
+      ["turnsPlayed", record?.turnsPlayed ?? 0],
+      ...(record?.lastAssessment ? [["lastAssessment", record.lastAssessment.grade]] : []),
+      ...(record?.bestAssessment ? [["bestAssessment", record.bestAssessment.grade]] : [])
     ];
     for (const [key, value] of rows) {
       const label = document.createElement("dt");

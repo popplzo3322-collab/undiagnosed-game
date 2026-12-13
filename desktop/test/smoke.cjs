@@ -64,6 +64,8 @@ async function checkRoutes(page) {
       await submit(page, row.answers);
       const result = await page.evaluate(id => UGProgress.read().cases[id], id);
       assert.equal(result.lastEnding, row.ending, id);
+      assert.ok(["A","B","C","F","S"].includes(result.lastAssessment?.grade), id + " report saved");
+      await page.getByRole("region", {name:"최종 진료 결과보고서"}).waitFor();
       if (n === 1 && row === minimums[n]) {
         await page.getByRole("dialog", { name: "신규 환자 배정 알림" }).waitFor();
         assert.deepEqual(result.unlockedCases, ["case-002"]);
@@ -106,6 +108,13 @@ async function smoke(profile) {
     await page.locator("#chooseCase001").click();
     await page.locator("#startCase").click();
     await play(page, 1, "xI-03");
+    await page.evaluate(() => UGReports.close());
+    await page.getByRole("button", { name:"임상 추론실" }).click();
+    await page.getByRole("button", { name:/새 메모/ }).click();
+    await page.getByLabel("메모 내용").fill("앱을 다시 실행한 뒤 영상과 비교");
+    await page.getByRole("button", { name:"메모 저장" }).click();
+    await page.keyboard.press("Escape");
+    await page.locator(".cr-room").waitFor({state:"hidden"});
     const savePath = path.join(profile, "saves", "progress.json");
     assert.equal(JSON.parse(fs.readFileSync(savePath, "utf8")).runs["case-001"].format, 1);
     assert.equal(fs.readFileSync(savePath, "utf8"), fs.readFileSync(path.join(profile, "saves", "progress.backup.json"), "utf8"));
@@ -117,6 +126,11 @@ async function smoke(profile) {
     assert.equal(await page.locator("#apNo").textContent(), "2 AP");
     assert.deepEqual(await page.evaluate(() => [g.testCount, g.reportList.length,
       UGProgress.read().settings.bgmVolume, UGProgress.read().settings.sfxVolume]), [1, 1, 0.27, 0.63]);
+    await page.getByRole("button", { name:"임상 추론실" }).click();
+    assert.match(await page.locator(".cr-note").textContent(), /앱을 다시 실행한 뒤/);
+    assert.equal(await page.locator(".cr-card:not(.cr-note)").count(),1);
+    await page.keyboard.press("Escape");
+    await page.locator(".cr-room").waitFor({state:"hidden"});
     await play(page, 1, "| | | |");
     assert.equal(await page.evaluate(() => UGProgress.read().cases["case-001"].plays), 1);
     assert.equal(await page.evaluate(() => UGProgress.read().runs["case-001"]), undefined);
@@ -171,7 +185,7 @@ async function smoke(profile) {
     assert.ok(await page.locator("button").count() > 0);
     if (process.argv.includes("--all-routes")) await checkRoutes(page);
     assert.deepEqual(errors, []);
-    console.log("Desktop startup · local assets · durable save/restart · display controls · network block");
+    console.log("Desktop startup · local assets · durable game and board save/restart · display controls · network block");
   } finally {
     await app.close();
   }

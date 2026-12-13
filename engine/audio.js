@@ -4,6 +4,7 @@
   let music;
   let active = false;
   let fade = 0;
+  let scene = "clinical";
 
   function apply() {
     const settings = root.UGProgress.read().settings;
@@ -16,7 +17,7 @@
     cancelAnimationFrame(fade);
     fade = 0;
     music.volume = settings.bgmVolume;
-    if (!active || document.hidden || settings.bgmVolume === 0) {
+    if (scene === "reasoning" || !active || document.hidden || settings.bgmVolume === 0) {
       music.pause();
     } else if (music.paused) {
       music.play().catch(() => { /* Some browsers require a user gesture. */ });
@@ -75,9 +76,15 @@
     fade = requestAnimationFrame(lowerVolume);
   }
 
+  function setScene(next, ended) {
+    scene = next;
+    root.UGSFX?.setScene(next, ended);
+    apply();
+  }
+
   document.addEventListener("visibilitychange", apply);
   root.addEventListener("pagehide", stopMusic);
   root.addEventListener("storage", apply);
-  root.UGAudio = { apply, begin, beginMusic, stopMusic, fadeOut, setTrack, cue: id => root.UGSFX?.cue?.(id) };
+  root.UGAudio = { apply, begin, beginMusic, stopMusic, fadeOut, setTrack, setScene, cue: id => root.UGSFX?.cue?.(id) };
   apply();
 })(globalThis);

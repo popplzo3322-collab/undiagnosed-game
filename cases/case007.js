@@ -54,7 +54,7 @@ function encounterState(){
 }
 function history(i){
  if(!H[i]||!canAct(1,false)||g.h.has(i))return;
- gameplay.spend(1);g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();
+ gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();
 }
 function potassium(){if(g.complication){if(g.tx.restart)return 3.6;if(g.tx.rescue&&g.turn>g.tx.rescue)return 3.7;return 2.7;}return g.safeInsulin?3.6:g.tx.replace&&g.turn>g.tx.replace?3.7:3.0;}
 function reportData(type){
@@ -88,7 +88,7 @@ function testLocked(x,i){
 }
 function study(i){
  const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;
- gameplay.spend(x.cost||2,1);g.x.add(i);
+ gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);
  if(x.type==="repeat"){g.verified=potassium()>3.5;if(g.complication&&g.tx.rescue&&g.turn>g.tx.rescue&&g.verified&&!g.recovered){g.recovered=true;log("응급 대응 후 재평가","칼륨 재검에서 상승이 확인되고 모니터에서 불규칙한 박동이 줄어들었습니다. 지속 감시와 대사 이상 치료가 필요합니다.");}}
  g.labs.push({...reportData(x.type),type:x.type,title:x.title,taken:g.turn});
  log("검사 결과 · "+x.title,"검사 결과 보관함에서 상세 소견을 열 수 있습니다.");render();openReport(g.labs.length-1);
@@ -101,7 +101,7 @@ function treatmentVisible(t){
 }
 function treat(i){
  const t=T[i];if(!t||!canAct(t.cost||2,false)||g.t.has(i)||!treatmentVisible(t))return;
- gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;
+ gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;
  const responses={
   fluid:"맥박이 느려지고 입 마름이 덜해졌습니다. 깊고 빠른 호흡은 이어집니다.",
   replace:"수액과 칼륨 보충을 시작했습니다. 환자는 입 마름이 조금 나아졌다고 말합니다.",
@@ -208,6 +208,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("labmodal").classL
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

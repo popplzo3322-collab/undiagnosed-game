@@ -12,10 +12,10 @@ let g,tab="history",bookTab;
 const time=()=>TIMES[g.turn-1],done=k=>g.labs.some(r=>r.key===k&&r.status==="done"),has=k=>g.labs.some(r=>r.key===k);
 function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
 function can(c,x=false){return gameplay.can(c,x?1:0);}
-function spend(c,x=false){return gameplay.spend(c,x?1:0);}
+function spend(c,x=false,action){return gameplay.spend(c,x?1:0,action);}
 function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,history:false,h:new Set(),x:new Set(),t:{},labs:[],logs:[],latest:"",ended:false,submitted:false,outcome:null,neuroLate:false,respLate:false,circLate:false,unsafe:new Set(),credits:false});tab="history";bookTab=Object.keys(BOOK)[0];for(const k of ["ending","diagnosisForm","final","achievement","credits"])$(k).classList.add("hidden");$("credits").classList.remove("reveal");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const k of ["guess","plan","memo"])$(k).value="";$("submit").disabled=false;log("초진","반복 경련과 의식 저하, 저산소증, 관류 저하. 응급팀이 즉시 평가합니다. 응급처치는 확진 검사보다 우선합니다.");render();}
-function interview(){if(g.history||!can(1))return;spend(1);g.history=true;g.h.add(0);g.h.add(1);g.h.add(2);g.h.add(4);g.h.add(5);g.latest=H.filter((_,i)=>g.h.has(i)).map(h=>h[0]+"\n"+h[1]).join("\n\n");log("구조화 보호자 문진","임신·출산 기록, 출혈, 신경계 및 호흡기 증상을 확인했습니다. 세부 진술은 무료로 열람 가능합니다.");render();}
-function readHistory(i){if(!g.history||!H[i])return;if(!g.h.has(i)){g.h.add(i);log("보호자 문진 · "+H[i][0],H[i][1]);}g.latest=H[i][0]+"\n"+H[i][1];render();}
+function interview(){if(g.history||!can(1))return;spend(1, false, { id: "H-structured", label: "구조화 보호자 문진" });g.history=true;g.h.add(0);g.h.add(1);g.h.add(2);g.h.add(4);g.h.add(5);g.latest=H.filter((_,i)=>g.h.has(i)).map(h=>h[0]+"\n"+h[1]).join("\n\n");log("구조화 보호자 문진","임신·출산 기록, 출혈, 신경계 및 호흡기 증상을 확인했습니다. 세부 진술은 무료로 열람 가능합니다.");gameplay.recordEvidence("구조화 보호자 문진",g.latest);render();}
+function readHistory(i){if(!g.history||!H[i])return;if(!g.h.has(i)){g.h.add(i);gameplay.recordAction({id:"H-"+(i+1),label:H[i][0]});log("보호자 문진 · "+H[i][0],H[i][1]);}g.latest=H[i][0]+"\n"+H[i][1];render();}
 function stable(){return !!g.t.air&&!!g.t.blood;}
 function testVisible(x){if(x.key==="head")return !!g.t.air&&g.turn<=2;if(x.key==="blood"||x.key==="abg")return g.turn<=3;if(x.key==="response")return g.turn===4;if(x.key==="brain")return done("head")&&!!g.t.neuro&&stable()&&g.turn>=2&&g.turn<=3;if(x.key==="body")return stable()&&g.turn>=2&&g.turn<=3;if(x.key==="pelvis")return stable()&&done("hcg")&&g.turn>=2&&g.turn<=3;if(x.key==="hcg")return g.turn<=3;return stable()&&g.turn<=3;}
 function treatmentVisible(t){switch(t.key){case"air":case"blood":return g.turn<=2;case"neuro":return done("head")&&g.turn<=2;case"gyn":return g.turn<=3&&done("hcg")&&done("pelvis")&&done("brain")&&done("body")&&g.history;case"induct":case"single":case"direct":return !!g.t.gyn&&stable()&&!!g.t.neuro&&g.turn===3;case"multi":return !!g.t.gyn&&g.turn===4&&done("response");case"follow":return !!g.t.gyn&&g.turn===4;case"biopsy":return done("body")&&g.turn<=3;case"anticoag":return g.turn<=2;default:return g.turn<=3;}}
@@ -39,9 +39,9 @@ if(k==="thyroid")return {rows:[row("TSH","0.18 mIU/L","0.4–4.0","LOW"),row("Fr
 if(k==="abg"){let a=!!g.t.air;return {rows:[row("pH",a?"7.39":"7.33","7.35–7.45"),row("PaCO₂",a?"39":"32","35–45 mmHg"),row("PaO₂",a?"105":"56","산소 조건에 따라 해석"),row("HCO₃⁻",a?"23":"17","22–26 mmol/L")],note:a?"기도 확보 및 산소 보조 중.":"실내 공기, 경련 사이 채혈."};}return {rows:[]};}
 function addReport(key,title,d,sample="임상 기록",delay=0){if(has(key))return;g.labs.push({key,title,patient:pat,sample,time:time(),taken:g.turn,status:delay?"pending":"done",ready:Math.min(4,g.turn+delay),...(delay?{note:"결과 회신 대기 중.",answer:d}:d)});}
 function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
-function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true);g.x.add(i);addReport(x.key,x.title,data(x.key),["blood","hcg","thyroid","culture"].includes(x.key)?"혈액":x.key==="abg"?"동맥혈":"영상·임상 평가",x.delay||0);log("검사 · "+x.title,x.delay?"전문검사 의뢰, 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);addReport(x.key,x.title,data(x.key),["blood","hcg","thyroid","culture"].includes(x.key)?"혈액":x.key==="abg"?"동맥혈":"영상·임상 평가",x.delay||0);log("검사 · "+x.title,x.delay?"전문검사 의뢰, 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
 function release(force=false){return UGCore.releaseReports(g.labs,g.turn,{force,onRelease:r=>log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.")});}
-function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost, false, { id: "TX-"+(i+1), label: t.title });g.t[t.key]=g.turn;
 const messages={
 air:"응급팀이 산소 공급, 정맥 벤조디아제핀(로라제팜 등)으로 진행성 경련을 중단하고, 기도 보호가 불충분해 기관삽관·인공호흡기 치료를 시행합니다. 레비티라세탐 등 후속 항경련제를 전문팀이 검토합니다. 산소화·혈압·혈당·신경 상태를 연속 평가합니다.",
 blood:"활동성 출혈과 관류 저하에 대응해 정맥로 확보, 응급 혈액은행 연계, 농축적혈구 수혈 및 반복 혈액·응고 검사, 출혈원 평가를 병행합니다. 필요한 응급 수혈은 교차시험 결과를 기다리지 않습니다. 산부인과에서 질 출혈을 평가하며 지속 출혈 시 중재적 지혈을 준비합니다. 수액 과부하를 피하며 관류와 산소화를 평가합니다.",
@@ -79,6 +79,7 @@ const tr=Object.keys(g.t).map(k=>T.find(t=>t.key===k).title);$("flags").innerHTM
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

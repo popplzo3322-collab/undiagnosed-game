@@ -43,11 +43,11 @@
       state.ended = true;
     }
 
-    function complete(ending, { clear = ending === "A", achievements = [] } = {}) {
+    function complete(ending, { clear = ending === "A", achievements = [], assessment } = {}) {
       if (completed) return false;
       endActions();
       completed = true;
-      onComplete?.({ ending, clear, achievements, ...metrics, turnsPlayed: state.turn });
+      onComplete?.({ ending, clear, achievements, ...metrics, turnsPlayed: state.turn, ...(assessment && { assessment }) });
       return true;
     }
 

@@ -88,6 +88,12 @@
         entry.plays++;
         if (result.clear) entry.clears++;
         entry.lastEnding = result.ending;
+        const rank = ["F", "C", "B", "A", "S"];
+        if (rank.includes(result.assessment?.grade)) {
+          const assessment = { grade: result.assessment.grade, ending: result.ending, apSpent: result.apSpent };
+          entry.lastAssessment = assessment;
+          if (rank.indexOf(assessment.grade) > rank.indexOf(entry.bestAssessment?.grade)) entry.bestAssessment = assessment;
+        }
         if (!entry.endings.includes(result.ending)) entry.endings.push(result.ending);
         entry.achievements = [...new Set([...entry.achievements, ...result.achievements])];
         entry.apSpent += result.apSpent;

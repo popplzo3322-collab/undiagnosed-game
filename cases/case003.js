@@ -20,8 +20,8 @@ function can(cost,test){return gameplay.can(cost,test?1:0);}
 function recordDog(text){g.dogResponse={turn:g.turn,description:(g.dogResponse&&g.dogResponse.turn===g.turn?g.dogResponse.description+"\n\n":"")+text};}
 function act(kind,i){const cost=kind==="h"?1:kind==="d"?1:2;if(!can(cost,kind==="x"))return;const set=kind==="h"?g.h:kind==="x"?g.x:kind==="d"?g.d:g.t;if(set.has(i))return;
 if(kind==="h"&&i===3&&!g.h.has(2))return;if(kind==="h"&&(i===4||i===5)&&!g.h.has(3))return;
-gameplay.spend(cost,kind==="x"?1:0);set.add(i);g.firstTurns[kind][i]=g.turn;
-let item=kind==="h"?H[i]:kind==="x"?X[i]:kind==="d"?D[i]:T[i];let code=kind==="h"?"H":kind==="x"?"LAB":kind==="d"?"DOG":"TX";
+const item=kind==="h"?H[i]:kind==="x"?X[i]:kind==="d"?D[i]:T[i];const code=kind==="h"?"H":kind==="x"?"LAB":kind==="d"?"DOG":"TX";
+gameplay.spend(cost,kind==="x"?1:0,{id:code+"-"+(i+1),label:item[0]});set.add(i);g.firstTurns[kind][i]=g.turn;
 if(kind==="x"&&item[2]){g.pending.push({type:item[2],due:g.turn+1});}
 if(kind==="d"&&item[2]){g.pending.push({type:item[2],due:g.turn+1});}
 if(kind==="t"&&(i===0||i===1||i===3))g.support=true;

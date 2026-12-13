@@ -12,8 +12,8 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),r:new Set(),x:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return !!H[i];}
-function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1);g.r.add(i);g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1, 0, { id: "R-"+(i+1), label: r.title });g.r.add(i);g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function encounterState(){
 const messages=["“제가 복어를 잘못 손질한 모양입니다.” 눈꺼풀이 처지고 말끝이 흐려집니다.","“이제 좀 괜찮아져야 하는 거 아닙니까?” 목소리가 약해지고 기침하는 힘이 감소합니다.","짧은 단어로만 대답합니다. 목을 가누기 어렵고 침을 삼키지 못하며 호흡이 빠르고 얕아집니다.","호흡이 불규칙하고 자발호흡이 불충분합니다. 의식이 저하되며 응급팀이 즉각 대응합니다."];
 const titles=["연하곤란 및 근력 저하","구음장애 및 기침 약화","호흡근 기능 악화","응급 경고 · 호흡부전"];
@@ -38,13 +38,13 @@ follow:{sample:"집중치료 추적 기록",rows:[["기도","기관삽관 유지
 })[type];}
 function testVisible(x){if(x.type==="resp")return !g.airway&&g.turn<=3;if(x.type==="brain")return !!g.airway;if(x.type==="rns")return !!(g.airway&&g.tx.consult);if(x.type==="achr")return !!g.tx.consult;if(x.type==="follow")return !!g.airway;return true;}
 function testLocked(x,i){return !testVisible(x)||(x.type==="resp"||x.type==="gas"?g.labs.some(r=>r.type===x.type&&r.taken===g.turn):g.x.has(i));}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);const d=reportData(x.type);const r={...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:x.delay?"pending":"done"};if(x.delay){r.ready=g.turn+1;r.pendingData={rows:r.rows,note:r.note};r.rows=[];r.note="검사실 접수 완료. 결과 보고를 기다리고 있습니다.";}g.labs.push(r);if(x.type==="follow")g.follow=true;log(x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"보관함에서 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);const d=reportData(x.type);const r={...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:x.delay?"pending":"done"};if(x.delay){r.ready=g.turn+1;r.pendingData={rows:r.rows,note:r.note};r.rows=[];r.note="검사실 접수 완료. 결과 보고를 기다리고 있습니다.";}g.labs.push(r);if(x.type==="follow")g.follow=true;log(x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"보관함에서 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function release(force=false){return UGCore.releaseReports(g.labs,g.turn,{force,answerKey:"pendingData",onRelease:r=>log("검사 결과 회신 · "+r.title,"검사 보관함에 결과가 등록되었습니다.")});}
 function evidence(){return g.x.has(3)||g.labs.some(r=>["rns","achr"].includes(r.type)&&r.status==="done")||(g.h.has(2)&&g.h.has(3));}
 function treatmentVisible(t){if(["ivig","plex"].includes(t.key))return !!(g.tx.consult&&evidence());if(t.key==="rescue")return g.crash&&!g.rescued&&!g.airway;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||g.t.has(i)||(t.key==="airway"&&!!g.airway)||(["ivig","plex"].includes(t.key)&&!!(g.tx.ivig||g.tx.plex));}
 function protect(){g.airway=g.turn;g.rescued=g.crash;g.spo2=98;g.rr=16;g.hr=96;g.sbp=120;g.dbp=74;g.co2=40;}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;let response="";
+function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;let response="";
 if(t.key==="airway"||t.key==="rescue"){protect();response=g.crash?"응급 소생팀이 기도와 환기를 확보했습니다. 저산소 상태의 영향을 추적하며 집중치료를 지속합니다.":"응급·중환자 전문팀이 진행성 구음·연하 및 호흡근 약화를 평가하여 기관삽관과 기계환기를 시작했습니다. 산소화와 환기는 안정되지만 원인 치료는 별도로 필요합니다.";}
 if(t.key==="consult")response="신경과·중환자의학과 회신: 신경근 전달 장애 및 독성·구조적 원인을 함께 평가합니다. 호흡 관리에 검사 결과를 기다리지 않습니다. 임상 근거가 확보되면 급성 면역치료를 검토합니다.";
 if(t.key==="ivig")response="전문팀이 신기능·혈전 위험 등을 확인하고 정맥 면역글로불린(IVIG) 치료를 시작했습니다. 적정 용량과 투여 일정은 전문팀이 결정합니다. 수일에 걸친 근력 반응을 추적하며 기계환기는 유지합니다.";
@@ -112,6 +112,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,
