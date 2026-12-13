@@ -170,7 +170,12 @@
         const initial = session.checkpoint();
         const state = data.form && data.view && session.restore(data.game);
         if (!state) { refresh({ ...inspected, status: "damaged" }); return; }
-        if (!run.begin(data, inspected)) { useState(session.restore(initial)); refresh(); return; }
+        if (!run.begin(data, inspected)) {
+          clinicalState = session.restore(initial);
+          useState(clinicalState);
+          refresh();
+          return;
+        }
         active = true;
         clinicalState = state;
         if (hasRoom) {

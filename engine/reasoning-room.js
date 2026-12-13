@@ -433,6 +433,7 @@
       event.preventDefault();
       gesture = {kind:"pan",pointer:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
       viewport.setPointerCapture(event.pointerId);
+      viewport.focus({preventScroll:true});
       viewport.classList.add("cr-panning");
     });
     viewport.addEventListener("pointermove", event => {
@@ -492,7 +493,10 @@
         if (event.shiftKey && document.activeElement === nodes[0]) { event.preventDefault(); nodes.at(-1)?.focus(); }
         if (!event.shiftKey && document.activeElement === nodes.at(-1)) { event.preventDefault(); nodes[0]?.focus(); }
       }
-      if (event.code === "Space" && !event.target.closest("button,summary")) { event.preventDefault(); space = true; }
+      if (event.code === "Space") {
+        space = true;
+        if (!event.target.closest("button,summary")) event.preventDefault();
+      }
       if ((event.ctrlKey || event.metaKey) && ["z","y"].includes(event.key.toLowerCase())) {
         event.preventDefault();
         if (event.key.toLowerCase() === "y" || event.shiftKey) recall(redo,history);

@@ -87,7 +87,15 @@ async function checkCase(browser, number) {
       await page.mouse.down({button:"middle"});
       await page.mouse.move(bounds.x+bounds.width*.48,bounds.y+bounds.height*.52,{steps:4});
       await page.mouse.up({button:"middle"});
+      const middlePan = await viewport.evaluate(el => [el.scrollLeft,el.scrollTop]);
+      await page.keyboard.down("Space");
+      await page.mouse.move(bounds.x + bounds.width * .5,bounds.y + bounds.height * .65);
+      await page.mouse.down();
+      await page.mouse.move(bounds.x + bounds.width * .45,bounds.y + bounds.height * .6,{steps:4});
+      await page.mouse.up();
+      await page.keyboard.up("Space");
       const camera = await viewport.evaluate(el => [el.scrollLeft,el.scrollTop]);
+      assert.ok(camera[0] > middlePan[0] && camera[1] > middlePan[1]);
       assert.ok(camera.some(value => value > 0));
       await closeRoom(page);
       await page.reload();
@@ -161,11 +169,51 @@ async function checkCase(browser, number) {
   } finally { await context.close(); }
 }
 
+async function checkTrialSequence(browser) {
+  const context = await browser.newContext({viewport:sizes[2]});
+  const page = await context.newPage();
+  try {
+    await page.goto(host + "/?cases");
+    const choice = number => page.locator(`.world-case[data-case-id="case-00${number}"]`);
+    await choice(1).waitFor();
+    assert.equal(await choice(2).isDisabled(), true);
+    assert.equal(await choice(3).isDisabled(), true);
+    for (let number = 1; number <= 3; number++) {
+      await choice(number).click();
+      await page.locator(number === 1 ? "#startCase" : "#start").click();
+      await openRoom(page);
+      await addNote(page, "체험판 진료 가설");
+      await closeRoom(page);
+      const fixture = minimums[number];
+      for (const token of fixture.route.split(/\s+/)) await perform(page, number, token);
+      await page.evaluate(() => UGReports.close());
+      await submit(page, fixture.answers);
+      await review(page).waitFor();
+      if (number < 3) {
+        await page.getByRole("dialog", { name:"신규 환자 배정 알림" }).waitFor();
+      } else {
+        assert.equal(await page.locator("dialog.ug-emr[open]").count(), 0);
+      }
+      await page.goto(host + "/?cases");
+      if (number < 3) assert.equal(await choice(number + 1).isDisabled(), false);
+    }
+    for (let n = 4; n <= 20; n++) {
+      const route = "/case" + String(n).padStart(3, "0");
+      for (const file of [route, route + ".html", "/cases" + route + ".js"]) {
+        assert.equal((await page.request.get(host + file)).status(),404,file);
+      }
+    }
+    assert.equal((await page.request.get(host + "/engine/clinical-review-full.js")).status(),404);
+    console.log("Trial 001 → 002 → 003 unlocked by play; CASE 004–020 unavailable");
+  } finally { await context.close(); }
+}
+
 (async () => {
   if (size) fs.mkdirSync(size,{ recursive:true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium", args:["--no-sandbox"] });
   try {
     const cases = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Object.keys(minimums).map(Number);
     for (const number of cases) await checkCase(browser, number);
+    if (process.env.CASE_TRIAL === "1") await checkTrialSequence(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
