@@ -25,3 +25,6 @@ Every CASE 001 ending shows the final clinical review after the story and before
 
 ## Pilot verification status
 Pure evaluator logic exercised for two orders, adverse-event cap, death and legacy trace behavior. Automated regression test file is supplied but full Node/browser suite and actual route replays still need execution in the repository checkout. The prototype deliberately does not re-author the cases or claim game-wide rollout.
+
+## Free-form reasoning board
+CASE 001 displays only actual acquired history, investigation and record events. The initial graph has no edges. Two cards selected in succession toggle an undirected link; any acquired pair is permitted, with no semantic validation or score impact. Repeated tests remain separate cards, and chronological event indices preserve identity as new events arrive. Link data resides in the existing checkpoint and is read-only after completion. The final report records the player-authored connections, not presumed conclusions. The initial implementation uses a responsive card grid rather than free positioning. Model checks passed during authoring; browser rendering, actual checkpoint resume and full regression suite still require execution. Expand to other cases only after their event/result interfaces are audited.
