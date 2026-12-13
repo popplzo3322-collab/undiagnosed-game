@@ -86,9 +86,9 @@ const api=(function createReviewAPI(){
   function render(container,report,openBoard){
     const doc=container.ownerDocument;
     const section=doc.createElement("section");
-    section.className="ug-card";
+    section.className="ug-card ug-card-wide cr-review";
     section.setAttribute("aria-label","최종 진료 결과보고서");
-    section.style.cssText="margin:20px 0;padding:16px;overflow-wrap:anywhere";
+
     const add=(parent,tag,value)=>{const el=doc.createElement(tag);el.textContent=value;parent.append(el);return el;};
     add(section,"h2","최종 진료 결과보고서");
     add(section,"p",`진료 평가 ${report.grade??"미평가"} · 환자 예후: ${report.outcome}`);
@@ -122,6 +122,7 @@ const api=(function createReviewAPI(){
     if (openBoard) {
       const button=add(section,"button","최종 화이트보드 보기");
       button.type="button";
+      button.className="ug-btn";
       button.addEventListener("click", openBoard);
     }
     container.after(section);

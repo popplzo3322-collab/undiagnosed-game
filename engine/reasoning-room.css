@@ -111,3 +111,6 @@
 .cr-detail-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .cr-editor-error { color:#ffd2ad; }
 @media (prefers-reduced-motion:reduce) { .cr-active,.cr-leaving { animation-duration:.01s; } }
+.cr-review { margin-block:14px; overflow-wrap:anywhere; }
+.cr-review details { margin-block:14px; }
+.cr-review .ug-btn { margin-top:8px; }
