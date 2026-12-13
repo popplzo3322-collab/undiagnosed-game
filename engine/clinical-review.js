@@ -65,6 +65,14 @@ const api=(function createReviewAPI(){
     const history=doc.createElement("ol");details.append(history);
     for(const item of report.timeline)add(history,"li",`${item.turn}턴 · ${item.label}${Number.isInteger(item.cost)?` (${item.cost} AP)`:""}`);
     if(!report.traceComplete)add(section,"p","이전 저장 데이터에서는 행동별 AP 및 진료 순서를 완전히 복원할 수 없습니다.");
+    if(Array.isArray(report.reasoningNotes)){
+      add(section,"h3","나의 추론 메모");
+      if(!report.reasoningNotes.length)add(section,"p","작성한 메모 없음");
+      for(const note of report.reasoningNotes){
+        const p=add(section,"p",note.turn+"턴 작성 · "+note.text);
+        p.style.whiteSpace="pre-wrap";
+      }
+    }
     if(Array.isArray(report.reasoningLinks)){
       add(section,"h3","나의 단서 연결");
       const connections=doc.createElement("ul");section.append(connections);
