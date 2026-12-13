@@ -10,7 +10,7 @@ function renderReasoningBoard(){
  if(!reasoningBoard){const host=document.createElement('section');host.className='ug-card ug-card-wide';document.querySelector('.ug-book').before(host);reasoningBoard=UGReasoningBoard.mount(host,()=>g,()=>gameplay.checkpointRun());}
  reasoningBoard.render();
 }
-function reset(){UGUI.prepareCase();document.getElementById('ending').classList.add('hidden');document.getElementById('ending').innerHTML='';document.getElementById('introScreen').classList.remove('hidden');document.body.classList.add('intro-open');window.scrollTo(0,0);g=gameplay.reset({assessmentTrace:{complete:true,actions:[]},reasoningLinks:[],heard:new Set(),seen:new Set(),seenCT:false,seenUS:false,fluidTurn:0,abxTurn:0,sourceTurn:0,usedPen:false,recordsChecked:false,skinChecked:false,shock:false,shockTurn:0,shockResolved:false,shockEpi:false,shockFluids:false,events:[],reportList:[],ended:false,penalty:0,antibiotics:[],latest:null,currentResponse:null});tab='history';bookTab='활력징후';document.getElementById('memo').value='';log('진료 시작','60세 여성 환자가 일주일간 이어진 명치 부위 통증과 오심을 호소하며 내원했습니다.','neutral');render();}
+function reset(){UGUI.prepareCase();document.getElementById('ending').classList.add('hidden');document.getElementById('ending').innerHTML='';document.getElementById('introScreen').classList.remove('hidden');document.body.classList.add('intro-open');window.scrollTo(0,0);g=gameplay.reset({assessmentTrace:{complete:true,actions:[]},reasoningLinks:[],reasoningNotes:[],reasoningNoteSeq:0,heard:new Set(),seen:new Set(),seenCT:false,seenUS:false,fluidTurn:0,abxTurn:0,sourceTurn:0,usedPen:false,recordsChecked:false,skinChecked:false,shock:false,shockTurn:0,shockResolved:false,shockEpi:false,shockFluids:false,events:[],reportList:[],ended:false,penalty:0,antibiotics:[],latest:null,currentResponse:null});tab='history';bookTab='활력징후';document.getElementById('memo').value='';log('진료 시작','60세 여성 환자가 일주일간 이어진 명치 부위 통증과 오심을 호소하며 내원했습니다.','neutral');render();}
 function log(title,txt,tone='neutral'){window.UGSFX?.log(title,txt,tone);g.events.unshift({turn:g.turn,title,txt,tone});g.latest=g.events[0];}
 const nfmt=v=>Number(v).toLocaleString('ko-KR');
 function branch(){if(g.sourceTurn&&g.sourceTurn<g.turn)return 'c';if(g.abxTurn&&g.abxTurn<g.turn){if(g.turn>=4&&g.sourceTurn===0&&g.abxTurn>=3)return 'a';return 'b';}return 'a';}
@@ -85,6 +85,7 @@ const bonus = earned.map(([, label]) => label);
 const endingId=kind==="D"&&(g.shock||g.usedPen&&!g.shockResolved)?"D-shock":kind;
 const assessment=UGClinicalReview.assessCase001(g,endingId,gameplay.summary());
 assessment.reasoningLinks=UGReasoningBoard.snapshot(g);
+assessment.reasoningNotes=UGReasoningBoard.notes(g).map(({id,text,turn})=>({id,text,turn}));
 gameplay.complete(endingId,{achievements:earned.map(([id])=>id),assessment});
 const explanation='최종 해설: 약 4cm 선형 이물질은 섭취한 생선의 가시였으며, 위벽을 관통해 간 인접 부위에 농양을 형성했습니다. 초음파는 농양을, CT는 관통 이물질을 확인하는 주요 단서였습니다. 페니실린은 이번 가상 환자에게 중증 과민반응을 유발하도록 설정한 분기입니다. 실제 임상 경과와는 다를 수 있습니다.';
 let el=document.getElementById('ending');el.classList.remove('hidden');
