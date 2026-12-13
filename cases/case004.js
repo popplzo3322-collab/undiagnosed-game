@@ -76,7 +76,7 @@ g.submitted=true;$("endingTitle").textContent="남겨진 기록";$("endingIntro"
 $("diagnosisForm").classList.add("hidden");
 $("final").textContent=ep+"\n\n"+body;$("final").classList.remove("hidden");$("submit").disabled=true;
 }
-function next(){if(g.ended)return;if(g.turn===4){gameplay.endActions();$("ending").classList.remove("hidden");if(!g.oxygenTurn||g.oxygenTurn>2)showUnsuccessfulEpilogue();render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});return;}
+function next(){if(g.ended)return;if(g.turn===4){if((!g.oxygenTurn||g.oxygenTurn>2)&&!unaddressedHypoxia()&&gameplay.gateDiagnosis("next",next))return;gameplay.endActions();$("ending").classList.remove("hidden");if(!g.oxygenTurn||g.oxygenTurn>2)showUnsuccessfulEpilogue();render();$("ending").scrollIntoView({behavior:"smooth",block:"start"});return;}
 gameplay.advance();g.response=null;log("환자 상태 재평가",g.oxygenTurn?"산소치료 시작 후 경과를 확인합니다. 진료 중 소견은 환자 상태 카드에서 확인하십시오.":"추가적인 진단과 치료가 필요합니다. 환자는 여전히 두통과 어지러움을 호소합니다.");render();}
 function end(){if(!g.ended||g.submitted)return;if(!g.oxygenTurn||g.oxygenTurn>2){showUnsuccessfulEpilogue();return;}const guess=$("guess").value,priority=$("priority").value;if(!guess||!priority){alert("두 항목을 선택한 뒤 제출해 주세요.");return;}g.submitted=true;
 const right=guess==="co",rightPriority=priority==="oxygen";

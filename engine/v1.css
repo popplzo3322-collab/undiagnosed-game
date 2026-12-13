@@ -1,0 +1,61 @@
+.ug-v1-dialog {
+  width:min(100% - 32px,880px); max-height:calc(100dvh - 40px); box-sizing:border-box;
+  overflow:auto; padding:clamp(15px,3vw,28px);
+  color:#f2ead8; background:#172c2d; border:1px solid #867555;
+  border-radius:12px; box-shadow:0 22px 88px #0009;
+}
+.ug-v1-dialog::backdrop { background:#071519ce; }
+.ug-v1-dialog h2,.ug-v1-dialog h3 { margin:.3em 0 .7em; color:#fff2d3; }
+.ug-v1-dialog .ug-btn { padding:.55em .8em; border:1px solid #9ba6a0; border-radius:6px; background:#2f4a46; color:#fff5dd; }
+.ug-v1-dialog .ug-btn-primary { background:#875e37; color:white; }
+.ug-v1-dialog .ug-btn:disabled { opacity:.48; }
+.ug-v1-dialog label { display:grid; gap:.25em; margin:.65em 0; color:#eadfc6; }
+.ug-v1-dialog input:not([type=checkbox]),.ug-v1-dialog textarea,.ug-v1-dialog select {
+  box-sizing:border-box; padding:.55em .65em; min-width:0;
+  color:#1d3734; background:#faf3df; border:1px solid #b5a584; border-radius:5px; font:inherit;
+}
+.ug-v1-dialog textarea { min-height:5rem; resize:vertical; }
+.ug-v1-dialog :focus-visible { outline:2px solid #ffd491; outline-offset:2px; }
+.ug-v1-actions,.ug-clinician-status { display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; }
+.ug-clinician-status { margin-block:.25rem; }
+.ug-clinician { max-width:510px; }
+.ug-clinician form>button { margin-right:.45em; }
+.ug-diagnostic-dialog header { padding-bottom:1rem; margin-bottom:1rem; border-bottom:1px solid #9a8b6f; }
+.ug-diagnostic-dialog fieldset { margin:0 0 15px; padding:.55rem 1rem .85rem; border:1px solid #81938b; border-radius:7px; }
+.ug-diagnostic-dialog legend,.ug-diagnostic-evidence>summary { color:#edc896; font-weight:700; }
+.ug-diagnostic-dialog .ug-evidence-row,.ug-diagnostic-review details { margin:.35em 0; }
+.ug-evidence-row>summary>label { display:inline-flex; margin:.3em; cursor:pointer; color:#e9ebdf; }
+.ug-evidence-row p,.ug-diagnostic-review p { white-space:pre-line; overflow-wrap:anywhere; }
+.ug-signature { margin:1.25rem 0; }
+.ug-signature canvas,.ug-diagnostic-review canvas { display:block; width:min(100%,760px); height:auto; border-radius:4px; background:#fff5df; }
+.ug-signature canvas { cursor:crosshair; touch-action:none; }
+.ug-diagnostic-confirmation { max-width:510px; }
+.ug-diagnostic-confirmation button { margin-right:.4em; }
+.ug-diagnostic-review { padding:.8rem; margin:.6rem 0; border:1px solid #536c66; border-radius:6px; }
+.ug-diagnostic-review canvas { max-width:380px; }
+.ug-reference-dialog { width:min(100% - 32px,1080px); }
+.ug-reference-dialog header { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; }
+.ug-reference-dialog header h2 { margin-right:auto; }
+.ug-reference-dialog header input { flex:1 1 16rem; }
+.ug-book-index { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; padding:.6rem 0; max-height:9rem; overflow:auto; }
+.ug-book-index-item { color:inherit; text-align:left; background:none; border:1px solid #879e8b; border-radius:4px; padding:.3em .4em; font:inherit; }
+.ug-book-index-item[aria-current] { background:#4d6958; }
+.ug-book-spread {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); color:#3b382d;
+  background:#f4e5c3; border:4px solid #5d503a; border-radius:7px;
+  font:1rem/1.7 Georgia,"Noto Serif CJK KR",serif;
+}
+.ug-book-spread article {
+  min-width:0; min-height:17rem; padding:1rem; overflow-wrap:anywhere;
+  background:linear-gradient(92deg,#f7ebd1 82%,#d4b88b 100%);
+}
+.ug-book-spread article+article { background:linear-gradient(90deg,#cfb180 0%,#f9eed5 16%); }
+.ug-book-spread h3 { color:#3a392d; }
+.ug-book-spread p { white-space:pre-wrap; }
+.ug-book-related { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.ug-reference-dialog footer { justify-content:center; margin-top:.6rem; }
+.ug-book[hidden] { display:none !important; }
+@media(max-width:660px) {
+  .ug-book-spread { grid-template-columns:1fr; }
+  .ug-book-spread article+article:empty { display:none; }
+}

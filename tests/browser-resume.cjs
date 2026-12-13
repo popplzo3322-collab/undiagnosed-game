@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
 const { open, submit } = require("./browser.cjs");
+const { isolateLegacyRules } = require("./v1-playwright.cjs");
 const { clickLegacy } = require("./legacy-controls.cjs");
 const { currentRows } = require("./season1-endings.cjs");
 
@@ -38,6 +39,7 @@ async function resume(page, n, newPage) {
     const context = page.context(), address = page.url();
     await page.close();
     page = await context.newPage();
+    await isolateLegacyRules(page);
     await page.goto(address);
   } else {
     await page.reload();

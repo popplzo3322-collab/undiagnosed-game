@@ -1,8 +1,8 @@
-# Misdiagnosed Windows PC 테스트 빌드와 Steam 준비
+# UNDIAGNOSED Windows PC 테스트 빌드와 Steam 준비
 
 ## 실행
 
-대상은 Windows 10/11 64비트다. `Misdiagnosed-Windows-x64.zip`을 풀고 `Misdiagnosed-win32-x64\Misdiagnosed.exe`를 실행한다. EXE와 같은 폴더의 DLL, 로케일 및 `resources/app.asar`를 함께 유지한다. 설치 프로그램과 별도 브라우저 없이 실행되며, 20개 증례와 JSON 예제는 모두 패키지에 들어 있다. 이 테스트 빌드는 서명되지 않았다.
+대상은 Windows 10/11 64비트다. `UNDIAGNOSED-Windows-x64.zip`을 풀고 `UNDIAGNOSED-win32-x64\UNDIAGNOSED.exe`를 실행한다. EXE와 같은 폴더의 DLL, 로케일 및 `resources/app.asar`를 함께 유지한다. 설치 프로그램과 별도 브라우저 없이 실행되며, 20개 증례와 JSON 예제는 모두 패키지에 들어 있다. 이 테스트 빌드는 서명되지 않았다.
 
 - **화면** 메뉴에서 창 크기를 선택한다. 제공하는 크기는 1024×768부터 2560×1440까지다. 작은 화면에서는 작업 영역 안으로 창 크기가 제한되며 기존 반응형 레이아웃이 적용된다.
 - `F11` 또는 `Alt+Enter`로 전체 화면을 전환한다. `Ctrl+=`, `Ctrl+-`, `Ctrl+0`으로 UI를 확대·축소하거나 기본 크기로 돌린다.
@@ -52,12 +52,12 @@ npm --prefix desktop run test:desktop -- --all-routes
 npm --prefix desktop run package:win
 ```
 
-`desktop/dist/Misdiagnosed-win32-x64/` 전체가 배포 입력이다. Windows에서 패키징된 실행 파일의 직접 기동을 검사하려면 `node desktop/test/windows-package.cjs`를 실행한다. 이 테스트는 임시 디버깅 포트로 로컬 게임 창이 열리고 묶인 증례 경로가 제공되는지 확인한다. Windows PC 개발 브랜치의 GitHub Actions는 같은 빌드와 검증을 실행하고 테스트 ZIP을 생성한다.
+`desktop/dist/UNDIAGNOSED-win32-x64/` 전체가 배포 입력이다. Windows에서 패키징된 실행 파일의 직접 기동을 검사하려면 `node desktop/test/windows-package.cjs`를 실행한다. 이 테스트는 임시 디버깅 포트로 로컬 게임 창이 열리고 묶인 증례 경로가 제공되는지 확인한다. Windows PC 개발 브랜치의 GitHub Actions는 같은 빌드와 검증을 실행하고 테스트 ZIP을 생성한다.
 
 ## Steam 배포 준비
 
 1. 배포할 커밋에서 잠금 파일을 기준으로 빌드한 뒤 Windows x64의 경로, 저장 재개, UI 배율과 전체 화면, 음향을 고정된 테스트 목록으로 검수한다.
-2. SteamPipe Windows depot의 `ContentRoot`를 `desktop/dist/Misdiagnosed-win32-x64/`로 설정한다. depot에는 ZIP을 넣는 대신 압축을 푼 앱 폴더의 내용을 넣는다. 실행 항목은 depot 루트의 `Misdiagnosed.exe`를 대상으로 설정한다.
+2. SteamPipe Windows depot의 `ContentRoot`를 `desktop/dist/UNDIAGNOSED-win32-x64/`로 설정한다. depot에는 ZIP을 넣는 대신 압축을 푼 앱 폴더의 내용을 넣는다. 실행 항목은 depot 루트의 `UNDIAGNOSED.exe`를 대상으로 설정한다.
 3. 출시 승인 이후 Steamworks 어댑터에서 `desktop/platform.cjs`의 `syncAchievements([{ caseId, id }])`에 기존 10개 성취의 Steam API 이름을 연결한다. 런타임 초기화 후 Steam 사용자 통계를 가져와 이미 서버에 기록된 성취와 로컬 성취를 합친다. 성취 API 호출은 로컬 저장 이후에 하며 연결이 돌아오면 전체 ID 집합을 재동기화한다.
 4. Steam Cloud의 초기 선택지는 Auto-Cloud다. Windows의 `WinAppDataRoaming` 아래 `Misdiagnosed/saves/progress.json`를 동기화 대상으로 삼고 자동 백업과 복구 직전 사본은 PC에 보관한다. 실제 연동 때에는 오프라인 후 동기화, 두 PC가 각각 플레이한 뒤의 충돌과 이전 버전 롤백을 검수한다.
 

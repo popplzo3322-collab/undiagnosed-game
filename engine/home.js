@@ -11,6 +11,14 @@
     return;
   }
 
+  if (window.UGClinician) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "ug-v1-actions";
+    screen.querySelector(".world-subtitle")?.after(toolbar);
+    UGClinician.mount(toolbar);
+    UGClinician.ensure();
+  }
+
   const visibleCards = new WeakSet();
   const revealObserver = new IntersectionObserver(entries => {
     for (const { target: card, intersectionRatio } of entries) {

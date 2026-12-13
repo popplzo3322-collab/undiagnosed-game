@@ -7,10 +7,11 @@ const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright");
 const { clickLegacy, seedPreviousCase } = require("../../tests/legacy-controls.cjs");
+const { signReport } = require("../../tests/v1-playwright.cjs");
 
 const seasonOne = process.argv.includes("--season-1");
 const executable = path.resolve(__dirname, "../dist", seasonOne ? "season-1" : ".",
-  "Misdiagnosed-win32-x64/Misdiagnosed.exe");
+  "UNDIAGNOSED-win32-x64/UNDIAGNOSED.exe");
 
 async function devToolsEndpoint(child, profile, output) {
   for (let retry = 0; retry < 120; retry++) {
@@ -48,6 +49,8 @@ async function verify() {
     const page = context.pages()[0] ?? await context.waitForEvent("page");
     assert.ok(await page.evaluate(() => /Windows NT.*Win64.*x64/.test(navigator.userAgent)));
     await page.locator("#chooseCase001").waitFor();
+    await page.getByLabel("담당 의료진 성명").fill("Windows 검수");
+    await page.getByRole("button",{name:"의료진 등록"}).click();
     const local = await page.evaluate(async () => {
       const catalog = await UGCatalog.load();
       const gameEntries = catalog.packages.flatMap(pack => pack.cases).filter(entry => /^case-\d{3}$/.test(entry.id));
@@ -98,6 +101,7 @@ async function verify() {
         };
       });
       await page.evaluate("(" + clickLegacy.toString() + ') (1,["tT-02","|","|","|","|"])');
+      await signReport(page);
       const dialog = page.getByRole("dialog", { name: "신규 환자 배정 알림" });
       assert.match(await dialog.textContent(), /CASE 002/);
       const saved = await page.evaluate(() => UGProgress.readPersisted().cases["case-001"]);
@@ -124,6 +128,7 @@ async function verify() {
       await page.locator("#guess").selectOption("dka");
       await page.locator("#plan").selectOption("continue");
       await page.locator("#submit").click();
+      await signReport(page);
       await record.getByText("보류", { exact: true }).waitFor();
       assert.match(await page.locator("#endingTitle").textContent(), /멈추지 못한 산증/);
       assert.equal(await page.evaluate(() => UGProgress.readPersisted().cases["case-007"].lastEnding), "D-untreated");
@@ -132,7 +137,7 @@ async function verify() {
       await nextCase.waitFor();
       assert.equal(await nextCase.isDisabled(), true);
     }
-    console.log("Native Windows x64 Misdiagnosed.exe launched and read " + local.count + " bundled routes.");
+    console.log("Native Windows x64 UNDIAGNOSED.exe launched and read " + local.count + " bundled routes.");
   } finally {
     try { await browser?.close(); }
     finally {

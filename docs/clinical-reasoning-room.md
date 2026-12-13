@@ -57,4 +57,4 @@ npm ci
 npm run package:win
 ```
 
-웹은 결과 폴더를 HTTP 서버로 열고, Windows는 전체 출력 폴더를 보존한 상태에서 `Misdiagnosed.exe`를 실행한다. 캐시 대신 검증한 공식 Electron ZIP을 로컬에서 지정할 수 있다. Windows x64에는 `MISDIAGNOSED_ELECTRON_ZIP_DIR`에 `electron-v45.6.2-win32-x64.zip`이 들어 있는 디렉터리를 지정한다.
+웹은 결과 폴더를 HTTP 서버로 열고, Windows는 전체 출력 폴더를 보존한 상태에서 `UNDIAGNOSED.exe`를 실행한다. 캐시 대신 검증한 공식 Electron ZIP을 로컬에서 지정할 수 있다. Windows x64에는 `MISDIAGNOSED_ELECTRON_ZIP_DIR`에 `electron-v45.6.2-win32-x64.zip`이 들어 있는 디렉터리를 지정한다.

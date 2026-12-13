@@ -19,6 +19,7 @@ async function states(page, n) {
 function probe(click, seed, n, witnesses) {
   return Object.fromEntries(Object.entries(witnesses).map(([name, route]) => {
     localStorage.clear();
+    UGProgress.settings({clinician:"QA"});
     UGReports.close();
     document.getElementById("reset").click();
     seed(n);

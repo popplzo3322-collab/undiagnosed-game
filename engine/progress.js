@@ -88,6 +88,11 @@
         entry.plays++;
         if (result.clear) entry.clears++;
         entry.lastEnding = result.ending;
+        if (result.diagnostic) {
+          entry.diagnosticReports = [...(Array.isArray(entry.diagnosticReports) ? entry.diagnosticReports : []), result.diagnostic];
+          delete entry.pendingDiagnostic;
+        } else if (result.pendingDiagnostic) entry.pendingDiagnostic = result.pendingDiagnostic;
+        else delete entry.pendingDiagnostic;
         const rank = ["F", "C", "B", "A", "S"];
         if (rank.includes(result.assessment?.grade)) {
           const assessment = { grade: result.assessment.grade, ending: result.ending, apSpent: result.apSpent };
@@ -107,8 +112,37 @@
       });
     }
 
+    function attachDiagnostic(caseId, completion, report) {
+      return update(data => {
+        const entry = data.cases[caseId];
+        if (!entry || entry.plays !== completion) return false;
+        const reports = Array.isArray(entry.diagnosticReports) ? entry.diagnosticReports : [];
+        if (reports.some(item => item.completion === completion)) return false;
+        entry.diagnosticReports = [...reports, report];
+        delete entry.pendingDiagnostic;
+      });
+    }
+
+    function savePosthoc(caseId, completion, draft) {
+      return update(data => {
+        const entry = data.cases[caseId];
+        if (!entry || entry.plays !== completion || entry.pendingDiagnostic?.completion !== completion) return false;
+        entry.pendingDiagnostic = { ...entry.pendingDiagnostic, draft };
+      });
+    }
+
     function settings(patch) {
       return update(data => {
+        if (typeof patch.clinician === "string") {
+          const name = patch.clinician.normalize("NFC").trim().replace(/[\u0000-\u001f\u007f]/g, "");
+          if (name && [...name].length <= 40) data.settings.clinician = name;
+        }
+        if (["season-1","season-2"].includes(patch.reference?.season) && typeof patch.reference.page === "string" &&
+            Array.isArray(patch.reference.bookmarks)) {
+          const { season, page, bookmarks } = patch.reference;
+          data.settings.reference = { ...data.settings.reference, [season]: { page: page.slice(0,80),
+            bookmarks: [...new Set(bookmarks.filter(id => typeof id === "string" && id.length <= 80))].slice(0,150) } };
+        }
         if (typeof patch.language === "string" && /^[a-z]{2,3}(?:-[a-zA-Z0-9]+)*$/.test(patch.language)) data.settings.language = patch.language;
         if (typeof patch.sfxEnabled === "boolean") data.settings.sfxEnabled = patch.sfxEnabled;
         for (const key of ["bgmVolume", "sfxVolume"]) {
@@ -142,7 +176,7 @@
       read: () => structuredClone(read()),
       readPersisted: () => structuredClone(read(false)),
       isTemporary: () => Boolean(fallback),
-      complete, unlockAchievement, settings, saveRun, backupRun
+      complete, attachDiagnostic, savePosthoc, unlockAchievement, settings, saveRun, backupRun
     };
   }
 

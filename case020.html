@@ -79,6 +79,7 @@ body.case-intro-open{overflow:hidden}
 
 .ug-shell .speaker-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}.ug-shell .speaker-tabs button{min-height:44px;flex:1;border:1px solid #44667e;background:#1b3042;color:#dff1fc;border-radius:8px;padding:8px}.ug-shell .speaker-tabs button.active{background:#315c72;border-color:#86d5e6}.ug-shell .speaker-tabs button:disabled{opacity:.45} #achievement{margin:16px 0;padding:16px;border:1px solid #b99a50;background:#2a2921;border-radius:12px;color:#ffe5a3;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere} .ug-shell #status.critical{color:#ff9292}.ug-shell #status.stable{color:#83d9b0}.case20-en{letter-spacing:.04em;color:#a6cdd8}.case20-organs{display:grid;gap:9px;margin:14px 0}.case20-organ{padding:9px 10px;background:#152535;border-radius:9px}.case20-organ>div:first-child{display:flex;justify-content:space-between;gap:6px;font-size:12px}.case20-organ small{display:block;font-size:11px;color:#bdcbd5;margin:5px 0}.case20-track{height:7px;background:#304253;border-radius:6px;overflow:hidden}.case20-track i{display:block;height:100%;border-radius:6px}.case20-credits{text-align:center;margin:30px auto 16px;background:#0d1715;padding:30px 16px;border-radius:12px;max-width:570px}.case20-credits img{display:block;margin:18px auto 12px;max-width:100%;height:auto}.case20-credits small{display:block;color:#9eb3a5}.case20-credits p:first-child{font-weight:bold;letter-spacing:.17em;font-size:20px}.case20-credits h3{font-size:14px;letter-spacing:.08em}.case20-record{white-space:pre-wrap;line-height:1.85}.case20-credits.reveal{animation:case20-reveal 2.2s ease-out both}@keyframes case20-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.case20-credits.reveal{animation:none}}</style>
 <link rel="stylesheet" href="./engine/reasoning-room.css">
+<link rel="stylesheet" href="./engine/v1.css">
 </head>
 <body>
 <section class="cover" id="intro" aria-label="CASE 020 프롤로그"><div class="cover-inner"><small class="cover-kicker">UNDIAGNOSED · SEASON II FINALE / CASE 020</small><h1>너(와)의 첫 기억</h1><p class="case20-en">(Y)our First Memory</p>
@@ -141,11 +142,11 @@ body.case-intro-open{overflow:hidden}
 </div>
 <script src="./case-reference-season2.js"></script>
 <script src="./report-ui.js?v=6"></script>
-<script src="./game-sfx.js?v=5"></script>
+<script src="./game-sfx.js?v=6"></script>
 <script src="./engine/core.js?v=2"></script>
-<script src="./engine/progress.js?v=4"></script>
+<script src="./engine/progress.js?v=5"></script>
 <script src="./engine/ui.js"></script>
-<script src="./engine/localization.js?v=5"></script>
+<script src="./engine/localization.js?v=7"></script>
 <script src="./engine/audio.js?v=3"></script>
 <script src="./engine/settings-ui.js"></script>
 <script src="./engine/run.js?v=2"></script>
@@ -154,9 +155,18 @@ body.case-intro-open{overflow:hidden}
 <script src="./engine/reasoning-board.js"></script>
 <script src="./engine/reasoning-data.js"></script>
 <script src="./engine/clinical-review.js"></script>
-<script src="./engine/reasoning-room.js"></script>
+<script src="./engine/reasoning-room.js?v=3"></script>
 <script src="./engine/clinical-review-full.js"></script>
-<script src="./engine/legacy-player.js?v=5"></script>
+<script src="./engine/brand.js"></script>
+<script src="./engine/v1-locales.js"></script>
+<script src="./engine/diagnostic-model.js"></script>
+<script src="./engine/clinician.js"></script>
+<script src="./engine/reference-book.js"></script>
+<script src="./engine/diagnostic-ui.js"></script>
+<script src="./cases/diagnosis-trial.js"></script>
+<script src="./cases/diagnosis-season1.js"></script>
+<script src="./cases/diagnosis-full.js"></script>
+<script src="./engine/legacy-player.js?v=6"></script>
 <script src="./cases/case020-data.js"></script>
 <script src="./cases/case020.js?v=room1"></script>
 </body>

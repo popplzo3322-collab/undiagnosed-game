@@ -39,7 +39,7 @@
     let notify = () => {};
     let achievements = () => [];
     const hasRoom = /^case-0(0[1-9]|1\d|20)$/.test(id) && Boolean(root.UGReasoningRoom);
-    let clinicalState, board, trace, room, finalReview;
+    let clinicalState, board, trace, room, finalReview, diagnostic, openBook, draftButton, openPosthoc;
 
     function refreshBoard() {
       root.UGReasoningData.refresh(clinicalState, board, id);
@@ -70,18 +70,36 @@
           if (decisions.length) recordAction({ id: "final-submit", label: "최종 소견 제출 · " + decisions.join(" / ") });
           try {
             assessment = root.UGClinicalReview.assessCase(id, clinicalState, result, trace, refreshBoard(), flow.verdict(result.ending, before));
+            if (diagnostic && root.UGClinician.name()) assessment.clinician = root.UGClinician.name();
           } catch (error) {
             console.error("Clinical assessment could not be generated", error);
           }
           board.ended = true;
           room.complete();
         }
-        const completed = run.complete(assessment ? { ...result, assessment } : result, flow.grant(result.ending));
+        const completion = (UGProgress.read().cases[id]?.plays ?? 0) + 1;
+        const report = diagnostic?.consume();
+        const authored = report && { ...report, completion };
+        const pending = diagnostic && !authored ? {completion, evidence:diagnostic.snapshotEvidence(), draft:diagnostic.checkpoint().draft} : null;
+        const completed = run.complete({ ...result, ...(assessment && { assessment }),
+          ...(authored && { diagnostic:authored }), ...(pending && { pendingDiagnostic:pending }) }, flow.grant(result.ending));
+        if (draftButton) draftButton.hidden = true;
         if (assessment) {
           const currentBoard = board;
           queueMicrotask(() => {
             if (board !== currentBoard || !get("ending")) return;
             finalReview = root.UGClinicalReview.render(get("ending"), assessment, () => room.open(true));
+            if (diagnostic) {
+              const tr = UGLocale.translator(UGProgress.read().settings.language);
+              if (authored) root.UGDiagnosticUI.append(finalReview, authored, tr, {signature:true});
+              else if (completed) {
+                const late = UGUI.button(tr("diagnosticPosthoc"), () => openPosthoc(entry => {
+                  late.remove();
+                  root.UGDiagnosticUI.append(finalReview, entry, tr, {signature:true});
+                }), {className:"ug-btn"});
+                finalReview.append(late);
+              }
+            }
           });
         }
         const after = UGProgress.read();
@@ -103,7 +121,7 @@
       const intro = get(id === "case-001" ? "introScreen" : "intro");
       const open = start.onclick;
       const originalLabel = start.textContent;
-      const translate = UGLocale.translator("ko");
+      const translate = UGLocale.translator(UGProgress.read().settings.language);
       const resume = UGUI.button(translate("resumeRun"), () => resumeFrom(inspect()), { className: start.className });
       resume.id = "resumeRun";
       start.before(resume);
@@ -117,13 +135,62 @@
       main.querySelector(".ug-header").after(liveNotice);
       if (hasRoom) {
         room = root.UGReasoningRoom.mount({ main, id,
-          getBoard: () => active || board.ended ? refreshBoard() : null, update: flush, openReport: openReasoningReport });
+          getBoard: () => active || board.ended ? refreshBoard() : null, update: flush, openReport: openReasoningReport,
+          openBook: () => openBook?.(), bookLabel:translate("bookTitle"), clinician: () => root.UGClinician?.name() });
         root.addEventListener("ug-report-opened", ({ detail: report }) => {
           if (active && (report.sample === "의무기록 / 환자 제공 기록" || report.title === "가족 식사 기록")) {
             root.UGReasoningData.rememberRecord(board, report, clinicalState.turn);
           }
         });
       }
+      const criteria = root.UGDiagnosticData?.cases[id];
+      let pendingButton;
+      if (hasRoom && criteria && root.UGDiagnosticUI) {
+        const nav = main.querySelector(".ug-nav");
+        root.UGClinician.mount(nav);
+        openBook = root.UGReferenceBook.create(Number(id.slice(-3)) <= 10 ? "season-1" : "season-2", root.caseReference, translate);
+        const bookPanel = main.querySelector(".ug-book");
+        if (bookPanel) bookPanel.hidden = true;
+        nav.append(UGUI.button(translate("bookTitle"), openBook, {className:"ug-btn"}));
+        diagnostic = root.UGDiagnosticUI.mount({ id, criteria, getEvidence:() => refreshBoard().acquired,
+          change:flush, getPatient:() => main.querySelector("#patientQuote, #speech, #vitals, .ug-patient h2")?.textContent.trim().slice(0,180),
+          openReference:openBook, openRoom:() => room.open(), tr:translate });
+        draftButton = UGUI.button(translate("diagnosticOpen"), () => { if (active) diagnostic.openDraft(); }, {className:"ug-btn"});
+        nav.append(draftButton);
+        openPosthoc = callback => {
+          const snapshot = UGProgress.read().cases[id]?.pendingDiagnostic;
+          if (!snapshot) return;
+          if (!root.UGClinician.name() && !UGProgress.read().readOnly) {
+            root.UGClinician.ensure(() => openPosthoc(callback));
+            return;
+          }
+          diagnostic.posthoc(snapshot, value => {
+            const entry = { ...value, completion:snapshot.completion };
+            if (!UGProgress.attachDiagnostic(id,snapshot.completion,entry)) { notify(); return; }
+            pendingButton.hidden = true;
+            callback?.(entry);
+          }, draft => UGProgress.savePosthoc(id,snapshot.completion,draft));
+        };
+        pendingButton = UGUI.button(translate("diagnosticPosthoc"), () => openPosthoc(entry => {
+          const presentation = document.createElement("div");
+          root.UGDiagnosticUI.append(presentation,entry,translate,{signature:true}).open = true;
+          pendingButton.after(presentation);
+        }), {className:start.className});
+        pendingButton.dataset.posthoc = "";
+        resume.before(pendingButton);
+        const submit = get("submit");
+        if (submit?.onclick) {
+          const original = submit.onclick;
+          submit.title = translate("diagnosticReport");
+          submit.onclick = event => {
+            if (!active || !run.isCurrent()) return;
+            const selections = [...document.querySelectorAll("#ending select")].filter(field => field.getClientRects().length);
+            if (selections.some(field => !field.value)) { original.call(submit,event); return; }
+            if (!diagnostic.gate("submit", () => original.call(submit))) original.call(submit,event);
+          };
+        }
+      }
+
       const accessNotice = notice.cloneNode();
       accessNotice.hidden = true;
       notice.after(accessNotice);
@@ -138,6 +205,7 @@
         start.disabled = !allowed;
         main.inert = !allowed;
         resume.hidden = !allowed || inspected.status !== "ready";
+        if (pendingButton) pendingButton.hidden = !allowed || !UGProgress.read().cases[id]?.pendingDiagnostic;
         accessNotice.hidden = allowed || accessReady === undefined;
         accessNotice.textContent = translate(accessReady ? "casePrerequisite" : "loadError");
         start.textContent = inspected.status === "empty" ? originalLabel : translate("newRun");
@@ -149,10 +217,15 @@
         const game = session.checkpoint();
         return game && { game, view: getView(), form: captureForm(),
           report: room?.active() ? null : UGReports.checkpoint(),
-          ...(hasRoom && { reasoning: root.UGReasoningData.save(refreshBoard()), assessmentTrace: trace }) };
+          ...(hasRoom && { reasoning: root.UGReasoningData.save(refreshBoard()), assessmentTrace: trace }),
+          ...(diagnostic && { diagnostic:diagnostic.checkpoint() }) };
       };
 
       start.onclick = function (event) {
+        if (diagnostic && !root.UGClinician.name() && !UGProgress.read().readOnly) {
+          root.UGClinician.ensure(() => start.click());
+          return;
+        }
         if (!flow.canEnter(UGProgress.readPersisted())) { refresh(); return; }
         const previous = inspect();
         if (!UGRuns.allowNew(previous.status, translate)) return;
@@ -164,6 +237,10 @@
       };
 
       function resumeFrom(inspected) {
+        if (diagnostic && !root.UGClinician.name() && !UGProgress.read().readOnly) {
+          root.UGClinician.ensure(() => resumeFrom(inspect()));
+          return;
+        }
         if (!flow.canEnter(UGProgress.readPersisted())) { refresh(); return; }
         if (inspected.status !== "ready") { refresh(inspected); return; }
         const data = inspected.data;
@@ -183,6 +260,7 @@
           trace = newTrace(data.assessmentTrace, false);
           refreshBoard();
         }
+        diagnostic?.hydrate(data.diagnostic);
         useState(state);
         setView(data.view);
         render();
@@ -193,6 +271,10 @@
         if (data.report) UGReports.restore(data.report);
         restoreExtra?.(data.view);
         UGRuns.showNotice(liveNotice, inspected, translate);
+        if (diagnostic && data.diagnostic?.pending) {
+          const target = data.diagnostic.pending === "submit" ? get("submit") : get("next") ?? get("endTurn");
+          queueMicrotask(() => { if (active && run.isCurrent()) target?.click(); });
+        }
       }
 
       // The action handler and its synchronous rendering finish before the checkpoint.
@@ -243,6 +325,11 @@
         if (!clinicalState?.ended) recordAction({ id: "actions-closed", label: "진료 행동 종료" });
         return session.endActions();
       },
+      gateDiagnosis(kind, callback) {
+        if (!active || !diagnostic) return false;
+        if (!run.isCurrent()) { notify(); return true; }
+        return diagnostic.gate(kind, callback);
+      },
       recordAction,
       recordEvidence(title, text, kind = "문진") {
         if (!hasRoom || !active) return;
@@ -251,6 +338,8 @@
       },
       reset(initial) {
         flow.clear();
+        diagnostic?.reset();
+        if (draftButton) draftButton.hidden = false;
         root.UGAudio?.stopMusic();
         if (hasRoom) {
           room?.reset();

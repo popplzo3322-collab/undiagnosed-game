@@ -87,10 +87,11 @@ const api=(function createReviewAPI(){
     const doc=container.ownerDocument;
     const section=doc.createElement("section");
     section.className="ug-card ug-card-wide cr-review";
-    section.setAttribute("aria-label","최종 진료 결과보고서");
+    section.setAttribute("aria-label","최종 진료 평가보고서");
 
     const add=(parent,tag,value)=>{const el=doc.createElement(tag);el.textContent=value;parent.append(el);return el;};
-    add(section,"h2","최종 진료 결과보고서");
+    add(section,"h2","최종 진료 평가보고서");
+    if(report.clinician)add(section,"p","담당 의료진 · "+report.clinician);
     add(section,"p",`진료 평가 ${report.grade??"미평가"} · 환자 예후: ${report.outcome}`);
     if(report.route)add(section,"p",`진료 방식: ${report.route}`);
     add(section,"p",`사용 AP ${report.metrics.apSpent} · 검사 의뢰 ${report.metrics.testsOrdered}건 · ${report.metrics.turnsPlayed}턴`);

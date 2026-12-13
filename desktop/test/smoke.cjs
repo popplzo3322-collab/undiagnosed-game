@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { _electron } = require("playwright");
 const { clickLegacy } = require("../../tests/legacy-controls.cjs");
+const { signReport } = require("../../tests/v1-playwright.cjs");
 const { minimums } = require("../../tests/logic-fixtures.cjs");
 const { currentRows } = require("../../tests/season1-endings.cjs");
 
@@ -27,7 +28,10 @@ async function getPage(app, errors) {
 
 async function play(page, n, route) {
   const tokens = route.split(/\s+/).filter(Boolean);
-  await page.evaluate("(" + clickLegacy.toString() + ")(" + JSON.stringify(n) + "," + JSON.stringify(tokens) + ")");
+  for (const token of tokens) {
+    await page.evaluate("(" + clickLegacy.toString() + ")(" + JSON.stringify(n) + "," + JSON.stringify([token]) + ")");
+    if (await page.locator(".ug-diagnostic-dialog[open]").count()) await signReport(page);
+  }
 }
 
 async function submit(page, answers = {}) {
@@ -38,6 +42,7 @@ async function submit(page, answers = {}) {
     await field.selectOption(answers[id] ?? await field.locator("option").nth(1).getAttribute("value"));
   }
   await button.click();
+  if (await page.locator(".ug-diagnostic-dialog[open]").count()) await signReport(page);
 }
 
 function runDesktop(profile) {
@@ -65,7 +70,7 @@ async function checkRoutes(page) {
       const result = await page.evaluate(id => UGProgress.read().cases[id], id);
       assert.equal(result.lastEnding, row.ending, id);
       assert.ok(["A","B","C","F","S"].includes(result.lastAssessment?.grade), id + " report saved");
-      await page.getByRole("region", {name:"최종 진료 결과보고서"}).waitFor();
+      await page.getByRole("region", {name:"최종 진료 평가보고서"}).waitFor();
       if (n === 1 && row === minimums[n]) {
         await page.getByRole("dialog", { name: "신규 환자 배정 알림" }).waitFor();
         assert.deepEqual(result.unlockedCases, ["case-002"]);
@@ -103,6 +108,11 @@ async function smoke(profile) {
         cases: catalog.packages.flatMap(pack => pack.cases).filter(item => /^case-\d{3}$/.test(item.id)).length
       };
     });
+    const profileDialog = page.locator(".ug-clinician[open]");
+    if (await profileDialog.count()) {
+      await profileDialog.getByLabel("담당 의료진 성명").fill("서연 QA");
+      await profileDialog.getByRole("button", {name:"의료진 등록"}).click();
+    }
     assert.deepEqual(startup, { origin: "misdiagnosed://game", hasProcess: false, logo: true, cases: 20 });
     await page.evaluate(() => UGProgress.settings({ bgmVolume: 0.27, sfxVolume: 0.63 }));
     await page.locator("#chooseCase001").click();
@@ -123,6 +133,7 @@ async function smoke(profile) {
     page = await getPage(app, errors);
     await page.locator("#chooseCase001").click();
     await page.locator("#resumeRun").click();
+    assert.equal(await page.evaluate(() => UGProgress.read().settings.clinician), "서연 QA");
     assert.equal(await page.locator("#apNo").textContent(), "2 AP");
     assert.deepEqual(await page.evaluate(() => [g.testCount, g.reportList.length,
       UGProgress.read().settings.bgmVolume, UGProgress.read().settings.sfxVolume]), [1, 1, 0.27, 0.63]);
