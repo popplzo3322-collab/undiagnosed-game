@@ -1,0 +1,27 @@
+# Clinical Judgment Update — pilot and rollout
+## Intent
+Stop expanding the case count until the existing twenty cases reward reasoning, strategy, and improvement. Preserve authored outcomes, artwork, AP, unlocks, achievements and saves. This is a game assessment, not a clinical competency measure.
+
+## CASE 001 pilot
+The existing best ending requires source control and the designated antimicrobial by turn 2, allergy history, CBC, and CRP or organ function assessment. Two candidate routes under the existing four-AP budget:
+| Turn | Evidence first | Treatment first |
+| --- | --- | --- |
+| 1 | H-03 (1), I-03 (2), optional H-01 (1) | H-03 (1), T-02 (2), optional H-01 (1) |
+| 2 | T-02 (2), T-08 (2) | I-03 (2), T-08 (2) |
+| 3 | LAB-01 (2), LAB-02 (2) | LAB-01 (2), LAB-02 (2) |
+| 4 | Complete | Complete |
+
+Both routes appear to meet the authored A predicates. These are internal game routes, not treatment recommendations. Browser replay must confirm action visibility, state changes and ending. Do not expose this table to players before completion.
+
+Every CASE 001 ending shows the final clinical review after the story and before replay. Report includes outcome, grade, actual action order, timing of interventions, goals, recorded AP and tests, improvement notes, and expandable timeline. The original engine remains the source of truth for outcomes and achievements. S/A/B/C/F are provisional mapping: A -> S, A2 -> A, C -> B, B -> C, death -> F. The fictional severe medication reaction caps a surviving review at B; recovery is still recognized. AP is descriptive, not a reward for skipping necessary care. The Case 001 flow lacks an explicit diagnosis submission, so no diagnosis-accuracy score is invented. Save the latest report and highest grade (keep the prior best on ties). Old incomplete traces are marked incomplete; do not invent historical action timing.
+
+## Required rollout: CASE 002–020 and JSON engine
+1. Define stable action IDs and structured completed-action events for each case; distinguish order, result receipt, and treatment response. Persist trace in checkpoint; validate old saves and replay without double counting.
+2. Audit each case's actual rules, clinically justified alternatives, and safety-critical prerequisites. Use route witnesses to test at least two meaningful successful routes where supported; document cases with medically constrained routes instead of inventing alternatives. Do not alter endings, AP, or treatment gates without a separately reviewed case-specific change.
+3. Introduce a per-case assessment policy (diagnosis if submitted; evidence obtained before decision; timely treatment; safety; resource efficiency only after necessary actions; patient outcome). No numerical clinical-competency claim. No single global AP threshold. No guesswork about unobserved patient state.
+4. Mandatory report on every final ending, including early death or emergency ending. Story first; report separate, then replay/navigation. Show actual successes, concrete improvement points and timeline. For cases with submitted diagnosis, compare to authored diagnosis; for cases without, report evidence rather than presumed accuracy. Do not leak undiscovered branches or new cases.
+5. Store latest and best per case; show grades in case selection/progress page. Keep original ending IDs and achievement semantics. Add optional post-clear special goals that never require unsafe actions. Add profile tendencies only after enough observed cases; do not label unmeasured attributes.
+6. Verify deterministic grading, all existing ending routes and unlocks, data migration, no duplicate completion, stale tabs, reset, keyboard and mobile viewport, and existing localization. Add end-to-end tests for each case, plus non-medical player playtesting. Do not publish to production until checked.
+
+## Pilot verification status
+Pure evaluator logic exercised for two orders, adverse-event cap, death and legacy trace behavior. Automated regression test file is supplied but full Node/browser suite and actual route replays still need execution in the repository checkout. The prototype deliberately does not re-author the cases or claim game-wide rollout.
