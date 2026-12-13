@@ -31,3 +31,6 @@ CASE 001 displays only actual acquired history, investigation and record events.
 
 ### Player-authored sticky notes
 The + 새 메모 control creates a free-text note card. Any memo may connect to an acquired clue or another memo; editing preserves its ID and links; deletion removes only incident edges. Notes and their sequence counter are checkpointed. All surviving notes, including unlinked ones, appear verbatim in the final report as player text, not diagnostic conclusions. No AP cost or score effect. Limits are provisional: 40 notes per session, 500 characters each. No free drag positioning in this pilot. Node and browser tests still require execution.
+
+### Connector readability
+Connectors now use orthogonal obstacle-avoiding paths through card gutters rather than center-to-center lines. Matching connection numbers appear on both cards and the connection list. Selecting a card's connection control or one list entry dims unrelated cards and lines; reset focus with 전체 연결 보기. Routes may share a corridor or cross other lines on dense boards, so focus and numbered endpoints disambiguate them. No graph or scoring changes. Pure routing checks passed for 181 pairs across three synthetic layouts (two and three columns); browser/mobile rendering remains unverified.
