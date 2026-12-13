@@ -62,6 +62,51 @@ const api=(function boardAPI(){
     const map=new Map(nodes(state).map(c=>[c.id,c]));
     return links(state).map(([a,b])=>({a:map.get(a).note?"[메모] "+map.get(a).title:map.get(a).title,b:map.get(b).note?"[메모] "+map.get(b).title:map.get(b).title,aTurn:map.get(a).turn,bTurn:map.get(b).turn}));
   }
+  const routePath=(function routing(){
+  // Axis-aligned visibility grid. Card boxes are obstacles, including a small clearance.
+  function route(rects,from,to,bounds,clearance=5){
+    const a=rects[from],b=rects[to];if(!a||!b||from===to)return null;
+    const obstacles=Object.values(rects).map(r=>({l:r.l-clearance,r:r.r+clearance,t:r.t-clearance,b:r.b+clearance}));
+    const ports=r=>[
+      [{x:r.l,y:(r.t+r.b)/2},{x:r.l-clearance,y:(r.t+r.b)/2}],
+      [{x:r.r,y:(r.t+r.b)/2},{x:r.r+clearance,y:(r.t+r.b)/2}],
+      [{x:(r.l+r.r)/2,y:r.t},{x:(r.l+r.r)/2,y:r.t-clearance}],
+      [{x:(r.l+r.r)/2,y:r.b},{x:(r.l+r.r)/2,y:r.b+clearance}]
+    ];
+    const ap=ports(a),bp=ports(b);
+    const xs=[...new Set([bounds.l,bounds.r,...obstacles.flatMap(o=>[o.l,o.r]),...ap.concat(bp).map(p=>p[1].x)])].filter(x=>x>=bounds.l&&x<=bounds.r).sort((x,y)=>x-y);
+    const ys=[...new Set([bounds.t,bounds.b,...obstacles.flatMap(o=>[o.t,o.b]),...ap.concat(bp).map(p=>p[1].y)])].filter(y=>y>=bounds.t&&y<=bounds.b).sort((x,y)=>x-y);
+    const inside=p=>obstacles.some(o=>p.x>o.l&&p.x<o.r&&p.y>o.t&&p.y<o.b);
+    const clear=(p,q)=>!obstacles.some(o=>p.x===q.x?p.x>o.l&&p.x<o.r&&Math.max(p.y,q.y)>o.t&&Math.min(p.y,q.y)<o.b:p.y>o.t&&p.y<o.b&&Math.max(p.x,q.x)>o.l&&Math.min(p.x,q.x)<o.r);
+    const nx=xs.length,ny=ys.length,point=i=>({x:xs[i%nx],y:ys[Math.floor(i/nx)]}),index=p=>{const x=xs.indexOf(p.x),y=ys.indexOf(p.y);return x<0||y<0?-1:y*nx+x;};
+    const free=Array.from({length:nx*ny},(_,i)=>!inside(point(i)));
+    const target=new Map(bp.map(p=>[index(p[1]),p[0]]).filter(([i])=>i>=0&&free[i]));
+    const costs=new Map(),prev=new Map(),start=new Map(),queue=[];
+    function push(i,dir,cost,parent,origin){
+      const k=i*3+dir;if(cost>=(costs.get(k)??Infinity))return;
+      costs.set(k,cost);prev.set(k,parent);start.set(k,origin);queue.push({k,i,dir,cost});
+    }
+    for(const p of ap){const i=index(p[1]);if(i>=0&&free[i])push(i,0,0,null,p[0]);}
+    while(queue.length){
+      // The board has only a few columns; the simple priority queue keeps the solver small.
+      queue.sort((x,y)=>y.cost-x.cost);const cur=queue.pop();if(cur.cost!==costs.get(cur.k))continue;
+      if(target.has(cur.i)){
+        const path=[target.get(cur.i)];let k=cur.k;
+        while(k!==null){path.push(point(Math.floor(k/3)));k=prev.get(k);}
+        path.push(start.get(cur.k));path.reverse();
+        return path.filter((p,i)=>i===0||p.x!==path[i-1].x||p.y!==path[i-1].y).filter((p,i,arr)=>i===0||i===arr.length-1||!((arr[i-1].x===p.x&&p.x===arr[i+1].x)||(arr[i-1].y===p.y&&p.y===arr[i+1].y)));
+      }
+      const x=cur.i%nx,y=Math.floor(cur.i/nx),p=point(cur.i);
+      for(const [dx,dy,dir] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]){
+        if(x+dx<0||x+dx>=nx||y+dy<0||y+dy>=ny)continue;
+        const i=(y+dy)*nx+x+dx;if(!free[i])continue;const q=point(i);if(!clear(p,q))continue;
+        push(i,dir,cur.cost+Math.abs(p.x-q.x)+Math.abs(p.y-q.y)+(cur.dir&&cur.dir!==dir?12:0),cur.k,start.get(cur.k));
+      }
+    }
+    return null;
+  }
+  return route;
+})();
   function mount(host,getState,onChange){
     const doc=host.ownerDocument;
     const make=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -72,7 +117,8 @@ const api=(function boardAPI(){
     const toolbar=make("div",undefined,"ug-reasoning-toolbar"),status=make("span"),cancel=button("선택 취소",()=>{selected=null;draw();});
     status.setAttribute("role","status");
     const newMemo=button("+ 새 메모",()=>openEditor(null),"ug-reasoning-new");
-    toolbar.append(status,newMemo,cancel);panel.append(toolbar);
+    const showAll=button("전체 연결 보기",()=>{highlight=null;draw();});
+    toolbar.append(status,newMemo,cancel,showAll);panel.append(toolbar);
     const editor=make("div",undefined,"ug-reasoning-editor");editor.hidden=true;
     const editorLabel=make("label","새 메모 · 가설, 의문점, 추론을 자유롭게 작성하세요.");
     const editorText=make("textarea");editorText.rows=4;editorText.maxLength=MAX_TEXT;editorText.placeholder="예: 식사 이력과 영상 소견이 관련 있을까?";
@@ -103,25 +149,35 @@ const api=(function boardAPI(){
     surface.append(svg,grid);panel.append(surface);
     const info=make("div",undefined,"ug-reasoning-info");panel.append(info);
     const edgeList=make("ul",undefined,"ug-reasoning-list");panel.append(edgeList);host.append(panel);
-    let selected=null,focused=null,lastState=null,cards=new Map();
+    let selected=null,focused=null,highlight=null,lastState=null,cards=new Map();
     function drawLines(){
       svg.replaceChildren();
       const state=getState();if(!state||!panel.open)return;
-      const rect=surface.getBoundingClientRect();
-      svg.setAttribute("viewBox",`0 0 ${Math.max(1,rect.width)} ${Math.max(1,rect.height)}`);
-      for(const [a,b] of links(state)){
-        const x=cards.get(a)?.getBoundingClientRect(),y=cards.get(b)?.getBoundingClientRect();if(!x||!y)continue;
-        const line=doc.createElementNS(svg.namespaceURI,"line");
-        for(const [k,v] of Object.entries({x1:x.left+x.width/2-rect.left,y1:x.top+x.height/2-rect.top,x2:y.left+y.width/2-rect.left,y2:y.top+y.height/2-rect.top}))line.setAttribute(k,String(v));
-        svg.append(line);
+      const rect=surface.getBoundingClientRect();if(!rect.width||!rect.height)return;
+      svg.setAttribute("viewBox",`0 0 ${rect.width} ${rect.height}`);
+      const rects=Object.fromEntries([...cards].map(([id,card])=>{const r=card.getBoundingClientRect();return [id,{l:r.left-rect.left,r:r.right-rect.left,t:r.top-rect.top,b:r.bottom-rect.top}];}));
+      const entries=links(state).map((pair,i)=>({pair,i,active:!highlight||(highlight.type==="card"?pair.includes(highlight.id):pair.join(":")===highlight.id)}));
+      entries.sort((a,b)=>Number(a.active)-Number(b.active));
+      for(const {pair:[a,b],i,active} of entries){
+        const points=routePath(rects,a,b,{l:2,r:rect.width-2,t:2,b:rect.height-2});
+        if(!points)continue; // Never draw a misleading line through an obstacle.
+        const group=doc.createElementNS(svg.namespaceURI,"g");group.classList.add("ug-reasoning-edge");if(!active)group.classList.add("is-dim");
+        const path=doc.createElementNS(svg.namespaceURI,"polyline");
+        path.setAttribute("points",points.map(p=>p.x+","+p.y).join(" "));group.append(path);
+        for(const p of [points[0],points[points.length-1]]){
+          const dot=doc.createElementNS(svg.namespaceURI,"circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","3");group.append(dot);
+        }
+        svg.append(group);
       }
     }
     function draw(){
       const state=getState();if(!state)return;
-      if(lastState!==state){selected=null;focused=null;closeEditor();panel.open=false;lastState=state;}
+      if(lastState!==state){selected=null;focused=null;highlight=null;closeEditor();panel.open=false;lastState=state;}
       const items=nodes(state),edges=links(state),byId=new Map(items.map(c=>[c.id,c]));
       if(!byId.has(selected)||state.ended)selected=null;
       if(!byId.has(focused))focused=null;
+      if(highlight&&(highlight.type==="card"?!byId.has(highlight.id):!edges.some(e=>e.join(":")===highlight.id)))highlight=null;
+      showAll.disabled=!highlight;
       summary.textContent=`임상 추론 화이트보드 · 단서 ${clues(state).length}개 / 메모 ${notes(state).length}개 / 연결 ${edges.length}개`;
       newMemo.disabled=Boolean(state.ended)||notes(state).length>=MAX_NOTES;
       if(state.ended)closeEditor();
@@ -134,13 +190,17 @@ const api=(function boardAPI(){
         if(c.note)box.classList.add("is-memo");
         const select=button(c.note?`메모 · ${c.title}`:`${c.turn}턴 · ${c.title}`,()=>{
           focused=c.id;
-          if(!selected)selected=c.id;else if(selected===c.id)selected=null;else{toggle(state,selected,c.id);selected=null;onChange();}
+          if(!selected){selected=c.id;highlight={type:"card",id:c.id};}else if(selected===c.id){selected=null;}else{toggle(state,selected,c.id);selected=null;highlight={type:"card",id:c.id};onChange();}
           draw();cards.get(c.id)?.querySelector("button")?.focus({preventScroll:true});
         },"ug-reasoning-select");
         select.disabled=Boolean(state.ended);select.setAttribute("aria-pressed",String(selected===c.id));
         if(selected===c.id)box.classList.add("is-selected");
         const detail=button(c.note?"메모 읽기":"결과 읽기",()=>{focused=c.id;drawInfo(byId);},"ug-reasoning-read");
         box.append(select,detail);
+        const incident=edges.flatMap((e,i)=>e.includes(c.id)?[String(i+1).padStart(2,"0")]:[]);
+        const focusButton=button(incident.length?"연결 "+incident.join(" · ")+" 보기":"연결 없음",()=>{highlight={type:"card",id:c.id};draw();cards.get(c.id)?.querySelector(".ug-reasoning-focus")?.focus({preventScroll:true});},"ug-reasoning-focus");
+        focusButton.disabled=!incident.length;box.append(focusButton);
+        if(highlight){const related=highlight.type==="card"?(c.id===highlight.id||edges.some(e=>e.includes(c.id)&&e.includes(highlight.id))):highlight.id.split(":").includes(c.id);if(!related)box.classList.add("is-dim");else box.classList.add("is-related");}
         if(c.note&&!state.ended){
           const actions=make("div",undefined,"ug-reasoning-memo-actions");
           actions.append(button("수정",()=>openEditor(c.id)),button("삭제",()=>{
@@ -152,8 +212,10 @@ const api=(function boardAPI(){
         grid.append(box);
       }
       edgeList.replaceChildren();
-      for(const [a,b] of edges){
-        const li=make("li",`${byId.get(a).title} ↔ ${byId.get(b).title} `);
+      for(const [i,[a,b]] of edges.entries()){
+        const li=make("li");
+        const inspect=button(`${String(i+1).padStart(2,"0")} · ${byId.get(a).title} ↔ ${byId.get(b).title}`,()=>{highlight={type:"edge",id:[a,b].join(":")};draw();edgeList.children[i]?.querySelector("button")?.focus({preventScroll:true});},"ug-reasoning-edge-focus");
+        inspect.setAttribute("aria-pressed",String(highlight?.type==="edge"&&highlight.id===[a,b].join(":")));li.append(inspect);
         const remove=button("삭제",()=>{toggle(state,a,b);onChange();draw();});remove.disabled=Boolean(state.ended);li.append(remove);edgeList.append(li);
       }
       if(!edges.length)edgeList.append(make("li","아직 연결한 단서가 없습니다."));
@@ -167,7 +229,7 @@ const api=(function boardAPI(){
     if(typeof ResizeObserver!=="undefined")new ResizeObserver(drawLines).observe(surface);
     return {render:draw};
   }
-  return {clues,notes,nodes,addNote,editNote,deleteNote,links,toggle,snapshot,mount};
+  return {clues,notes,nodes,addNote,editNote,deleteNote,links,toggle,snapshot,mount,routePath};
 })();
 if(typeof module==="object"&&module.exports)module.exports=api;else root.UGReasoningBoard=api;
 })(globalThis);
