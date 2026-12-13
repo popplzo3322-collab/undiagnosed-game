@@ -38,6 +38,20 @@
       stat.textContent = value;
       metrics.append(label, stat);
     }
+    if (record?.bestAssessment) {
+      const label = document.createElement("dt");
+      const stat = document.createElement("dd");
+      label.textContent = language === "ko" ? "최고 진료 평가" : "Best clinical grade";
+      stat.textContent = record.bestAssessment.grade;
+      metrics.append(label, stat);
+    }
+    if (record?.lastAssessment) {
+      const label = document.createElement("dt");
+      const stat = document.createElement("dd");
+      label.textContent = language === "ko" ? "최근 진료 평가" : "Latest clinical grade";
+      stat.textContent = record.lastAssessment.grade;
+      metrics.append(label, stat);
+    }
     details.append(title, metrics);
     if (entry) {
       const link = document.createElement("a");
