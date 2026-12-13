@@ -13,9 +13,10 @@
 @keyframes cr-depart { from { opacity: 1; } to { opacity: 0; } }
 .cr-room-decor {
   position: absolute; inset: 0; z-index: -1; overflow: hidden;
-  background: var(--reasoning-room-art) center/cover no-repeat, radial-gradient(ellipse at 10% 22%, #ad854e62, transparent 46%),
+  background: radial-gradient(ellipse at 10% 22%, #ad854e62, transparent 46%),
     repeating-linear-gradient(0deg,#27322c 0 2px,#2c3831 2px 35px,#313a34 35px 36px);
 }
+.cr-room-decor::after { content: ""; position: absolute; inset: 0; background: var(--reasoning-room-art) center/cover no-repeat; }
 .cr-prop { position: absolute; display: block; }
 .cr-window {
   left: -4%; top: 9%; width: 32%; height: 39%; border: 10px solid #2c2921;
