@@ -207,7 +207,7 @@ const api=(function boardAPI(){
         const state=getState();if(state.ended||drag||e.button!==0)return;
         e.preventDefault();const p=canvasLayout.positions[id];if(!p)return;
         drag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,sx:viewport.scrollLeft,sy:viewport.scrollTop,origin:{...p},state};
-        handle.setPointerCapture(e.pointerId);card.classList.add("is-moving");
+        handle.setPointerCapture(e.pointerId);card.classList.add("is-moving");scheduleLines();
       });
       handle.addEventListener("pointermove",e=>{
         if(!drag||drag.id!==id||drag.pointer!==e.pointerId||getState()!==drag.state)return;
@@ -218,7 +218,7 @@ const api=(function boardAPI(){
         const old=drag;drag=null;card.classList.remove("is-moving");
         if(getState()!==old.state||old.state.ended)return;
         if(cancelled){canvasLayout.positions[id]=old.origin;setPosition(card,old.origin);scheduleLines();moveStatus.textContent="이동 취소";return;}
-        const p=canvasLayout.positions[id];tryMove(id,p.x,p.y,true);
+        const p=canvasLayout.positions[id];tryMove(id,p.x,p.y,true);scheduleLines();
       }
       handle.addEventListener("pointerup",e=>finish(e,false));
       handle.addEventListener("pointercancel",e=>finish(e,true));
@@ -238,7 +238,7 @@ const api=(function boardAPI(){
       const rects=Object.fromEntries([...cards].map(([id,card])=>{const r=card.getBoundingClientRect();return [id,{l:r.left-rect.left,r:r.right-rect.left,t:r.top-rect.top,b:r.bottom-rect.top}];}));
       const nextGeometry=JSON.stringify([rect.width,rect.height,rects]);
       if(nextGeometry!==geometryKey){geometryKey=nextGeometry;routeCache.clear();}
-      const entries=links(state).map((pair,i)=>({pair,i,active:!highlight||(highlight.type==="card"?pair.includes(highlight.id):pair.join(":")===highlight.id)}));
+      const entries=links(state).filter(pair=>!drag||pair.includes(drag.id)).map((pair,i)=>({pair,i,active:!highlight||(highlight.type==="card"?pair.includes(highlight.id):pair.join(":")===highlight.id)}));
       entries.sort((a,b)=>Number(a.active)-Number(b.active));
       for(const {pair:[a,b],i,active} of entries){
         const key=a+":"+b;
@@ -260,7 +260,7 @@ const api=(function boardAPI(){
       const items=nodes(state),edges=links(state),byId=new Map(items.map(c=>[c.id,c]));
       if(drag){drag=null;}
       canvasLayout=boardLayout.layout(items.map(c=>c.id),state.reasoningPositions,state.reasoningBoardHeight);
-      if(!state.ended){state.reasoningPositions=canvasLayout.positions;state.reasoningBoardHeight=canvasLayout.height;}
+      if(!state.ended){state.reasoningPositions={...canvasLayout.positions};state.reasoningBoardHeight=canvasLayout.height;}
       surface.style.width=canvasLayout.width+"px";surface.style.height=canvasLayout.height+"px";
       expand.disabled=Boolean(state.ended)||canvasLayout.height>=boardLayout.MAX_H;
       tidy.disabled=Boolean(state.ended)||!items.length;
