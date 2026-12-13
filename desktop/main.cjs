@@ -14,10 +14,9 @@ const resolutions = [[1024, 768], [1280, 720], [1600, 900], [1920, 1080], [2560,
 const zoomSteps = [0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6];
 
 app.setName(brand.title);
-app.setPath("userData", path.join(app.getPath("appData"), brand.legacyProfile));
-if (!app.isPackaged && process.env.MISDIAGNOSED_TEST_PROFILE) {
-  app.setPath("userData", path.resolve(process.env.MISDIAGNOSED_TEST_PROFILE));
-}
+const requestedProfile = (!app.isPackaged && process.env.MISDIAGNOSED_TEST_PROFILE) ||
+  app.commandLine.getSwitchValue("user-data-dir");
+app.setPath("userData", requestedProfile ? path.resolve(requestedProfile) : path.join(app.getPath("appData"), brand.legacyProfile));
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 protocol.registerSchemesAsPrivileged([{

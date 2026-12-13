@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { _electron } = require("playwright");
 const { clickLegacy } = require("../../tests/legacy-controls.cjs");
+const { signReport } = require("../../tests/v1-playwright.cjs");
 const { minimums } = require("../../tests/logic-fixtures.cjs");
 const { currentRows } = require("../../tests/season1-endings.cjs");
 
@@ -27,7 +28,10 @@ async function getPage(app, errors) {
 
 async function play(page, n, route) {
   const tokens = route.split(/\s+/).filter(Boolean);
-  await page.evaluate("(" + clickLegacy.toString() + ")(" + JSON.stringify(n) + "," + JSON.stringify(tokens) + ")");
+  for (const token of tokens) {
+    await page.evaluate("(" + clickLegacy.toString() + ")(" + JSON.stringify(n) + "," + JSON.stringify([token]) + ")");
+    if (await page.locator(".ug-diagnostic-dialog[open]").count()) await signReport(page);
+  }
 }
 
 async function submit(page, answers = {}) {
@@ -38,6 +42,7 @@ async function submit(page, answers = {}) {
     await field.selectOption(answers[id] ?? await field.locator("option").nth(1).getAttribute("value"));
   }
   await button.click();
+  if (await page.locator(".ug-diagnostic-dialog[open]").count()) await signReport(page);
 }
 
 function runDesktop(profile) {
@@ -128,6 +133,7 @@ async function smoke(profile) {
     page = await getPage(app, errors);
     await page.locator("#chooseCase001").click();
     await page.locator("#resumeRun").click();
+    assert.equal(await page.evaluate(() => UGProgress.read().settings.clinician), "서연 QA");
     assert.equal(await page.locator("#apNo").textContent(), "2 AP");
     assert.deepEqual(await page.evaluate(() => [g.testCount, g.reportList.length,
       UGProgress.read().settings.bgmVolume, UGProgress.read().settings.sfxVolume]), [1, 1, 0.27, 0.63]);
