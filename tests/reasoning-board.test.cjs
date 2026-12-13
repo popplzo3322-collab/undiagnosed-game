@@ -65,3 +65,28 @@ test("orthogonal routes do not cross any card interiors, even across rows",()=>{
   for(let i=1;i<path.length;i++)for(const r of Object.values(rects))assert.equal(hits(path[i-1],path[i],r),false);
  }
 });
+
+test("free canvas preserves positions, prevents card overlap and places new notes",()=>{
+ const L=board.boardLayout;
+ const first=L.layout(["a","b","c"]);
+ const moved=L.move(first.positions,"a",90,380,first.height);
+ assert.deepEqual(moved,{x:90,y:380});
+ const saved={...first.positions,a:moved};
+ const next=L.layout(["a","b","c","d"],saved,first.height);
+ assert.deepEqual(next.positions.a,moved);
+ assert.deepEqual(next.positions.b,first.positions.b);
+ assert.ok(next.positions.d);
+ assert.equal(L.move(next.positions,"a",next.positions.b.x,next.positions.b.y,next.height),null);
+ const restored=runs.unpack(runs.pack(next));
+ assert.deepEqual(L.layout(["a","b","c","d"],restored.positions,restored.height),next);
+});
+test("canvas clamps positions and repairs conflicting saved positions",()=>{
+ const L=board.boardLayout,initial=L.layout(["a"]);
+ const clamped=L.move(initial.positions,"a",-100,100000,initial.height);
+ assert.equal(clamped.x,20);
+ assert.ok(clamped.y+L.CH<=initial.height-20);
+ const repaired=L.layout(["a","b"],{a:{x:20,y:20},b:{x:20,y:20}});
+ assert.notDeepEqual(repaired.positions.a,repaired.positions.b);
+ const many=L.layout(Array.from({length:60},(_,i)=>"c"+i));
+ assert.equal(Object.keys(many.positions).length,60);
+});
