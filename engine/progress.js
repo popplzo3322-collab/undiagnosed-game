@@ -93,6 +93,14 @@
         entry.apSpent += result.apSpent;
         entry.testsOrdered += result.testsOrdered;
         entry.turnsPlayed += result.turnsPlayed;
+        const review = result.assessment;
+        const ranks = ["F", "C", "B", "A", "S"];
+        if (review?.caseId === caseId && review.ending === result.ending && review.version === 1 && ranks.includes(review.grade)) {
+          entry.lastAssessment = structuredClone(review);
+          if (ranks.indexOf(review.grade) > ranks.indexOf(entry.bestAssessment?.grade)) {
+            entry.bestAssessment = { grade: review.grade, ending: review.ending, outcome: review.outcome, route: review.route, metrics: structuredClone(review.metrics) };
+          }
+        }
         delete data.runs[caseId];
       });
     }
