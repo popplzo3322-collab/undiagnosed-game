@@ -26,10 +26,10 @@ if(b==='b'){let item=t===2?['일시적인 안정','선생님, 어제보다는 �
 let item=t===2?['괜찮아질 줄 알았는데','어제보다 배가 더 아파요. 자꾸 춥고 떨리네요.','38.3°C','118/76','112','5/10','21']:t===3?['흐려지는 대답','선생님… 배가 너무 아파요. 지금이… 언제였죠? 질문에 대한 답이 자꾸 엇갈립니다.','39.2°C','96/62','126','7/10','26']:['말을 잇지 못하는 환자','환자는 질문에 느리게 반응합니다. 식은땀이 흐르고 호흡이 가빠집니다.','39.8°C','78/48','138','평가 어려움','30'];return {code:`S${t}-A`,title:item[0],tag:'상태 악화',quote:item[1],temp:item[2],bp:item[3],hr:item[4],spo:t===4?'92%':'96%',rr:item[6],pain:item[5],note:t===4?'심한 저혈압과 의식 변화가 관찰됩니다. 즉각적인 평가와 처치가 필요합니다.':'이전보다 활력징후와 통증이 악화되었습니다.'};}
 function isConfused(){return !g.shock && g.turn>=3 && branch()==='a';}
 function canSkinTest(){return isConfused() && g.turn===3 && !g.shock;}
-function doRecord(){if(!isConfused()||!canAct(1,'history')||g.recordsChecked)return;gameplay.spend(1);g.recordsChecked=true;log('R-01 · 과거 의무기록 확인','과거 항생제 투여 직후 전신 두드러기, 호흡곤란 및 저혈압으로 응급치료를 받은 기록이 있습니다. 당시 의무기록에 페니실린계 약물 과민반응 의심이 기재되어 있습니다.','neutral');render();}
+function doRecord(){if(!isConfused()||!canAct(1,'history')||g.recordsChecked)return;gameplay.spend(1, 0, { id: 'R-01', label: '과거 의무기록 확인' });g.recordsChecked=true;log('R-01 · 과거 의무기록 확인','과거 항생제 투여 직후 전신 두드러기, 호흡곤란 및 저혈압으로 응급치료를 받은 기록이 있습니다. 당시 의무기록에 페니실린계 약물 과민반응 의심이 기재되어 있습니다.','neutral');render();}
 function canAct(cost,type){if(g.ended)return false;if(g.shock)return type==='emergency'&&gameplay.can(cost);if(type==='emergency')return false;return gameplay.can(cost,type==='test'?1:0);}
-function doHistory(id){if(!canAct(1,'history')||g.heard.has(id))return;if(isConfused()&&id!=='H-03')return;const h=history.find(x=>x.id===id);gameplay.spend(1);g.heard.add(id);const answer=isConfused()?'보호자: “예전에 항생제를 맞고 두드러기가 심하게 나고 숨도 못 쉬어서 응급처치를 받은 적이 있어요. 정확히 어떤 약이었는지는 저도 모르겠어요. 예전 병원 기록을 확인해 보셔야 할 것 같아요.”':`환자: “${h.answer}”`;log(`${h.id} · ${h.title}`,`의료진: ${h.question}\n\n${answer}`,'neutral');render();}
-function doStudy(id){if(!canAct(2,'test')||(id==='LAB-05'&&(!canSkinTest()||g.skinChecked)))return;gameplay.spend(2,1);g.seen.add(id);let result='',b=branch(),t=g.turn;
+function doHistory(id){if(!canAct(1,'history')||g.heard.has(id))return;if(isConfused()&&id!=='H-03')return;const h=history.find(x=>x.id===id);gameplay.spend(1, 0, { id: id, label: h.title });g.heard.add(id);const answer=isConfused()?'보호자: “예전에 항생제를 맞고 두드러기가 심하게 나고 숨도 못 쉬어서 응급처치를 받은 적이 있어요. 정확히 어떤 약이었는지는 저도 모르겠어요. 예전 병원 기록을 확인해 보셔야 할 것 같아요.”':`환자: “${h.answer}”`;log(`${h.id} · ${h.title}`,`의료진: ${h.question}\n\n${answer}`,'neutral');render();}
+function doStudy(id){if(!canAct(2,'test')||(id==='LAB-05'&&(!canSkinTest()||g.skinChecked)))return;gameplay.spend(2,1, { id: id, label: studies.find(item=>item.id===id).title });g.seen.add(id);let result='',b=branch(),t=g.turn;
 if(id==='LAB-01'){let [w,n,e,p]=cbc[b][t-1];let aec=Math.round(w*e/100);result=`WBC ${nfmt(w)}/µL (참고 4,000~11,000)\n호중구 ${n}% (참고 40~70%) · 호산구 ${e}% (참고 1~4%)\n호산구 절대수 ${nfmt(aec)}/µL (참고 ≤500)\n혈소판 ${nfmt(p)}×10³/µL (참고 150~450)\n\n소견: 참고 범위를 벗어난 항목이 있습니다. 임상 증상과 함께 해석 바랍니다.`;}
 if(id==='LAB-02')result=`CRP ${crp[b][t-1]} mg/L (참고치 < 5 mg/L)\n\n소견: 참고 범위보다 높은 수치입니다. 원인 평가는 다른 소견과 함께 진행해야 합니다.`;
 if(id==='LAB-03')result=t<=2?'AST 41 U/L, ALT 38 U/L, 총빌리루빈 0.9 mg/dL\nCr 1.0 mg/dL, Na 136 mmol/L\n\n급성 간세포 손상을 강하게 시사하는 소견은 확인되지 않습니다.':`AST ${t===3?64:92} U/L, ALT ${t===3?49:66} U/L\nCr ${t===3?'1.3':'1.8'} mg/dL\n\n전신 상태 악화에 동반된 장기 기능 변화를 고려합니다.`;
@@ -43,7 +43,7 @@ log(`${id} · ${studies.find(x=>x.id===id).title}`,result,'neutral');const repor
 function respondNow(patch){const prev=g.currentResponse&&g.currentResponse.turn===g.turn?g.currentResponse.patch:null;g.currentResponse={turn:g.turn,patch:prev?{...prev,...patch,quote:[prev.quote,patch.quote].filter(Boolean).join('\n\n')||undefined,note:[prev.note,patch.note].filter(Boolean).join('\n')}:patch};if(!g.currentResponse.patch.quote)delete g.currentResponse.patch.quote;}
 function canOfferTreatment(id){return id==='T-05'?g.turn<4:id!=='T-08'||g.seenCT;}
 function doTreatment(id){if(!canAct(2,'therapy')||!canOfferTreatment(id))return;if(id==='T-08'&&g.sourceTurn)return;
-gameplay.spend(2);if(id==='T-01'){
+gameplay.spend(2, 0, { id: id, label: therapies.find(item=>item.id===id).title });if(id==='T-01'){
 g.fluidTurn=g.turn;
 const pulse=Number(basePatient().hr);
 respondNow({title:"수액 후 재평가",tag:"처치 직후",quote:"“조금 덜 어지러운 것 같아요. 그래도 배는 여전히 아파요.”",hr:String(Math.max(85,pulse-4)),note:"순환 상태와 불편감의 일부 변화가 관찰됩니다. 원인 질환이 해결되었다는 뜻은 아닙니다."});
@@ -63,7 +63,7 @@ render();}
 function canEmergency(id){
   return canAct(2,'emergency') && !(id==='EPI'&&g.shockEpi) && !(id==='FLUID'&&g.shockFluids);
 }
-function emergency(id){if(!canEmergency(id))return;gameplay.spend(2);if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
+function emergency(id){if(!canEmergency(id))return;gameplay.spend(2, 0, { id: id, label: ({EPI:"에피네프린 근육주사",FLUID:"응급 정맥 수액",ANTI:"항히스타민제",STEROID:"스테로이드"})[id] });if(id==='EPI'){g.shockEpi=true;log('응급 처치 · 에피네프린','에피네프린 근육주사가 시행되었습니다. 급성 호흡기·순환기 반응에 대한 초기 대응이 시작됩니다.','good');}if(id==='FLUID'){g.shockFluids=true;log('응급 처치 · 수액','정맥 수액이 투여되었습니다. 저혈압의 보조적 처치이며, 이것만으로 급성 전신 반응이 해결되지는 않습니다.','neutral');}if(id==='ANTI')log('응급 처치 · 항히스타민제','피부 증상에 일부 도움을 줄 수 있으나 급성 호흡기·순환기 문제의 1차 치료를 대신하지 못합니다.','alert');if(id==='STEROID')log('응급 처치 · 스테로이드','급성 저혈압과 호흡곤란에 대한 즉각적인 1차 치료를 대체하지 못합니다.','alert');if(g.shockEpi&&g.shockFluids){g.shock=false;g.shockResolved=true;g.penalty=1;
 respondNow({title:"응급처치 후 안정화",tag:"응급처치 후",quote:"“하아… 조금은 숨을 쉴 수 있어요. 그런데 배는 여전히 아파요.”",temp:"37.9°C",bp:"106/68",hr:"112",spo:"96%",rr:"21",note:"호흡 및 순환 상태가 부분적으로 안정되고 있습니다. 초기 내원 원인에 대한 평가는 여전히 필요합니다."});
 log('P-04 · 다시 돌아온 호흡','“하아… 선생님, 아까는 정말 숨이 안 쉬어졌어요.”\n\n환자의 호흡과 혈압이 점차 안정되고 있습니다. 다만 입원하게 된 최초 증상은 여전히 남아 있습니다.','good');}
 render();gameplay.checkpointRun();}

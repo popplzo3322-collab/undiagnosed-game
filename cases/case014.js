@@ -12,8 +12,8 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),r:new Set(),x:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return !!H[i];}
-function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];const who=g.crash&&!g.rescued&&h[2]==="환자"?"친구(내원 전 환자 진술 전달)":h[2];g.latestDialogue="의료진: "+h[1]+"\n\n"+who+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1);g.r.add(i);g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];const who=g.crash&&!g.rescued&&h[2]==="환자"?"친구(내원 전 환자 진술 전달)":h[2];g.latestDialogue="의료진: "+h[1]+"\n\n"+who+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1, 0, { id: "R-"+(i+1), label: r.title });g.r.add(i);g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function encounterState(){
 let title=["근육통 및 보행 곤란","근육통 지속","두근거림 및 쇠약","순환 상태 악화"][g.turn-1],speech=["“어제 술을 많이 마셔서 그런가 봐요.” 오른쪽 엉덩이와 허벅지를 만지면 통증을 호소합니다.","통증은 계속되고 소변량이 감소하는 양상입니다. 환자는 기운이 없다고 합니다.","“가슴이 좀 두근거리고 힘이 빠져요.” 의료진이 심장 리듬과 순환을 다시 평가합니다.","심장 리듬 이상과 혈압 저하가 나타나 응급 대응이 필요합니다."][g.turn-1];
 if(g.fluid&&g.turn<3){title="수액 치료 · 경과 관찰";speech="순환 상태가 개선되었으나 국소 근육통이 지속됩니다. 신장 기능과 전해질을 추적합니다.";}
@@ -41,11 +41,11 @@ gas:{sample:"혈액가스",rows:[["pH",g.ph.toFixed(2),"7.35–7.45",g.ph<7.35?"
 })[type];}
 function testVisible(x){if(x.type==="repeat")return g.x.has(2);if(x.type==="doppler")return !g.crash||g.rescued;return true;}
 function testLocked(x,i){return !testVisible(x)||(["repeat","ecg","gas"].includes(x.type)?g.labs.some(r=>r.type===x.type&&r.taken===g.turn&&r.phase===g.shift):g.x.has(i));}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);const d=reportData(x.type);const r={...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],phase:g.shift,status:x.delay?"pending":"done"};if(x.delay){r.ready=g.turn+1;r.pendingData={rows:r.rows,note:r.note};r.rows=[];r.note="검사실 접수 완료. 결과 보고를 기다리고 있습니다.";}g.labs.push(r);if(["chem","repeat"].includes(x.type)&&g.shift&&g.turn>g.shift&&g.k<6)g.follow=true;log(x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"보관함에서 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);const d=reportData(x.type);const r={...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],phase:g.shift,status:x.delay?"pending":"done"};if(x.delay){r.ready=g.turn+1;r.pendingData={rows:r.rows,note:r.note};r.rows=[];r.note="검사실 접수 완료. 결과 보고를 기다리고 있습니다.";}g.labs.push(r);if(["chem","repeat"].includes(x.type)&&g.shift&&g.turn>g.shift&&g.k<6)g.follow=true;log(x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"보관함에서 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function release(force=false){return UGCore.releaseReports(g.labs,g.turn,{force,answerKey:"pendingData",onRelease:r=>log("검사 결과 회신 · "+r.title,"검사 보관함에 결과가 등록되었습니다.")});}
 function treatmentVisible(t){if(t.key==="kshift")return (g.turn>=3||g.labs.some(r=>["chem","repeat"].includes(r.type)&&Number.parseFloat(r.rows[1][1])>=6))&&(!g.crash||g.rescued);if(t.key==="dialysis")return g.turn>=3&&((g.k>=6.5&&g.shift>0)||g.crash&&g.rescued&&g.urine<15)&&(!g.crash||g.rescued);if(t.key==="rescue")return g.crash&&!g.rescued;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.key==="kshift"?g.shift===g.turn||g.k<6:g.t.has(i));}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;let response="";
+function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;let response="";
 if(t.key==="fluid"){g.fluid=g.turn;g.sbp=118;g.dbp=76;g.hr=96;g.urine=g.turn<=2?Math.max(g.urine,35):g.urine;response="0.9% 염화나트륨 정맥 수액을 시작했습니다. 순환·소변량 및 과부하 위험에 맞춰 속도를 조정합니다. 수액만으로 전해질 위험이 즉시 해소되는 것은 아닙니다.";}
 if(t.key==="kshift"){g.shift=g.turn;g.follow=false;g.k=Math.max(4.7,Math.round((g.k-1.2)*10)/10);g.hr=92;g.sbp=114;g.dbp=72;response="응급팀이 심전도를 확인하고 변화가 있는 경우 글루콘산칼슘 정맥 투여로 심근을 보호했습니다. 속효성 인슐린과 포도당 정맥 투여로 칼륨의 세포 내 이동을 유도하고 혈당과 칼륨을 반복 감시합니다. 칼슘은 칼륨을 낮추지 않으며 재상승에 대비합니다.";}
 if(t.key==="consult")response="신장내과 회신: 신손상과 소변량, 체액 및 전해질 변화 추적이 필요합니다. CK만으로 투석을 결정하지 않고 불응성 고칼륨혈증·산증·과부하 등의 적응증을 평가합니다.";
@@ -118,6 +118,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

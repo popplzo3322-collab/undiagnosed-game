@@ -231,7 +231,8 @@
     return {
       ready, clear, complete,
       canEnter: progress => preview || Boolean(sequence?.available(id, progress)),
-      grant: ending => sequence?.grant(id, ending)
+      grant: ending => sequence?.grant(id, ending),
+      verdict: (ending, progress) => sequence?.outcome(id, ending, progress)?.verdict
     };
   }
 

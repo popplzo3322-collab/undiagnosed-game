@@ -12,8 +12,8 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),r:new Set(),x:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return !!H[i];}
-function history(i){if(!H[i]||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1);g.r.add(i);const j=g.labs.length;g.labs.push({title:r.title,sample:"의무기록",taken:g.turn,time:"기록 열람 "+TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(j);}
+function history(i){if(!H[i]||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1, 0, { id: "R-"+(i+1), label: r.title });g.r.add(i);const j=g.labs.length;g.labs.push({title:r.title,sample:"의무기록",taken:g.turn,time:"기록 열람 "+TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(j);}
 function encounterState(){const bad=g.sbp<75,stable=g.sbp>=100;return ["S"+g.turn+" · 일반 내과 병동 · "+TIMES[g.turn-1],bad?"응급 경고 · 순환 악화":stable?"순환 안정화 · 재평가":"지속되는 저혈압",(bad?"환자의 반응이 느려지고 말초가 차가워집니다.":stable?"환자의 대답이 또렷해지고 어지럼증이 줄었습니다.":"환자는 기운이 없고 어지럽다고 말합니다.")+"\n현장 혈당 "+g.glucose+" mg/dL"+(g.response?"\n\n"+g.response:""),g.turn===1?"37.6":"37.2",g.sbp+"/"+g.dbp,String(g.hr),String(g.rr),"97","상태 변화와 기록, 검체 채취 시점을 함께 확인하세요."];}
 function reportData(type){
 const chem=[["Na",g.na+" mmol/L","135–145",g.na<135?"LOW":""],["K",g.k.toFixed(1)+" mmol/L","3.5–5.0"],["Glucose",g.glucose+" mg/dL","임상 상황에 따라 해석",g.glucose<70?"LOW":""],["Cr",g.cr.toFixed(1)+" mg/dL","0.5–1.1",g.cr>1.1?"HIGH":""],["BUN",Math.round(g.cr*22)+" mg/dL","7–20",g.cr*22>20?"HIGH":""]];
@@ -30,11 +30,11 @@ thyroid:{rows:[["TSH","2.3 mIU/L","0.4–4.0"],["Free T4","1.1 ng/dL","0.8–1.8
 function testVisible(x){return x.type!=="repeat"||g.tx.steroid||g.tx.fluid||g.tx.glucose;}
 function testLocked(x,i){return !testVisible(x)||(x.type==="hormone"?g.labs.some(r=>r.type==="hormone"):x.type==="repeat"?g.labs.some(r=>r.type==="repeat"&&r.taken===g.turn):g.x.has(i));}
 function captureHormone(auto){if(g.labs.some(r=>r.type==="hormone"))return;const d=reportData("hormone");g.labs.push({title:"코르티솔·ACTH 검사",type:"hormone",sample:"치료 전 정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:"pending",rows:[],note:"검체 접수 완료. 결과 보고 대기 중.",snapshot:d});g.x.add(2);log("검사 의뢰 · 코르티솔·ACTH",auto?"응급 투여 직전 검체를 함께 확보했습니다. 치료를 지연하지 않습니다.":"검체를 채취했습니다. 결과는 다음 진료 시점에 확인합니다.");}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);if(x.type==="hormone"){captureHormone(false);}else{g.labs.push({...reportData(x.type),title:x.title,type:x.type,sample:reportData(x.type).sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:x.type==="infection"?"preliminary":"done"});if(x.type==="repeat")g.verified=!!(g.tx.steroid&&g.tx.maintenance&&g.sbp>=100&&g.glucose>=70);log("검사 · "+x.title,"검사·의무기록 보관함에서 상세 결과를 확인할 수 있습니다.");}render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);if(x.type==="hormone"){captureHormone(false);}else{g.labs.push({...reportData(x.type),title:x.title,type:x.type,sample:reportData(x.type).sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:x.type==="infection"?"preliminary":"done"});if(x.type==="repeat")g.verified=!!(g.tx.steroid&&g.tx.maintenance&&g.sbp>=100&&g.glucose>=70);log("검사 · "+x.title,"검사·의무기록 보관함에서 상세 결과를 확인할 수 있습니다.");}render();openReport(g.labs.length-1);}
 function treatmentVisible(t){if(t.key==="maintenance")return !!g.tx.steroid&&g.turn>g.tx.steroid;if(t.key==="education")return !!g.tx.consult&&g.sbp>=100&&g.glucose>=70;if(t.key==="rescue")return g.crisis||g.sbp<75;if(t.key==="pressor")return g.sbp<90;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.key==="glucose"||t.key==="fluid"?g.tx[t.key]===g.turn:g.t.has(i));}
 function treat(i){
-const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;if(t.key==="fluid"&&!g.firstFluid)g.firstFluid=g.turn;let response="";
+const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;if(t.key==="fluid"&&!g.firstFluid)g.firstFluid=g.turn;let response="";
 if(t.key==="fluid"){g.sbp=Math.min(g.tx.steroid?118:94,g.sbp+8);g.dbp=Math.min(72,g.dbp+5);g.hr=Math.max(86,g.hr-6);g.cr=Math.max(.8,g.cr-.1);g.lactate=Math.max(1.1,g.lactate-.4);response="0.9% 생리식염수 IV. 고령 환자의 체액 상태, 소변량과 폐울혈 여부를 평가하며 수액을 조절했습니다. 혈압이 일부 상승했습니다.";}
 if(t.key==="glucose"){if(g.glucose<70){g.glucose=94;response="저혈당에 대해 정맥 포도당을 투여하고 혈당을 재확인했습니다. 혈당은 회복했지만 순환 상태와 원인은 별도 평가합니다.";}else response="현재 혈당은 교정이 필요한 수준이 아니어서 정맥 포도당 추가 투여를 보류하고 추적합니다.";}
 if(t.key==="steroid"){captureHormone(true);g.sbp=Math.min(104,g.sbp+6);g.dbp+=4;g.hr=Math.max(88,g.hr-5);response="Hydrocortisone 100 mg IV 투여. 기존 등장성 수액과 감시를 계속하고, 24시간 200 mg 상당의 유지 투여를 즉시 시작하도록 지시했습니다. 투여 직후에는 혈압이 아직 충분히 회복되지 않을 수 있습니다.";}
@@ -108,6 +108,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

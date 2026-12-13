@@ -12,14 +12,14 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({used:0,h:new Set(),x:new S
 function time(){return TIMES[g.turn-1];}
 function log(title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({title,body,tone,turn:g.turn,time:time()});}
 function can(cost,test=false){return gameplay.can(cost,test?1:0);}
-function spend(cost,test=false){return gameplay.spend(cost,test?1:0);}
+function spend(cost,test=false,action){return gameplay.spend(cost,test?1:0,action);}
 function done(k){return g.labs.some(r=>r.key===k&&r.status==="done");}
 function has(k){return g.labs.some(r=>r.key===k);}
 function airway(){return !!g.t.vent;}
 function historySeen(i,s){return g.h.has(s+":"+i);}
 function historyCost(i){return [0,1,2].some(s=>historySeen(i,s))?0:1;}
 function historyVisible(i,s){return !!H[i]&&[0,1,2].includes(s)&&(historySeen(i,s)||!(s===0&&(airway()||g.critical)));}
-function history(i,s=speaker){const h=H[i],key=s+":"+i;if(!h||!historyVisible(i,s))return;const seen=historySeen(i,s),cost=historyCost(i);if(!seen&&!can(cost))return;if(!seen){spend(cost);g.h.add(key);}g.latest=(seen?"기존 문진 기록 · 재열람\n":"")+"의료진: "+h.q+"\n"+NAMES[s]+": "+h.a[s];if(!seen)log("문진 · "+NAMES[s]+" · "+h.title+(cost===0?" (교차 문진 · 무료)":""),g.latest);render();}
+function history(i,s=speaker){const h=H[i],key=s+":"+i;if(!h||!historyVisible(i,s))return;const seen=historySeen(i,s),cost=historyCost(i);if(!seen&&!can(cost))return;if(!seen){spend(cost, false, { id: "H-"+key, label: NAMES[s]+" · "+h.title });g.h.add(key);}g.latest=(seen?"기존 문진 기록 · 재열람\n":"")+"의료진: "+h.q+"\n"+NAMES[s]+": "+h.a[s];if(!seen)log("문진 · "+NAMES[s]+" · "+h.title+(cost===0?" (교차 문진 · 무료)":""),g.latest);render();}
 function testVisible(x){if(x.key==="follow")return g.turn===4&&airway();if(x.key==="toxin")return !has("toxin")&&g.turn<=2;if(x.key==="mri"||x.key==="emg")return airway()&&g.turn>=2;if(g.critical&&!airway())return false;return g.turn<=3;}
 function neuroFigure(){return '<figure><svg viewBox="0 0 320 250" role="img" aria-label="초진 하행성 근력 저하 모식도"><rect width="320" height="250" rx="8" fill="#eef3f6"/><circle cx="132" cy="35" r="20" fill="#d89a94" stroke="#955f59"/><path d="M132 58 V132 M130 74 L94 120 L83 155 M134 74 L170 120 L181 155" stroke="#c68b63" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M125 132 L110 178 L102 224 M139 132 L154 178 L162 224" stroke="#6e9f8e" stroke-width="17" stroke-linecap="round" fill="none"/><g font-size="11" fill="#263d4a"><text x="167" y="32">양측 안검하수·복시</text><text x="167" y="48">대광반사 저하</text><text x="7" y="69">구음·연하 장애</text><text x="193" y="88">목 3/5</text><text x="193" y="133">상지 4/5</text><text x="192" y="198">하지 5/5</text></g></svg><figcaption>초진 소견의 교육용 모식도. 실제 환자 영상이 아닙니다.</figcaption></figure>';}
 function data(k){
@@ -35,10 +35,10 @@ if(k==="toxin")return {rows:[row("혈청 보툴리눔 신경독소","검출","�
 if(k==="follow"){let early=g.t.antitoxin&&g.t.antitoxin<=2,source=!!g.t.debride&&!!g.t.abx;return {rows:[row("신경근 기능",early&&source?"추가 진행 억제, 잔존 마비":"중증 근력 저하 지속","즉각적인 정상화 아님"),row("호흡","인공호흡기 보조 필요","기도 보호·자발호흡 평가 반복"),row("연하","흡인 위험 지속","전문 평가 전 경구 섭취 보류"),row("상처",source?"외과 치료 및 항균 치료 후 추적 중":"병소 관리 추가 필요","외과·감염 전문팀 평가")],note:"약 일주일 시점의 가상 경과. 수주~수개월 회복이 필요할 수 있습니다."};}return {rows:[]};}
 function openReport(i){const r=g.labs[i];if(r){const {answer,...v}=r;UGReports.open(v);}}
 function addReport(key,title,d,sample="임상 기록",delay=0){if(has(key))return;g.labs.push({key,title,patient:pat,sample,time:time(),taken:g.turn,status:delay?"pending":"done",ready:Math.min(4,g.turn+delay),...(delay?{note:"전문 검사 결과 회신 대기 중. 응급 치료를 지연하지 않습니다.",answer:d}:d)});}
-function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true);g.x.add(i);addReport(x.key,x.title,data(x.key),x.key==="toxin"?"항독소 투여 전 혈청":x.key==="abg"?"동맥혈":x.key==="basic"||x.key==="achr"||x.key==="che"?"혈액":"진찰 / 영상 / 기능평가",x.delay);log("검사 · "+x.title,x.delay?"검체 또는 검사 의뢰 등록. 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!testVisible(x)||g.x.has(i)||!can(x.cost,true))return;spend(x.cost,true, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);addReport(x.key,x.title,data(x.key),x.key==="toxin"?"항독소 투여 전 혈청":x.key==="abg"?"동맥혈":x.key==="basic"||x.key==="achr"||x.key==="che"?"혈액":"진찰 / 영상 / 기능평가",x.delay);log("검사 · "+x.title,x.delay?"검체 또는 검사 의뢰 등록. 회신 대기.":"결과 등록.");render();openReport(g.labs.length-1);}
 function release(force=false){return UGCore.releaseReports(g.labs,g.turn,{force,onRelease:r=>log("결과 회신 · "+r.title,"보관함에서 확인할 수 있습니다.")});}
 function treatmentVisible(t){if(t.key==="vent")return g.turn<=2;if(t.key==="support")return g.turn<=2;if(t.key==="antitoxin")return g.turn<=3;if(t.key==="surg")return airway()&&done("wound")&&g.turn<=3;if(t.key==="debride")return airway()&&!!g.t.surg&&g.turn<=3;if(t.key==="abx"||t.key==="tet")return done("wound")&&g.turn<=3;if(t.key==="rehab")return airway()&&g.turn===4;return g.turn<=3;}
-function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost);g.t[t.key]=g.turn;
+function treat(i){const t=T[i];if(!t||!treatmentVisible(t)||g.t[t.key]||!can(t.cost))return;spend(t.cost, false, { id: "TX-"+(i+1), label: t.title });g.t[t.key]=g.turn;
 const msg={vent:"진행성 구근·호흡근 약화로 응급 전문팀이 기도 확보 및 인공호흡기 치료를 시행합니다. 기도 보호, 금식, 분비물 관리, 집중치료 및 지속적인 환기 평가를 포함합니다. 삽관 후 환자는 음성으로 문진에 답하지 못합니다.",support:"산소 공급과 심전도·산소화 모니터링을 시행합니다. 산소만으로 저환기 또는 흡인 위험은 해결되지 않습니다.",antitoxin:"임상적 의심에 따라 보건당국에 즉시 신고·연락하고 전문 진료팀과 항독소를 확보합니다. 가능한 경우 투여 전 혈청을 확보하되 치료를 지연하지 않습니다. 성인용 보툴리눔 항독소를 전문팀이 정맥 투여하며 과민반응을 감시합니다. 이미 신경에 결합한 독소의 작용을 즉시 되돌릴 수 없습니다.",surg:"외과에서 종아리 손상 부위를 평가하고 병소 치료 및 검체 제출을 계획합니다. 전신 상태, 기도 안전 및 항독소 치료 여부를 함께 확인합니다.",debride:"외과팀이 적절한 병소 치료를 시행합니다. 검체는 전문기관에 제출하며, 결과는 늦게 회신될 수 있습니다. 항독소가 아직 투여되지 않았다면 긴급 연계를 계속합니다.",abx:"감염내과 협의 후 상처 감염 치료를 위해 페니실린 계열 정맥 항균제를 선택하고 배양 및 임상 경과에 따라 조정합니다. 신경근 전달 악화 가능 약물은 피하거나 신중하게 검토합니다. 항균제는 이미 발생한 독소성 마비를 직접 회복시키지 않습니다.",tet:"오염 외상이며 기본접종 기록이 불명확합니다. 파상풍 함유 백신(Tdap) 및 파상풍 면역글로불린(TIG) 예방 투여를 전문팀이 검토·시행하고 추가 접종 계획을 안내합니다. 이는 보툴리눔 독소 치료와 별개입니다.",pyr:"항콜린에스테라제(피리도스티그민) 사용을 검토했지만 현재 진행성 구근 장애와 기전 불확실성 때문에 투여를 보류합니다. 기도 보호가 우선입니다.",ivig:"면역글로불린 정맥 치료의 적응증을 신경과와 검토합니다. 현재 임상 양상만으로 자가면역성 질환 치료를 확정하지 않습니다.",plex:"혈장교환술 적응증을 검토합니다. 임상 소견과 감별진단 확인 전 시행을 보류합니다.",rehab:"기도 보호와 적절한 영양 공급, 연하 평가 및 신경근 재활을 계획합니다. 반복적인 자발호흡 평가에 따라 인공호흡기 이탈을 판단합니다. 회복 전 농장 복귀를 권하지 않습니다."};
 log("처치 · "+t.title,msg[t.key]);
 if(t.key==="antitoxin"){if(!has("toxin"))addReport("toxin","혈청 신경독소 전문검사",data("toxin"),"투여 전 혈청 · 처치에 포함",4-g.turn);log("공중보건 대응","의사환자 신고 및 역학조사 연계. 동반 노출 및 추가 환자 여부를 확인합니다.");}
@@ -68,6 +68,7 @@ const ev=[...g.h].map(k=>{const [s,i]=k.split(":").map(Number);return NAMES[s]+"
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");document.body.classList.remove("case-intro-open");window.scrollTo(0,0);};$("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("submit").onclick=submitFinal;reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

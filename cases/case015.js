@@ -12,8 +12,8 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),r:new Set(),x:
 function log(p,title,body,tone=""){window.UGSFX?.log(title,body,tone);g.logs.unshift({p,turn:g.turn,title,body,tone});}
 function canAct(cost,test){return gameplay.can(cost,test?1:0);}
 function historyVisible(i){const h=H[i];return !!h&&(h.need===undefined||g.h.has(h.need));}
-function history(i){const h=H[i];if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const who=h.p==="A"&&g.A.gcs<13?"아들(내원 전 아버지 진술 전달)":P[h.p];g.latestDialogue="의료진: "+h.q+"\n\n"+who+": “"+h.a+"”";g.dialogueP=h.p;log(h.p,"문진 · "+h.title,g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1);g.r.add(i);g.labs.push({p:r.p,key:"record",title:r.title,sample:"의무기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",rows:r.rows.map(x=>x.slice()),note:"이전 기록이며 현재 상태와 구분합니다."});log(r.p,"기록 열람 · "+r.title,"보관함에서 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function history(i){const h=H[i];if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: h.title });g.h.add(i);const who=h.p==="A"&&g.A.gcs<13?"아들(내원 전 아버지 진술 전달)":P[h.p];g.latestDialogue="의료진: "+h.q+"\n\n"+who+": “"+h.a+"”";g.dialogueP=h.p;log(h.p,"문진 · "+h.title,g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1, 0, { id: "R-"+(i+1), label: r.title });g.r.add(i);g.labs.push({p:r.p,key:"record",title:r.title,sample:"의무기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",rows:r.rows.map(x=>x.slice()),note:"이전 기록이며 현재 상태와 구분합니다."});log(r.p,"기록 열람 · "+r.title,"보관함에서 다시 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function reportData(p,key){const a=g[p],isA=p==="A";const row=(k,v,ref,flag="")=>[k,String(v),ref,flag];
 const basic=[row("WBC",a.wbc.toLocaleString("en-US")+" /µL","4,000–11,000",a.wbc<4000?"LOW":a.wbc>11000?"HIGH":""),row("PLT",a.plt.toLocaleString("en-US")+" /µL","150,000–450,000",isA?"LOW":""),row("CRP",(isA?18.6:3.2)+" mg/dL","<0.5","HIGH"),row("Creatinine",a.cr.toFixed(1)+" mg/dL","0.7–1.3",a.cr>1.3?"HIGH":""),row("AST",(isA?92:28)+" U/L","0–40",isA?"HIGH":""),row("ALT",(isA?48:25)+" U/L","0–40",isA?"HIGH":""),row("Total bilirubin",(isA?5.8:0.8)+" mg/dL","0.2–1.2",isA?"HIGH":""),row("Albumin",(isA?2.3:4.2)+" g/dL","3.5–5.2",isA?"LOW":""),row("INR",isA?"2.4":"1.0","0.8–1.2",isA?"HIGH":""),row("Na",(isA?130:a.na)+" mmol/L","135–145",isA||a.na<135?"LOW":""),row("K",(isA?4.7:a.k).toFixed(1)+" mmol/L","3.5–5.0",!isA&&a.k<3.5?"LOW":"")];
 if(key==="basic")return {rows:basic,note:"검사 시점의 결과입니다. 혈구 수치와 장기 기능을 함께 평가합니다."};
@@ -31,11 +31,11 @@ function done(p,key){return g.labs.some(r=>r.p===p&&r.key===key&&r.status==="don
 function testVisible(x){if(x.key==="lesion")return g.A.stage>=2;if(x.key==="ascites")return !!g.tx.shock;if(x.key==="repeat")return x.p==="A"?!!g.tx.shock:!!g.tx.fluid;return true;}
 function testLocked(x,i){return !testVisible(x)||(x.key==="repeat"||x.key==="lactate"?g.labs.some(r=>r.p===x.p&&r.key===x.key&&r.taken===g.turn):hasReport(x.p,x.key));}
 function addReport(x){const d=reportData(x.p,x.key);const r={...d,p:x.p,key:x.key,title:x.title,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:x.delay?"pending":"done"};if(x.delay){r.ready=g.turn+x.delay;r.pendingData={rows:r.rows,note:r.note};r.rows=[];r.note=x.key==="noro"?"검사실 접수 완료. RT-PCR 결과를 기다리고 있습니다.":"검사실 접수 완료. 배양 및 동정 결과를 기다리고 있습니다.";}g.labs.push(r);return r;}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);addReport(x);if(x.key==="repeat"&&x.p==="A"&&g.turn>Math.max(g.tx.shock||0,g.tx.target||0,g.tx.surgery||0))g.followA=true;if(x.key==="repeat"&&x.p==="B"&&g.turn>(g.tx.fluid||0))g.followB=true;log(x.p,x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"검사 보관함에서 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);addReport(x);if(x.key==="repeat"&&x.p==="A"&&g.turn>Math.max(g.tx.shock||0,g.tx.target||0,g.tx.surgery||0))g.followA=true;if(x.key==="repeat"&&x.p==="B"&&g.turn>(g.tx.fluid||0))g.followB=true;log(x.p,x.delay?"검사 의뢰 · "+x.title:"검사 결과 · "+x.title,x.delay?"검사 진행 중입니다.":"검사 보관함에서 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function release(force=false){return UGCore.releaseReports(g.labs,g.turn,{force,answerKey:"pendingData",onRelease:r=>log(r.p,"검사 결과 회신 · "+r.title,"검사 보관함에 결과가 등록되었습니다.")});}
 function treatmentVisible(t){if(t.key==="surgery")return g.A.stage>=1||g.h.has(9)||done("A","skin");if(t.key==="rescue")return g.A.crash;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||g.t.has(i);}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost);g.t.add(i);g.tx[t.key]=g.turn;let response="";
+function treat(i){const t=T[i];if(!t||!canAct(t.cost,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;let response="";
 if(t.key==="shock"){g.A.bp="102/64";g.A.hr=115;response="응급팀이 균형 결정질 수액을 투여하고 관류·체액 과부하를 반복 평가합니다. 지속 저혈압에는 노르에피네프린을 시작해 혈압과 장기 관류를 지지합니다. 간경변 및 복수 상태를 고려합니다. 응급팀은 초기 장기 기능 검사와 젖산, 가능한 시점의 진단적 복수 천자도 병행하도록 준비합니다. 항균 치료는 지연하지 않습니다.";}
 if(t.key==="target"||t.key==="broad"){if(!hasReport("A","blood")){const x=X.find(x=>x.p==="A"&&x.key==="blood");addReport(x);log("A","치료 전 혈액배양","항균 치료를 지연하지 않는 범위에서 검체를 확보했습니다. 응급 치료에 포함된 채취입니다.");}
 response=t.key==="target"?"중증 해양성 세균 감염 가능성과 다른 패혈증 원인을 함께 고려해 세프타지딤과 독시사이클린 정맥 투여를 시작합니다. 신장 기능에 따른 용량 조정과 배양 결과에 따른 치료 재평가를 전문팀과 진행합니다.":"광범위 경험적 항균 치료를 시작합니다(피페라실린/타조박탐 기반, 필요시 추가 항균제). 특정 노출력·연조직 감염에 대한 추가 평가 및 항균 범위 재검토가 필요합니다. 이 게임에서는 원인 특화 병용 치료보다 반응이 불충분한 경과로 설정합니다.";}
@@ -102,6 +102,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

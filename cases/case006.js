@@ -31,7 +31,7 @@ function encounterState(){
 }
 function history(i){
  if(!H[i]||!canAct(2,false)||g.h.has(i))return;
- gameplay.spend(2);g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();
+ gameplay.spend(2, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);log("문진 · "+H[i][0],H[i][1]);render();
 }
 function reportData(type){
  const turn=g.turn, index=turn-1;
@@ -53,7 +53,7 @@ function testLocked(x,i){
 }
 function study(i){
  const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;
- gameplay.spend(x.cost||2,1);g.x.add(i);
+ gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);
  g.labs.push({...reportData(x.type),title:x.title,type:x.type,taken:g.turn});
  log("검사 결과 · "+x.title,"검사 결과 보관함에서 상세 소견을 열 수 있습니다.");render();openReport(g.labs.length-1);
 }
@@ -61,7 +61,7 @@ function canOperate(){return !!(g.tx.release&&g.tx.consult&&(g.x.has(0)||g.x.has
 function treat(i){
  const t=T[i];if(!t||!canAct(t.cost,false)||g.t.has(i)||(t.key==="surgery"&&!canOperate()))return;
  if(t.key==="surgery"){g.surgeryTurn=g.turn;g.t.add(i);g.tx.surgery=g.turn;g.response=(g.response?g.response+"\n\n":"")+"정형외과 수술 회신: 응급 감압술을 진행했습니다. 수술 후 통증·감각·운동 기능을 추적합니다. 기능 회복 여부는 최종 경과에서 평가합니다.";log(t.title,"응급 감압술 시행. 수술 후 신경·혈관 상태와 통증을 재평가합니다.");finish();return;}
- gameplay.spend(t.cost);g.t.add(i);g.tx[t.key]=g.turn;
+ gameplay.spend(t.cost, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;
  const responses={
   analgesia:"통증이 잠시 줄어도 종아리 안쪽의 압박감은 남아 있습니다.",
   release:"외부에서 조이는 느낌은 줄었지만 깊은 종아리 통증이 지속됩니다.",
@@ -142,6 +142,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("labmodal").classL
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

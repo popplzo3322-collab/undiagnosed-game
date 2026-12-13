@@ -14,7 +14,7 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),x:new Set(),t:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return i!==11||(g.turn>=2&&!!g.firstAbx);}
-function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
+function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
  if(i===11){if(g.stroke){speaker="보호자 · 아내";answer="조금 전까지 대답하던 사람이 갑자기 컵을 놓쳤어요. 오른팔이 움직이지 않고 말이 어눌해졌어요.";}else if(g.heartFailure){speaker="보호자 · 아내";answer="갑자기 누워 있지를 못하고 숨이 너무 차다고 했어요. 아까보다 훨씬 힘들어 보여요.";}else if(g.improve>0){answer="열이 조금 덜 나는 것 같고 몸도 전보다는 편해졌어요. 아직 많이 움직이면 힘들고요.";}else{answer="약을 맞고 나면 괜찮아질 줄 알았는데 열은 여전해요. 기운도 없고 숨쉬기가 전보다 편하지 않아요.";}}
  g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);
  if((i===1||i===2)&&g.h.has(1)&&g.h.has(2)){log("문진 기록 정리","기존 판막질환과 최근 입원·시술 이력을 확보했습니다. 혈액배양 양성 중간 보고가 도착하면 영상검사 연계 의뢰를 검토할 수 있습니다.");}
@@ -62,7 +62,7 @@ function advanceReports(final=false){
 }
 function testVisible(x){if(x.type==="echoBundle")return g.h.has(1)&&g.h.has(2)&&g.culture?.stage>=1&&!g.x.has(4)&&!g.x.has(5);if(x.type==="tee")return g.x.has(4);if(x.type==="level")return g.turn>g.firstAbx&&["vanc","vonly"].includes(g.abx);if(x.type==="repeat")return !!g.culture&&g.culture.stage>=1;if(x.type==="brain")return g.stroke;return true;}
 function testLocked(x,i){if(!testVisible(x))return true;if(x.type==="echoBundle")return g.count!==0||g.x.has(i);if(["cbc","crp","chem"].includes(x.type))return g.labs.some(r=>r.type===x.type&&r.taken===g.turn);return g.x.has(i);}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,x.type==="echoBundle"?2:1);g.x.add(i);
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,x.type==="echoBundle"?2:1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);
  const index=g.labs.length;
  if(x.type==="echoBundle"){g.x.add(4);g.x.add(5);g.labs.push({...reportData("tte"),title:X[4].title,type:"tte",taken:g.turn},{...reportData("tee"),title:X[5].title,type:"tee",taken:g.turn});log("영상검사 연계 회신","문진·배양 중간 보고를 검토한 영상팀이 경흉부 초음파를 시행하고, 이어 경식도 초음파를 시행했습니다. 두 결과지가 각각 저장되었습니다.");render();openReport(index+1);return;}
  if(x.type==="culture"){g.culture={index,taken:g.turn,stage:0,after:!!g.firstAbx};g.labs.push({title:x.title,type:x.type,sample:"말초혈액 · 호기성/혐기성 3세트",taken:g.turn});cultureReport(0);}
@@ -73,7 +73,7 @@ function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))r
 }
 function treatmentVisible(t){if(t.key==="surgery")return !!g.tx.team&&g.x.has(5)&&!g.stroke;if(t.key==="review")return !!g.tx.team&&g.culture?.stage===3&&effective();if(t.key==="neuro")return g.stroke;if(t.key==="hf")return g.heartFailure;return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.abx?g.abx===t.key:t.key==="review"?g.confirmed:g.t.has(i));}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;
+function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;
  let response="";
  if(t.abx){if(!g.firstAbx)g.firstAbx=g.turn;g.abx=t.key;g.confirmed=!!g.tx.team&&g.culture?.stage===3&&effective();response="항균 치료를 "+(g.t.size>1?"조정했습니다.":"시작했습니다.")+" 발열과 순환 상태, 검사 결과를 추적합니다. 직후 효과를 확정하지 않습니다.";}
  if(t.key==="fluid")response=g.heartFailure?"폐울혈 및 혈압을 고려해 무분별한 수액 투여를 피하고 심장 전문팀 평가를 요청합니다.":"체액 상태와 판막 기능을 고려해 순환 지지 및 재평가를 시작합니다.";
@@ -150,6 +150,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

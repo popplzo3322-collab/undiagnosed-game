@@ -79,6 +79,7 @@ function close(){if(!modal||modal.classList.contains("hidden"))return;modal.clas
 function open(r,translate){
  init();if(!r)return;
  shownReport=r;
+ window.dispatchEvent(new CustomEvent("ug-report-opened",{detail:r}));
  if(modal.classList.contains("hidden")){previous=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden"}
  const message=(key,original)=>translate?translate(key):original;
  $("ug-report-lab").textContent="UNDIAGNOSED · "+message("reportLab","가상 임상검사실");

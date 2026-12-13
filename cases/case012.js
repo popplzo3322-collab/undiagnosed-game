@@ -12,8 +12,8 @@ function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),r:new Set(),x:
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return !!H[i]&&(i<5||g.gcs>=14&&(i!==8||g.turn>=3));}
-function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1);g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1);g.r.add(i);const j=g.labs.length;g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(j);}
+function history(i){if(!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];g.latestDialogue="의료진: "+h[1]+"\n\n"+h[2]+": “"+h[3]+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function record(i){const r=R[i];if(!r||!canAct(1,false)||g.r.has(i))return;gameplay.spend(1, 0, { id: "R-"+(i+1), label: r.title });g.r.add(i);const j=g.labs.length;g.labs.push({title:r.title,sample:"의무·인계 기록",taken:g.turn,time:TIMES[g.turn-1],status:"done",type:"record",rows:r.rows.map(x=>x.slice()),note:r.note});log("기록 열람 · "+r.title,"보관함에서 기록을 다시 확인할 수 있습니다.");render();openReport(j);}
 function encounterState(){const bad=g.gcs<10||g.spo2<90,stable=g.gcs>=14&&g.p>=1.8&&g.k>=3.3&&g.mg>=1.6;return ["S"+g.turn+" · "+(g.turn<3?"응급실":"입원 진료")+" · "+TIMES[g.turn-1],bad?"응급 경고 · 호흡 및 의식 악화":stable?"의식 회복 · 영양 및 대사 추적":"의식 저하 및 전신 쇠약",(bad?"환자의 반응이 감소하고 호흡이 불안정해집니다.":stable?"환자가 질문에 대답할 수 있습니다. 근력과 호흡을 재평가합니다.":g.gcs>=14?"환자가 질문에 대답하기 시작했지만 몸에 힘이 없다고 말합니다.":"환자는 눈을 뜨기도 하지만 질문에 대한 대답이 느립니다.")+"\nGCS "+g.gcs+"/15 · 산소 공급 중"+(g.response?"\n\n"+g.response:""),"36.2",g.sbp+"/"+g.dbp,String(g.hr),String(g.rr),String(g.spo2),"문진, 현장 기록 및 검사 결과를 종합하세요."]; }
 function reportData(type){const chem=[["Na",g.na+" mmol/L","135–145",g.na<135?"LOW":""],["K",g.k.toFixed(1)+" mmol/L","3.5–5.0",g.k<3.5?"LOW":""],["Glucose",g.glucose+" mg/dL","임상 상황에 따라 해석"],["Cr",g.cr.toFixed(1)+" mg/dL","0.7–1.3"]];const electro=[["인산염 (P)",g.p.toFixed(1)+" mg/dL","2.5–4.5",g.p<2.5?"LOW":""],["Mg",g.mg.toFixed(1)+" mg/dL","1.7–2.4",g.mg<1.7?"LOW":""],["K",g.k.toFixed(1)+" mmol/L","3.5–5.0",g.k<3.5?"LOW":""],["이온화 Ca","1.14 mmol/L","1.12–1.32"]];return ({
 cbc:{rows:[["WBC","7,600 /µL","4,000–11,000"],["호중구","67%","40–70%"],["림프구","24%","20–40%"],["단핵구","6%","2–8%"],["호산구","3%","1–4%"],["Hb","12.1 g/dL","13–17","LOW"],["혈소판","196,000 /µL","150,000–450,000"]],note:"경미한 빈혈 소견. 단독으로 의식 변화의 원인을 확정하지 않습니다."},
@@ -28,10 +28,10 @@ infection:{rows:[["CRP","4.3 mg/L","<5"],["감염원 평가","뚜렷한 국소 �
 })[type];}
 function testVisible(x){return x.type!=="repeat"||!!g.tx.replace;}
 function testLocked(x,i){return !testVisible(x)||(x.type==="repeat"?g.labs.some(r=>r.type==="repeat"&&r.taken===g.turn):g.x.has(i));}
-function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1);g.x.add(i);const d=reportData(x.type);g.labs.push({...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:"done"});if(x.type==="repeat")g.verified=!!(g.tx.replace&&g.tx.nutrition&&g.tx.vitamin&&g.p>=2.0&&g.k>=3.4&&g.mg>=1.6&&g.gcs>=14);log("검사 결과 · "+x.title,"검사·의무기록 보관함에서 상세 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
+function study(i){const x=X[i];if(!x||!canAct(x.cost||2,true)||testLocked(x,i))return;gameplay.spend(x.cost||2,1, { id: "LAB-"+(i+1), label: x.title });g.x.add(i);const d=reportData(x.type);g.labs.push({...d,title:x.title,type:x.type,sample:d.sample||"정맥혈",taken:g.turn,time:TIMES[g.turn-1],status:"done"});if(x.type==="repeat")g.verified=!!(g.tx.replace&&g.tx.nutrition&&g.tx.vitamin&&g.p>=2.0&&g.k>=3.4&&g.mg>=1.6&&g.gcs>=14);log("검사 결과 · "+x.title,"검사·의무기록 보관함에서 상세 결과를 확인할 수 있습니다.");render();openReport(g.labs.length-1);}
 function treatmentVisible(t){if(t.key==="replace")return g.x.has(2)||g.x.has(8);if(t.key==="rescue")return g.crisis||g.gcs<10;if(t.key==="social")return g.gcs>=14&&g.turn>=3;if(t.key==="resume")return !!(g.tx.nutrition&&g.tx.vitamin&&g.tx.replace&&g.gcs>=14&&g.p>=2.0&&g.k>=3.4&&g.mg>=1.6);return true;}
 function treatmentLocked(t,i){return !treatmentVisible(t)||(t.key==="replace"?g.tx.replace===g.turn:g.t.has(i));}
-function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2);g.t.add(i);g.tx[t.key]=g.turn;let response="";
+function treat(i){const t=T[i];if(!t||!canAct(t.cost||2,false)||treatmentLocked(t,i))return;gameplay.spend(t.cost||2, 0, { id: "TX-"+(i+1), label: t.title });g.t.add(i);g.tx[t.key]=g.turn;let response="";
 if(t.key==="support"){g.spo2=Math.min(98,g.spo2+2);response="기도 보호 능력, 산소 공급 및 지속 심전도 감시를 재평가했습니다. 의식이 불안정하면 경구 섭취를 피하고 응급팀과 호흡 지원 필요성을 평가합니다.";}
 if(t.key==="replace"){if(!g.firstReplace)g.firstReplace=g.turn;g.p=Math.min(3.0,g.p+.7);g.k=Math.min(4.0,g.k+.4);g.mg=Math.min(2.0,g.mg+.3);g.verified=false;response="전문팀이 인산염(인산염 제제), 칼륨(염화칼륨), 마그네슘(황산마그네슘)을 검사·신기능 및 심전도에 따라 정맥 보충하고 주입 속도와 재검 계획을 정했습니다. 수치는 부분적으로 호전됩니다. 고정 용량 처방을 가정하지 않습니다.";}
 if(t.key==="vitamin")response="티아민(Thiamine, 비타민 B1) 정맥 투여를 시작하고 결핍 위험에 따른 추가 보충을 계획했습니다. 영양 재개 전과 이후의 대사 상태를 관리합니다.";
@@ -102,6 +102,7 @@ $("reset").onclick=reset;$("replay").onclick=reset;$("next").onclick=next;$("sub
 reset();
 
 gameplay.connect({
+  openReasoningReport: openReport,
   useState: state => { g = state; },
   render,
   renderBook,

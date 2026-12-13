@@ -38,11 +38,52 @@
     let capture = () => null;
     let notify = () => {};
     let achievements = () => [];
+    const hasRoom = /^case-0(0[1-9]|1\d|20)$/.test(id) && Boolean(root.UGReasoningRoom);
+    let clinicalState, board, trace, room, finalReview;
+
+    function refreshBoard() {
+      root.UGReasoningData.refresh(clinicalState, board, id);
+      return board;
+    }
+
+    function recordAction(action, cost = 0) {
+      if (hasRoom && active && action && typeof action.label === "string" && action.label.trim()) {
+        trace.actions.push({ id: action.id, label: action.label, cost, turn: clinicalState.turn });
+      }
+    }
+
+    function newTrace(saved, isNew) {
+      const actions = Array.isArray(saved?.actions) ? saved.actions.filter(item => item &&
+        Number.isInteger(item.turn) && typeof item.label === "string" && item.label.length <= 300 &&
+        Number.isInteger(item.cost) && item.cost >= 0).slice(0, 500) : [];
+      return { complete: isNew || saved?.complete === true && actions.length === saved.actions?.length, actions };
+    }
+
     const session = UGCore.createSession({ ...rules, onComplete(result) {
       if (active && !run.isCurrent()) notify();
       else if (active) {
         const before = UGProgress.readPersisted();
-        const completed = run.complete(result, flow.grant(result.ending));
+        let assessment;
+        if (hasRoom) {
+          const decisions = [...document.querySelectorAll("#ending select")].filter(field => field.value)
+            .map(field => field.selectedOptions[0]?.textContent.trim()).filter(Boolean);
+          if (decisions.length) recordAction({ id: "final-submit", label: "최종 소견 제출 · " + decisions.join(" / ") });
+          try {
+            assessment = root.UGClinicalReview.assessCase(id, clinicalState, result, trace, refreshBoard(), flow.verdict(result.ending, before));
+          } catch (error) {
+            console.error("Clinical assessment could not be generated", error);
+          }
+          board.ended = true;
+          room.complete();
+        }
+        const completed = run.complete(assessment ? { ...result, assessment } : result, flow.grant(result.ending));
+        if (assessment) {
+          const currentBoard = board;
+          queueMicrotask(() => {
+            if (board !== currentBoard || !get("ending")) return;
+            finalReview = root.UGClinicalReview.render(get("ending"), assessment, () => room.open(true));
+          });
+        }
         const after = UGProgress.read();
         void flow.complete(result.ending, before, after, completed && !after.temporary, () => get("reset")?.click());
       }
@@ -56,7 +97,7 @@
       else if (UGProgress.isTemporary()) notify({ temporary: true });
     }
 
-    function connect({ useState, render, renderBook, getView, setView, restoreExtra, getAchievements }) {
+    function connect({ useState, render, renderBook, getView, setView, restoreExtra, getAchievements, openReasoningReport }) {
       if (getAchievements) achievements = getAchievements;
       const start = get(id === "case-001" ? "startCase" : "start");
       const intro = get(id === "case-001" ? "introScreen" : "intro");
@@ -74,6 +115,15 @@
       liveNotice.hidden = true;
       const main = document.querySelector("main");
       main.querySelector(".ug-header").after(liveNotice);
+      if (hasRoom) {
+        room = root.UGReasoningRoom.mount({ main, id,
+          getBoard: () => active || board.ended ? refreshBoard() : null, update: flush, openReport: openReasoningReport });
+        root.addEventListener("ug-report-opened", ({ detail: report }) => {
+          if (active && (report.sample === "의무기록 / 환자 제공 기록" || report.title === "가족 식사 기록")) {
+            root.UGReasoningData.rememberRecord(board, report, clinicalState.turn);
+          }
+        });
+      }
       const accessNotice = notice.cloneNode();
       accessNotice.hidden = true;
       notice.after(accessNotice);
@@ -97,7 +147,9 @@
       notify = (status = { status: "stale" }) => UGRuns.showNotice(liveNotice, status, translate);
       capture = () => {
         const game = session.checkpoint();
-        return game && { game, view: getView(), form: captureForm(), report: UGReports.checkpoint() };
+        return game && { game, view: getView(), form: captureForm(),
+          report: room?.active() ? null : UGReports.checkpoint(),
+          ...(hasRoom && { reasoning: root.UGReasoningData.save(refreshBoard()), assessmentTrace: trace }) };
       };
 
       start.onclick = function (event) {
@@ -118,8 +170,19 @@
         const initial = session.checkpoint();
         const state = data.form && data.view && session.restore(data.game);
         if (!state) { refresh({ ...inspected, status: "damaged" }); return; }
-        if (!run.begin(data, inspected)) { useState(session.restore(initial)); refresh(); return; }
+        if (!run.begin(data, inspected)) {
+          clinicalState = session.restore(initial);
+          useState(clinicalState);
+          refresh();
+          return;
+        }
         active = true;
+        clinicalState = state;
+        if (hasRoom) {
+          board = root.UGReasoningData.create(data.reasoning, !data.reasoning);
+          trace = newTrace(data.assessmentTrace, false);
+          refreshBoard();
+        }
         useState(state);
         setView(data.view);
         render();
@@ -150,8 +213,8 @@
       }, true);
       for (const type of ["input", "change"]) root.addEventListener(type, flush);
       root.addEventListener("keydown", event => { if (event.key === "Escape") flush(); });
-      root.addEventListener("pagehide", flush);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+      root.addEventListener("pagehide", () => { room?.checkpoint(); flush(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { room?.checkpoint(); flush(); } });
       root.addEventListener("storage", event => {
         if (event.key && event.key !== "misdiagnosed.progress") return;
         if (!intro.classList.contains("hidden")) refresh();
@@ -165,10 +228,38 @@
 
     return {
       ...session,
+      spend(cost, slots, action) {
+        const accepted = session.spend(cost, slots);
+        if (accepted) recordAction(action, cost);
+        return accepted;
+      },
+      advance() {
+        const turn = clinicalState?.turn;
+        const advanced = session.advance();
+        if (advanced && hasRoom && active) trace.actions.push({ id: "turn-end", label: "턴 종료", cost: 0, turn });
+        return advanced;
+      },
+      endActions() {
+        if (!clinicalState?.ended) recordAction({ id: "actions-closed", label: "진료 행동 종료" });
+        return session.endActions();
+      },
+      recordAction,
+      recordEvidence(title, text, kind = "문진") {
+        if (!hasRoom || !active) return;
+        const item = Object.values(board.records).find(record => record.report.title === title);
+        if (!item) root.UGReasoningData.rememberRecord(board, { title, text, sample: kind }, clinicalState.turn);
+      },
       reset(initial) {
         flow.clear();
         root.UGAudio?.stopMusic();
-        return session.reset(initial);
+        if (hasRoom) {
+          room?.reset();
+          finalReview?.remove();
+          board = root.UGReasoningData.create();
+          trace = newTrace(null, true);
+        }
+        clinicalState = session.reset(initial);
+        return clinicalState;
       },
       connect,
       checkpointRun: flush

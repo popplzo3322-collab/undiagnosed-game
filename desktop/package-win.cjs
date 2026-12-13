@@ -29,6 +29,7 @@ async function build() {
       FuseV1Options.EnableNodeCliInspectArguments,
       FuseV1Options.GrantFileProtocolExtraPrivileges
     ];
+    const offlineZip = process.env.MISDIAGNOSED_ELECTRON_ZIP_DIR;
     const outputs = await packager({
       name: productName,
       executableName: productName,
@@ -39,6 +40,7 @@ async function build() {
       electronVersion: devDependencies.electron,
       asar: true,
       overwrite: true,
+      ...(offlineZip && { electronZipDir: path.resolve(offlineZip) }),
       download: {
         ...(process.env.ELECTRON_CACHE && { cacheRoot: path.resolve(process.env.ELECTRON_CACHE) })
       }
