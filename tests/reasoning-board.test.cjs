@@ -54,3 +54,14 @@ test("note cap and old checkpoint default",()=>{
  for(let i=0;i<40;i++)assert.ok(board.addNote(state,"메모 "+i));
  assert.equal(board.addNote(state,"초과"),null);
 });
+
+test("orthogonal routes do not cross any card interiors, even across rows",()=>{
+ const rects={a:{l:12,r:172,t:12,b:88},b:{l:188,r:348,t:12,b:88},c:{l:12,r:172,t:118,b:194},d:{l:188,r:348,t:118,b:194},e:{l:12,r:172,t:224,b:300}};
+ const bounds={l:2,r:358,t:2,b:310};
+ const hits=(p,q,r)=>p.x===q.x?p.x>r.l&&p.x<r.r&&Math.max(p.y,q.y)>r.t&&Math.min(p.y,q.y)<r.b:p.y===q.y?p.y>r.t&&p.y<r.b&&Math.max(p.x,q.x)>r.l&&Math.min(p.x,q.x)<r.r:true;
+ const ids=Object.keys(rects);
+ for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
+  const path=board.routePath(rects,ids[a],ids[b],bounds);assert.ok(path);
+  for(let i=1;i<path.length;i++)for(const r of Object.values(rects))assert.equal(hits(path[i-1],path[i],r),false);
+ }
+});
