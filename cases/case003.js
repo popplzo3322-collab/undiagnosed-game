@@ -55,8 +55,9 @@ const report=g.reportList.find(r=>r.key===p.type);if(report){report.text=g.logs[
 }
 return arriving.length;}
 function next(){if(g.ended)return;if(g.turn===4){if(deliverPending(true)){render();$("journal").scrollIntoView({behavior:"smooth",block:"start"});return;}
-gameplay.endActions();$("ending").classList.remove("hidden");
 const survival=survivalScores();
+if(survival.hAlive&&(!survival.dAlive||!fullCaseEvidence())&&gameplay.gateDiagnosis("next",next))return;
+gameplay.endActions();$("ending").classList.remove("hidden");
 if(!survival.hAlive||!survival.dAlive||!fullCaseEvidence()){
 const key=survival.hAlive&&survival.dAlive?"bothIncomplete":survival.hAlive?"human":survival.dAlive?"dog":"none";
 gameplay.complete(key);

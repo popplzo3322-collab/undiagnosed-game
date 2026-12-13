@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { chromium } = require("playwright");
+const { isolateLegacyRules } = require("./v1-playwright.cjs");
 const scenarios = require("./legacy-scenarios.cjs");
 const { seedPreviousCase } = require("./legacy-controls.cjs");
 const { currentOutcome, revisedNarrative } = require("./season1-endings.cjs");
@@ -12,6 +13,7 @@ const url = (base, number) => base + (number === 1 ? "/" : "/case" + String(numb
 
 async function open(context, base, number) {
   const page = await context.newPage();
+  await isolateLegacyRules(page);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400) errors.push(response.url() + " " + response.status()); });
@@ -118,6 +120,11 @@ async function run(browser, n, scenario) {
           after.state.events[0].txt = after.state.events[0].txt.replace(newText, oldText);
           after.state.latest.txt = after.state.latest.txt.replace(newText, oldText);
         }
+      }
+      if (n === 5 && !observed && ["A","B"].includes(after.state.outcome)) {
+        // The new pre-submission view withholds the ending text. The resolved ending is compared below.
+        assert.match(after.nodes.ending[1], /확보한 기록으로 진단을 제출하세요/);
+        after.nodes.ending[1] = before.nodes.ending[1];
       }
       assert.deepEqual(after, before, "Case " + n + " " + stage);
       assert.ok(after.state.ap >= 0 && (after.state.count ?? after.state.testCount) <= 2);

@@ -41,6 +41,16 @@
       metrics.append(label, stat);
     }
     details.append(title, metrics);
+    if (record?.diagnosticReports?.length) {
+      const archive = document.createElement("section");
+      const heading = document.createElement("h3");
+      heading.textContent = tr("diagnosticArchive");
+      archive.append(heading);
+      for (const report of record.diagnosticReports) {
+        if (report?.subjects && report?.evidence) UGDiagnosticUI.append(archive,report,tr,{signature:true});
+      }
+      details.append(archive);
+    }
     if (entry) {
       const link = document.createElement("a");
       link.href = UGCatalog.caseUrl(entry);

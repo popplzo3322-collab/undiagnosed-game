@@ -65,7 +65,7 @@ async function checkRoutes(page) {
       const result = await page.evaluate(id => UGProgress.read().cases[id], id);
       assert.equal(result.lastEnding, row.ending, id);
       assert.ok(["A","B","C","F","S"].includes(result.lastAssessment?.grade), id + " report saved");
-      await page.getByRole("region", {name:"최종 진료 결과보고서"}).waitFor();
+      await page.getByRole("region", {name:"최종 진료 평가보고서"}).waitFor();
       if (n === 1 && row === minimums[n]) {
         await page.getByRole("dialog", { name: "신규 환자 배정 알림" }).waitFor();
         assert.deepEqual(result.unlockedCases, ["case-002"]);
@@ -103,6 +103,11 @@ async function smoke(profile) {
         cases: catalog.packages.flatMap(pack => pack.cases).filter(item => /^case-\d{3}$/.test(item.id)).length
       };
     });
+    const profileDialog = page.locator(".ug-clinician[open]");
+    if (await profileDialog.count()) {
+      await profileDialog.getByLabel("담당 의료진 성명").fill("서연 QA");
+      await profileDialog.getByRole("button", {name:"의료진 등록"}).click();
+    }
     assert.deepEqual(startup, { origin: "misdiagnosed://game", hasProcess: false, logo: true, cases: 20 });
     await page.evaluate(() => UGProgress.settings({ bgmVolume: 0.27, sfxVolume: 0.63 }));
     await page.locator("#chooseCase001").click();

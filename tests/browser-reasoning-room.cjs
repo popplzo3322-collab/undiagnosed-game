@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { isolateLegacyRules } = require("./v1-playwright.cjs");
 const { open, action, submit } = require("./browser.cjs");
 const { minimums } = require("./logic-fixtures.cjs");
 
@@ -15,7 +16,7 @@ const closeRoom = async page => {
   await page.keyboard.press("Escape");
   await room(page).waitFor({ state: "hidden" });
 };
-const review = page => page.getByRole("region", { name: "최종 진료 결과보고서" });
+const review = page => page.getByRole("region", { name: "최종 진료 평가보고서" });
 
 async function perform(page, number, token) {
   await page.evaluate(() => UGReports.close());
@@ -172,6 +173,7 @@ async function checkCase(browser, number) {
 async function checkTrialSequence(browser) {
   const context = await browser.newContext({viewport:sizes[2]});
   const page = await context.newPage();
+  await isolateLegacyRules(page);
   try {
     await page.goto(host + "/?cases");
     const choice = number => page.locator(`.world-case[data-case-id="case-00${number}"]`);

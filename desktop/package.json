@@ -1,9 +1,9 @@
 {
   "name": "misdiagnosed-desktop",
-  "productName": "Misdiagnosed",
+  "productName": "UNDIAGNOSED",
   "version": "0.1.0",
   "private": true,
-  "description": "Windows player for the shared Misdiagnosed game",
+  "description": "Windows player for the shared UNDIAGNOSED game",
   "main": "main.cjs",
   "engines": {
     "node": ">=22.12.0"

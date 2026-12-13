@@ -82,5 +82,5 @@
       messages[language]?.[key] ?? messages[defaultLanguage]?.[key] ?? messages.ko[key] ?? key;
   }
 
-  root.UGLocale = { register, translator };
+  root.UGLocale = { register, translator, extend: (language, strings) => register(language, { ...messages[language], ...strings }) };
 })(globalThis);

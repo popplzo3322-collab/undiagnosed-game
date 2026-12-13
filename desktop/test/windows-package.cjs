@@ -10,7 +10,7 @@ const { clickLegacy, seedPreviousCase } = require("../../tests/legacy-controls.c
 
 const seasonOne = process.argv.includes("--season-1");
 const executable = path.resolve(__dirname, "../dist", seasonOne ? "season-1" : ".",
-  "Misdiagnosed-win32-x64/Misdiagnosed.exe");
+  "UNDIAGNOSED-win32-x64/UNDIAGNOSED.exe");
 
 async function devToolsEndpoint(child, profile, output) {
   for (let retry = 0; retry < 120; retry++) {
@@ -132,7 +132,7 @@ async function verify() {
       await nextCase.waitFor();
       assert.equal(await nextCase.isDisabled(), true);
     }
-    console.log("Native Windows x64 Misdiagnosed.exe launched and read " + local.count + " bundled routes.");
+    console.log("Native Windows x64 UNDIAGNOSED.exe launched and read " + local.count + " bundled routes.");
   } finally {
     try { await browser?.close(); }
     finally {

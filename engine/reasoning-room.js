@@ -19,7 +19,7 @@
   };
   const editable = target => target.closest("input,textarea,select,[contenteditable]");
 
-  function mount({ main, id, getBoard, update, openReport }) {
+  function mount({ main, id, getBoard, update, openReport, openBook, bookLabel, clinician }) {
     let roomOpen = false, source, space = false, gesture, selected;
     let cards = new Map(), lines = [], linkedNodes = new Map(), currentLinks = [], state;
     let scale = 1, previousFocus, overflow, inert, history = [], redo = [], saveTimer, motion, routeFrame;
@@ -36,7 +36,9 @@
     title.id = "cr-title";
     const summary = node("p", "cr-summary");
     const leave = command("진료실 복귀", close, "cr-exit");
-    header.append(title, summary, leave);
+    header.append(title, summary);
+    if (openBook && bookLabel) header.append(command(bookLabel, openBook));
+    header.append(leave);
     const bar = node("div", "cr-toolbar");
     const viewport = node("div", "cr-viewport");
     viewport.tabIndex = 0;
@@ -87,6 +89,7 @@
     (main.querySelector(".ug-nav") ?? main.querySelector(".ug-header")).append(entrance);
 
     function signal(event) {
+      root.UGSFX?.interface?.("room-" + event);
       root.dispatchEvent(new CustomEvent("ug-reasoning-audio", { detail: { event, caseId: id } }));
     }
 
@@ -131,7 +134,7 @@
       clearTimeout(motion);
       previousFocus = document.activeElement;
       overflow = document.body.style.overflow;
-      inert = [...document.body.children].filter(child => child !== layer && child.id !== "labmodal")
+      inert = [...document.body.children].filter(child => child !== layer && child.id !== "labmodal" && !child.classList.contains("ug-reference-dialog"))
         .map(child => [child, child.inert]);
       inert.forEach(([child]) => { child.inert = true; });
       document.body.style.overflow = "hidden";
@@ -139,7 +142,7 @@
       layer.hidden = false;
       layer.classList.remove("cr-leaving");
       layer.classList.add("cr-active");
-      summary.textContent = "CASE " + id.slice(-3) + (readonly ? " · 최종 보드 · 읽기 전용" : ` · ${state.turn}턴 · ${state.ap} AP`);
+      summary.textContent = "CASE " + id.slice(-3) + (readonly ? " · 최종 보드 · 읽기 전용" : ` · ${state.turn}턴 · ${state.ap} AP`) + (clinician?.() ? " · " + clinician() : "");
       announce(readonly ? "최종 화이트보드를 확인할 수 있습니다." : "카드를 차례로 선택해 연결하세요.");
       scale = Number.isFinite(state.camera?.scale) ? clamp(state.camera.scale, .2, 1.8) : 1;
       render();
@@ -472,7 +475,7 @@
     viewport.addEventListener("pointercancel",release);
     layer.addEventListener("pointerdown", event => { if (!event.target.closest(".cr-context")) context.hidden = true; });
     document.addEventListener("keydown", event => {
-      if (!roomOpen) return;
+      if (!roomOpen || document.querySelector(".ug-reference-dialog[open]")) return;
       if (event.key === "Escape") {
         if (editor.open) return;
         if (root.UGReports?.checkpoint()) {
