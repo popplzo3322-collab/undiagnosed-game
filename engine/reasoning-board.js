@@ -128,14 +128,15 @@ const api=(function boardAPI(){
   const W=2800,H=1600,CW=240,CH=188,PAD=24,GAP=18,MAX_H=16000;
   const valid=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=PAD&&p.x+CW<=W-PAD&&p.y>=PAD&&p.y+CH<=MAX_H-PAD;
   const overlaps=(a,b)=>a.x<b.x+CW+GAP&&a.x+CW+GAP>b.x&&a.y<b.y+CH+GAP&&a.y+CH+GAP>b.y;
-  function layout(ids,saved={},minHeight=H){
+  function layout(ids,saved={},minHeight=H,columns=4){
     const positions={};
+    const perRow=Math.min(columns,Math.floor((W-2*PAD+36)/(CW+36)));
     for(const id of ids){const p=saved?.[id];if(valid(p)&&!Object.values(positions).some(q=>overlaps(p,q)))positions[id]={x:p.x,y:p.y};}
     for(const id of ids){
       if(Object.hasOwn(positions,id))continue;
       for(let y=PAD;y+CH<=MAX_H-PAD;y+=CH+36){
         let found=false;
-        for(let x=PAD;x<PAD+4*(CW+36);x+=CW+36){
+        for(let x=PAD;x<PAD+perRow*(CW+36);x+=CW+36){
           const p={x,y};if(Object.values(positions).some(q=>overlaps(p,q)))continue;
           positions[id]=p;found=true;break;
         }

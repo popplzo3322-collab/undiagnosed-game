@@ -64,7 +64,14 @@
     const newNote = command("＋ 새 메모", () => edit());
     const allLinks = command("전체 연결 보기", () => { relations.open = !relations.open; select(undefined); });
     const arrange = command("자동 정렬", () => {
-      change(() => { state.positions = {}; state.height = undefined; });
+      const ids = board.placedNodes(state).map(item => item.id);
+      const aspect = viewport.clientWidth / Math.max(1, viewport.clientHeight);
+      const columns = Math.max(1, Math.round(Math.sqrt(ids.length * aspect * (CH+36)/(CW+36))));
+      change(() => {
+        const arranged = layout(ids,{},undefined,columns);
+        state.positions = arranged.positions;
+        state.height = arranged.height;
+      });
       fit();
     });
     const arrangeSelection = command("선택 정렬", alignSelection);

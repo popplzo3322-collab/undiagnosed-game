@@ -55,6 +55,7 @@ async function main() {
       const prior=await page.locator("#labmodal").textContent();
       await page.keyboard.press("Escape");
       await page.getByRole("button",{name:"임상 추론실",exact:true}).click();
+      await page.locator(".cr-room").getByLabel("단서 유형").selectOption("검사");
       const entries=page.locator(".cr-inventory-item");
       assert.equal(await entries.count(),4);
       assert.match(await entries.first().textContent(),/1턴/);
@@ -67,7 +68,7 @@ async function main() {
         await play(page,5,route);
         const report=await page.evaluate(()=>g.labs[0]);
         assert.equal(report.taken,3);
-        assert.match(await page.locator(".ug-patient").textContent(),stable ? /조금씩 안정되는 상태/ : /심해지는|계속되는|소변량 감소|상태 악화/);
+        assert.match(await page.locator(".ug-patient").textContent(),stable ? /조금씩 안정되는 상태/ : /달라진 혈압과 소변량/);
         assert.ok(report.rows.some(row=>row[1].includes(stable ? "1.6" : "2.4")));
       });
     }

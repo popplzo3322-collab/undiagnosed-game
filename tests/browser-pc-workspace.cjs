@@ -196,11 +196,9 @@ async function checkBoard(browser) {
     const oldLocations=await boardState(page);
     const oldLinkCoordinates=await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute("points")));
     const point=await grip.boundingBox();
-    const surface=await page.locator(".cr-surface").boundingBox();
     await page.mouse.move(point.x+2,point.y+2);
     await page.mouse.down();
-    // The auto-arranged cards occupy the first four columns. Drag to a free column.
-    await page.mouse.move(surface.x+surface.width*.57,point.y+2,{steps:8});
+    await page.mouse.move(box.x+box.width*.95,point.y+2,{steps:8});
     await page.mouse.up();
     assert.notDeepEqual(await boardState(page),oldLocations);
     assert.notDeepEqual(await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute("points"))),oldLinkCoordinates);
