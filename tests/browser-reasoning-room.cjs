@@ -39,6 +39,21 @@ async function checkCase(browser, number) {
     page.on("console", item => { if (item.type() === "error" && !item.location().url.endsWith("/favicon.ico")) issues.push(item.location().url + " " + item.text()); });
     const before = await gameState(page);
     await openRoom(page);
+    const art = await room(page).locator(".cr-room-decor").evaluate(async decor => {
+      const css = getComputedStyle(decor);
+      const url = css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if (!url) return null;
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const area = decor.parentElement.querySelector(".cr-viewport").getBoundingClientRect();
+      return { path: new URL(url).pathname, width: image.naturalWidth, height: image.naturalHeight,
+        sizing: css.backgroundSize, boardLeft: area.left, boardRight: area.right };
+    });
+    assert.deepEqual([art?.path, art?.width, art?.height, art?.sizing],
+      ["/assets/shared/clinical-reasoning/room-background.png", 1672, 941, "contain"]);
+    const viewportWidth = page.viewportSize().width;
+    assert.ok(art.boardLeft > viewportWidth * .1 && art.boardLeft < viewportWidth * .3 && art.boardRight > viewportWidth * .9);
     assert.equal(await room(page).locator(".cr-card").count(), 0);
     assert.equal(await page.evaluate(() => document.querySelector("main").inert), true);
     assert.equal(await gameState(page), before);
@@ -49,6 +64,8 @@ async function checkCase(browser, number) {
     if (number === 1) {
       await perform(page, number, "hH-02");
       await openRoom(page);
+      assert.equal(await room(page).locator(".cr-card:not(.cr-note)").count(), 0);
+      await room(page).getByRole("button", { name: /H-02/ }).click();
       const evidence = room(page).locator(".cr-card:not(.cr-note)");
       const note = room(page).locator(".cr-note");
       await evidence.getByRole("button", { name: "상세 보기" }).click();
@@ -126,6 +143,7 @@ async function checkCase(browser, number) {
       await closeRoom(page);
       await perform(page, number, "|");
       await openRoom(page);
+      await room(page).getByRole("button", { name: /항체/ }).click();
       const result = room(page).locator("[data-card-id^=report]");
       assert.equal(await result.count(), 1);
       assert.match(await result.textContent(), /2턴/);
@@ -175,6 +193,11 @@ async function checkTrialSequence(browser) {
   const page = await context.newPage();
   await isolateLegacyRules(page);
   try {
+    await page.goto(host + "/");
+    const logo = page.getByRole("img", { name: "UNDIAGNOSED · 미확진" });
+    await logo.evaluate(img => img.decode());
+    assert.deepEqual(await logo.evaluate(img => [img.naturalWidth, img.naturalHeight]), [2172, 724]);
+    if (size) await page.screenshot({ path: path.join(size,"undiagnosed-title-1366.png"), animations:"disabled" });
     await page.goto(host + "/?cases");
     const choice = number => page.locator(`.world-case[data-case-id="case-00${number}"]`);
     await choice(1).waitFor();

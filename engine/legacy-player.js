@@ -39,10 +39,27 @@
     let notify = () => {};
     let achievements = () => [];
     const hasRoom = /^case-0(0[1-9]|1\d|20)$/.test(id) && Boolean(root.UGReasoningRoom);
+    const soundtrack = root.UGSeasonMusic;
+    let encounterMusic, formMusic, clinicalMusicActive = false;
     let clinicalState, board, trace, room, finalReview, diagnostic, openBook, draftButton, openPosthoc;
 
+    function showIntroMusic(screen) {
+      clinicalMusicActive = false;
+      formMusic = undefined;
+      if (soundtrack) root.UGAudio?.setSeasonTrack(screen);
+    }
+
+    function syncMusic() {
+      if (!clinicalMusicActive || !encounterMusic) return;
+      const ending = get("ending");
+      const form = get("diagnosisForm");
+      const finalForm = ending && form && !ending.classList.contains("hidden") && !form.classList.contains("hidden");
+      formMusic = finalForm ? formMusic ?? encounterMusic.report(clinicalState) : undefined;
+      root.UGAudio?.setSeasonTrack(encounterMusic.update(clinicalState), formMusic);
+    }
+
     function refreshBoard() {
-      root.UGReasoningData.refresh(clinicalState, board, id);
+      root.UGReasoningData.refresh(clinicalState, board, id, trace?.actions);
       return board;
     }
 
@@ -109,6 +126,7 @@
     } });
 
     function flush() {
+      if (active) syncMusic();
       const state = active && capture();
       if (!state) return;
       if (!run.save(state, achievements())) notify({ status: "stale" });
@@ -144,16 +162,19 @@
         });
       }
       const criteria = root.UGDiagnosticData?.cases[id];
-      let pendingButton;
+      let pendingButton, bookButton;
       if (hasRoom && criteria && root.UGDiagnosticUI) {
         const nav = main.querySelector(".ug-nav");
         root.UGClinician.mount(nav);
         openBook = root.UGReferenceBook.create(Number(id.slice(-3)) <= 10 ? "season-1" : "season-2", root.caseReference, translate);
         const bookPanel = main.querySelector(".ug-book");
         if (bookPanel) bookPanel.hidden = true;
-        nav.append(UGUI.button(translate("bookTitle"), openBook, {className:"ug-btn"}));
+        bookButton = UGUI.button(translate("bookTitle"), openBook, {className:"ug-btn"});
+        nav.append(bookButton);
         diagnostic = root.UGDiagnosticUI.mount({ id, criteria, getEvidence:() => refreshBoard().acquired,
           change:flush, getPatient:() => main.querySelector("#patientQuote, #speech, #vitals, .ug-patient h2")?.textContent.trim().slice(0,180),
+          finalVisibility: soundtrack ? open =>
+            root.UGAudio?.setFinalReport(open ? formMusic ?? encounterMusic.report(clinicalState) : false) : undefined,
           openReference:openBook, openRoom:() => room.open(), tr:translate });
         draftButton = UGUI.button(translate("diagnosticOpen"), () => { if (active) diagnostic.openDraft(); }, {className:"ug-btn"});
         nav.append(draftButton);
@@ -191,6 +212,8 @@
         }
       }
 
+      root.UGPCWorkspace?.mount({ main, intro, roomButton: main.querySelector(".cr-entrance"),
+        bookButton, reportButton: draftButton });
       const accessNotice = notice.cloneNode();
       accessNotice.hidden = true;
       notice.after(accessNotice);
@@ -217,6 +240,7 @@
         const game = session.checkpoint();
         return game && { game, view: getView(), form: captureForm(),
           report: room?.active() ? null : UGReports.checkpoint(),
+          ...(encounterMusic && { music: encounterMusic.save() }),
           ...(hasRoom && { reasoning: root.UGReasoningData.save(refreshBoard()), assessmentTrace: trace }),
           ...(diagnostic && { diagnostic:diagnostic.checkpoint() }) };
       };
@@ -231,6 +255,8 @@
         if (!UGRuns.allowNew(previous.status, translate)) return;
         if (!run.begin(capture(), previous)) { refresh(); return; }
         active = true;
+        clinicalMusicActive = true;
+        syncMusic();
         open.call(this, event);
         root.UGAudio?.beginMusic();
         UGRuns.showNotice(liveNotice, inspect(), translate);
@@ -255,6 +281,8 @@
         }
         active = true;
         clinicalState = state;
+        if (soundtrack) encounterMusic = soundtrack.encounter(id, data.music);
+        clinicalMusicActive = true;
         if (hasRoom) {
           board = root.UGReasoningData.create(data.reasoning, !data.reasoning);
           trace = newTrace(data.assessmentTrace, false);
@@ -266,6 +294,7 @@
         render();
         renderBook();
         applyForm(data.form);
+        syncMusic();
         open.call(start);
         root.UGAudio?.beginMusic();
         if (data.report) UGReports.restore(data.report);
@@ -331,6 +360,7 @@
         return diagnostic.gate(kind, callback);
       },
       recordAction,
+      showIntroMusic,
       recordEvidence(title, text, kind = "문진") {
         if (!hasRoom || !active) return;
         const item = Object.values(board.records).find(record => record.report.title === title);
@@ -340,7 +370,10 @@
         flow.clear();
         diagnostic?.reset();
         if (draftButton) draftButton.hidden = false;
-        root.UGAudio?.stopMusic();
+        if (soundtrack) {
+          encounterMusic = soundtrack.encounter(id);
+          showIntroMusic(get("worldScreen") && !get("worldScreen").classList.contains("hidden") ? "menu" : "prologue");
+        } else root.UGAudio?.stopMusic();
         if (hasRoom) {
           room?.reset();
           finalReview?.remove();

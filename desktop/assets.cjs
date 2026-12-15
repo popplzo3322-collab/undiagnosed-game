@@ -13,6 +13,7 @@ const contentTypes = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".ogg": "audio/ogg",
+  ".mp3": "audio/mpeg",
   ".wav": "audio/wav"
 };
 

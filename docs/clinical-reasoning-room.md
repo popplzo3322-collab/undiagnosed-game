@@ -46,7 +46,11 @@ CASE 001~020은 같은 추론실 모듈과 진료 결과보고서를 사용한�
 
 `window`에서 `ug-reasoning-audio`를 구독하면 `event.detail.event`와 `event.detail.caseId`를 받는다. 이벤트는 `enter`, `exit`, `card-inspect`, `paper`, `note-pin`, `card-move`, `link-create`, `link-delete`다. 음원이 승인되면 리스너에서 사용자 BGM 및 효과음 설정과 별도 장면 페이드를 연결한다. 추론실 안에서 진료용 알람을 다시 사용하지 않는다.
 
-배경은 임시 CSS 아트다. 승인된 단일 배경으로 교체할 때 `.cr-room`의 `--reasoning-room-art`에 파일 URL을 지정하면 기존 CSS 배경과 소품 위에 표시된다. 웹 패키지에서는 이미지 의존성을 패키징 규칙에 추가한다. 카드와 연결선, 문구는 별도 조작 레이어에서 렌더링한다.
+추론실은 공통 배경 `assets/shared/clinical-reasoning/room-background.png`를 사용한다. `engine/reasoning-room.css`의 `--reasoning-room-art`에서 교체할 수 있다. 데스크톱에서는 1672×941 원본 프레임을 기준으로 실제 캔버스를 이미지 속 보드 안에 배치한다. 새 이미지의 화이트보드 위치나 비율이 달라지면 같은 CSS의 배경 프레임과 작업 영역 위치를 조정한다. 카드, 연결선, 문구는 별도의 조작 레이어에서 렌더링한다.
+
+게임 타이틀은 `index.html`의 `.world-title-media`에서 `assets/shared/brand/undiagnosed-title.png`를 표시한다. 정지 이미지와 애니메이션 이미지는 이 경로와 요소에서 교체할 수 있다. 가로세로 비율이 바뀌면 이미지의 `width`, `height` 및 `.world-title-media img`의 비율을 함께 지정한다. 스튜디오 로고는 별도 자산이다.
+
+웹 빌드는 선택된 페이지가 HTML 또는 CSS에서 참조하는 두 자산을 포함하고, Windows 빌드는 공통 `assets/`에서 복사한다.
 
 ## 빌드 재현
 

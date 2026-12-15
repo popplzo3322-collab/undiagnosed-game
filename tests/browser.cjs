@@ -8,6 +8,7 @@ const { currentOutcome, revisedNarrative } = require("./season1-endings.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const baseline = process.env.CASE_BASELINE ?? "http://127.0.0.1:3001";
+const currentBaseline = process.env.CASE_BASELINE_RULES === "current";
 const cases = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Array.from({ length: 20 }, (_, i) => i + 1);
 const url = (base, number) => base + (number === 1 ? "/" : "/case" + String(number).padStart(3, "0") + ".html");
 
@@ -86,21 +87,21 @@ async function run(browser, n, scenario) {
       const [before, after] = await Promise.all([snapshot(left.page), snapshot(right.page)]);
       const original = before.state.ended ? await endingId(left.page) : undefined;
       const observed = after.state.ended ? await endingId(right.page) : undefined;
-      if (n === 1 && scenario.achievements?.includes("emergency-response") && !original) {
+      if (!currentBaseline && n === 1 && scenario.achievements?.includes("emergency-response") && !original) {
         const ending = after.nodes.ending;
         if (!ending[0].includes("hidden")) {
           assert.match(ending[1], /획득한 성취: 응급 상황 대응/);
           ending[1] = ending[1].replace("획득한 성취: 응급 상황 대응", "");
         }
       }
-      if (n === 7 && expected.ending === "D-untreated" && after.state.turn >= 2) {
+      if (!currentBaseline && n === 7 && expected.ending === "D-untreated" && after.state.turn >= 2) {
         // Detailed new vital signs, warnings and rescue gates are checked separately in browser-season-flow.
         for (const key of ["speech", "vitals"]) {
           assert.notEqual(after.nodes[key][1], before.nodes[key][1], "Untreated CASE 007 deteriorates");
           after.nodes[key][1] = before.nodes[key][1];
         }
       }
-      if (observed && expected.previousEnding && observed === expected.ending) {
+      if (!currentBaseline && observed && expected.previousEnding && observed === expected.ending) {
         assert.equal(original ?? scenario.ending ?? expected.previousEnding, expected.previousEnding, "Reviewed predecessor outcome");
         assert.match(after.nodes.ending[1], new RegExp(expected.text));
         assert.match(after.nodes.ending[1], /사망/);
@@ -110,7 +111,7 @@ async function run(browser, n, scenario) {
           assert.equal(after.state.outcome, observed);
           after.state.outcome = before.state.outcome;
         }
-      } else if (revisedNarrative[n]?.[observed]) {
+      } else if (!currentBaseline && revisedNarrative[n]?.[observed]) {
         const [oldText, newText] = revisedNarrative[n][observed];
         assert.ok(before.nodes.ending[1].includes(oldText));
         assert.ok(after.nodes.ending[1].includes(newText));
@@ -127,6 +128,7 @@ async function run(browser, n, scenario) {
         after.nodes.ending[1] = before.nodes.ending[1];
       }
       assert.deepEqual(after, before, "Case " + n + " " + stage);
+      if (currentBaseline) assert.equal(observed, original, "Case " + n + " " + stage + " saved ending");
       assert.ok(after.state.ap >= 0 && (after.state.count ?? after.state.testCount) <= 2);
       assert.deepEqual([...left.errors, ...right.errors], []);
     };

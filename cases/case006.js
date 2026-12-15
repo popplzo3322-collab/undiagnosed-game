@@ -2,16 +2,17 @@
 "use strict";
 
 const gameplay = UGGame.openCase("case-006");
+const scenes = createLegacySceneView("case006SceneImages", { endings: { A: 6, B: 7, C: 8, D: 9, "D-systemic-complications": 10 } });
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGUI.prepareCase();
+function reset(){UGUI.prepareCase();scenes.showEnding($("endingScene"));
  g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,response:""});
  tab="history";bookTab="활력징후";
- $("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("final").classList.add("hidden");
+ $("intro").classList.remove("hidden");$("intro").scrollTop=0;$("ending").classList.add("hidden");$("final").classList.add("hidden");
  $("diagnosisForm").classList.add("hidden");$("labmodal").classList.add("hidden");
  $("guess").value="";$("memo").value="";$("final").textContent="";$("submit").disabled=false;
  log("응급실 기록","왼쪽 경골 골절 정복 및 부목 고정 이후 통증이 재발했습니다. 왼발은 따뜻하고 발등 맥박이 촉지됩니다.");render();
@@ -86,7 +87,7 @@ function submitFinal(){
  const correct=guess==="compartment";
  const saved=correct&&g.surgeryTurn&&g.tx.consult<=3&&(g.surgeryTurn-g.tx.consult)<=2;
  const fatal=prolongedCompression();
- const grade=saved?"A":g.surgeryTurn?(correct?"B":"C"):"D";gameplay.complete(fatal?"D-systemic-complications":grade);window.UGSFX?.ending(grade);
+ const grade=saved?"A":g.surgeryTurn?(correct?"B":"C"):"D";const endingId=fatal?"D-systemic-complications":grade;gameplay.complete(endingId);scenes.showEnding($("endingScene"), endingId);window.UGSFX?.ending(grade);
  $("endingTitle").textContent="ENDING "+grade+" · "+(fatal?"늦게 도착한 기록":saved?"기능 보존":g.surgeryTurn?(correct?"늦은 감압":"감압 후 진단 불일치"):"수술 지연");
  $("endingBody").textContent=fatal
  ?"외부 압박을 풀거나 응급 수술 평가로 이어지지 않은 채 진료가 끝났습니다. 이후 수 시간에 걸쳐 다리 근육의 손상이 진행되었습니다. 뒤늦은 감압과 집중치료에도 광범위한 근육 손상과 급성 신장 손상으로 심각한 전해질 이상이 지속되었습니다. 환자는 다음 날 치명적인 부정맥으로 사망했습니다. 의료진은 처음 발가락의 힘이 떨어졌다고 기록된 시점을 다시 확인했습니다."
@@ -116,7 +117,11 @@ function renderActions(){
 }
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function render(){
- const p=encounterState();$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
+ const p=encounterState();
+ scenes.show($("patientScene"), g.ended ? undefined : Math.min(g.turn + 1, 4));
+ // The surgery action advances immediately to the final assessment.
+ if (!g.submitted) scenes.show($("endingScene"), g.ended && g.surgeryTurn ? 5 : undefined);
+ $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";

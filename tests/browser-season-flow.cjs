@@ -50,7 +50,8 @@ async function expectThumbnails(page) {
           Math.abs(lock.y + lock.height / 2 - bounds.y - bounds.height / 2) < 1
       };
     });
-    assert.match(visual.path, new RegExp(`/assets/season-1/thumbnails/${id.replace("-", "")}(?:-960)?\\.webp$`));
+    const cut = id === "case-002" ? "02" : "01";
+    assert.match(visual.path, new RegExp(`/assets/season-1/noir/opening/${id.replace("-", "")}_${cut}_[a-z_]+\\.webp$`));
     assert.equal(visual.filter, locked ? "grayscale(1) brightness(0.62)" : "none", id);
     assert.equal(visual.cardOpacity, "1", id);
     assert.equal(Boolean(visual.lockCentered), locked, id);
@@ -62,7 +63,7 @@ async function expectThumbnails(page) {
 async function missingThumbnailCheck(browser) {
   const page = await browser.newPage();
   try {
-    await page.route("**/assets/season-1/thumbnails/case001*.webp", route => route.fulfill({ status: 404 }));
+    await page.route("**/assets/season-1/noir/opening/case001*.webp", route => route.fulfill({ status: 404 }));
     await page.goto(target + "/?cases");
     const first = card(page, expected[0]);
     await first.waitFor();

@@ -171,6 +171,7 @@ function createWindow() {
     minWidth: 640,
     minHeight: 480,
     title: brand.title,
+    icon: path.join(webRoot, "assets", "shared", "brand", "undiagnosed-title.png"),
     backgroundColor: "#07111c",
     show: false,
     webPreferences: {

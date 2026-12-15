@@ -100,11 +100,14 @@ async function smoke(profile) {
     await page.locator("#chooseCase001").waitFor();
     const startup = await page.evaluate(async () => {
       const logo = document.querySelector("img[src$='studio-pinetree-hill.svg']");
+      const titleArt = document.querySelector(".world-title-media img");
+      await titleArt.decode();
       const catalog = await UGCatalog.load();
       return {
         origin: location.origin,
         hasProcess: typeof process !== "undefined",
         logo: logo?.complete && logo.naturalWidth > 0,
+        titleArt: [titleArt.naturalWidth, titleArt.naturalHeight],
         cases: catalog.packages.flatMap(pack => pack.cases).filter(item => /^case-\d{3}$/.test(item.id)).length
       };
     });
@@ -113,13 +116,20 @@ async function smoke(profile) {
       await profileDialog.getByLabel("담당 의료진 성명").fill("서연 QA");
       await profileDialog.getByRole("button", {name:"의료진 등록"}).click();
     }
-    assert.deepEqual(startup, { origin: "misdiagnosed://game", hasProcess: false, logo: true, cases: 20 });
+    assert.deepEqual(startup, { origin: "misdiagnosed://game", hasProcess: false, logo: true, titleArt: [2172, 724], cases: 20 });
     await page.evaluate(() => UGProgress.settings({ bgmVolume: 0.27, sfxVolume: 0.63 }));
     await page.locator("#chooseCase001").click();
     await page.locator("#startCase").click();
     await play(page, 1, "xI-03");
     await page.evaluate(() => UGReports.close());
     await page.getByRole("button", { name:"임상 추론실" }).click();
+    const roomArt = await page.locator(".cr-room-decor").evaluate(async scene => {
+      const image = new Image();
+      image.src = getComputedStyle(scene).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+      await image.decode();
+      return [new URL(image.src).origin, image.naturalWidth, image.naturalHeight];
+    });
+    assert.deepEqual(roomArt, ["misdiagnosed://game", 1672, 941]);
     await page.getByRole("button", { name:/새 메모/ }).click();
     await page.getByLabel("메모 내용").fill("앱을 다시 실행한 뒤 영상과 비교");
     await page.getByRole("button", { name:"메모 저장" }).click();

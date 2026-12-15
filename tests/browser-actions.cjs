@@ -4,6 +4,7 @@ const { chromium } = require("playwright");
 const { open } = require("./browser.cjs");
 const { clickLegacy, seedPreviousCase } = require("./legacy-controls.cjs");
 const witnesses = require("./legacy-action-witnesses.json");
+const { normalizeClinicalSnapshot } = require("./pc-playtest-deltas.cjs");
 
 const target = process.env.CASE_TARGET ?? "http://127.0.0.1:3000";
 const baseline = process.env.CASE_LOGIC_BASELINE ?? "http://127.0.0.1:3001";
@@ -35,7 +36,12 @@ async function checkCase(browser, n) {
   try {
     const [before, after] = await Promise.all([open(context, baseline, n), open(context, target, n)]);
     const snapshots = await Promise.all([states(before.page, n), states(after.page, n)]);
-    assert.deepEqual(snapshots[1], snapshots[0], "Case " + n);
+    const entries = data => Object.entries(data).map(([name, value]) => [name, JSON.parse(value)]);
+    const verified = entries(snapshots[1]);
+    if (process.env.CASE_APPROVED_PLAYTEST === "1") {
+      for (const [,row] of verified) normalizeClinicalSnapshot(n,row.state);
+    }
+    assert.deepEqual(verified, entries(snapshots[0]), "Case " + n);
     assert.deepEqual([...before.errors, ...after.errors], []);
     return Object.keys(snapshots[1]).length;
   } finally {

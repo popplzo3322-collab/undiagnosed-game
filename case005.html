@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>미확진 | CASE 005 다 나은 줄 알았는데</title>
 <link rel="stylesheet" href="./shared-ui.css?v=8">
+<link rel="stylesheet" href="./engine/legacy-scenes.css">
 <style>
 :root{font-family:system-ui,-apple-system,'Pretendard','Noto Sans KR',sans-serif;background:#0b1119;color:#eaf3fc}
 *{box-sizing:border-box}body{margin:0}button,textarea,select{font:inherit}button{cursor:pointer}
@@ -55,14 +56,16 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 .modal-note{padding:16px 20px;font-size:12px;line-height:1.8;color:#465e70;white-space:pre-wrap}
 @media(max-width:540px){.modal-meta{grid-template-columns:1fr}.lab-table th,.lab-table td{padding:9px 7px;font-size:11px}.cover-foot .cover-btn{width:100%}}
 </style>
-<link rel="stylesheet" href="./engine/reasoning-room.css">
+<link rel="stylesheet" href="./engine/reasoning-room.css?v=2">
 <link rel="stylesheet" href="./engine/v1.css">
+<link rel="stylesheet" href="./engine/pc-workspace.css?v=1">
 </head>
 <body>
 <section class="cover" id="intro" aria-label="CASE 005 프롤로그">
  <div class="cover-inner">
   <div class="cover-kicker">UNDIAGNOSED · 미확진 · CASE 005</div>
   <h1>다 나은 줄 알았는데</h1>
+  <figure class="case-scene"><img data-scene="1" src="./assets/season-1/noir/opening/case005_01_home.webp" alt="집에서 열이 난 아이와 어머니" width="960" height="540" decoding="async"></figure>
   <div class="cover-lead">추석 연휴가 끝난 뒤, 배탈로 동네 병원을 다녀온 아이가 다시 응급실에 왔습니다. 보호자는 설사가 줄었다며 안도했지만, 아이의 상태는 생각보다 좋지 않습니다.</div>
   <div class="cover-paper">
    <h2>응급실 접수 · 7세 여아</h2>
@@ -70,7 +73,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
    <blockquote>어머니: "연휴 끝나고 배가 아파서 동네 병원에 다녀왔어요. 장염 같다고 하셔서 약도 받아왔고요."
 
 "그런데 어제부터 설사는 좀 줄었는데, 애가 너무 축 늘어져요. 오늘은 화장실도 거의 안 갔어요. 밥을 못 먹어서 그런 걸까요?"</blockquote>
-   <p><b>초기 기록</b> · 체온 37.2°C · 혈압 121/79 mmHg · 심박수 118회/분 · 호흡수 22회/분 · SpO₂ 99% · 의식 명료</p>
+  <p><b>초기 기록</b> · 체온 37.2°C · 혈압 121/79 mmHg · 심박수 118회/분 · 호흡수 22회/분 · SpO₂ 99% · 의식 명료</p>
    <p class="cover-note">이전에 받은 진단은 당시 증상을 바탕으로 한 판단입니다. 현재 상태에 대한 평가가 필요합니다. 병명과 식사 노출력 등은 진료를 통해 확인해야 합니다.</p>
    <div class="cover-foot"><a class="cover-btn" href="./?cases">전체 사건 목록</a><button type="button" class="cover-btn" id="start">진료 시작 →</button></div>
   </div>
@@ -91,7 +94,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  <section class="ug-card ug-patient">
   <div class="ug-eyebrow" id="statecode">S1 · 응급실 내원</div>
   <h2 id="statetitle">설사는 줄었지만</h2>
-  <div id="speech" class="note"></div><div id="vitals" class="vitals"></div>
+  <div id="speech" class="note"></div><div id="patientScene"></div><div id="vitals" class="vitals"></div>
   <p class="ug-hint" id="statehint">진료 중 직접 확인한 증상과 검사만 공개됩니다.</p>
   <div class="ug-patient-flags"><h3>치료 기록</h3><div id="flags"></div></div>
  </section>
@@ -106,6 +109,7 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
  <section class="ug-final hidden" id="ending">
    <span class="ug-eyebrow">CASE 005 · 마지막 기록</span><h2 id="endingTitle">다 나은 줄 알았는데</h2>
    <p class="ending-text" id="endingBody"></p>
+   <div id="endingScene"></div>
    <div class="final-options hidden" id="diagnosisForm">
     <label for="guess">환자의 현재 상태를 가장 잘 설명하는 진단</label>
     <select id="guess">
@@ -132,18 +136,30 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
   <div id="labbody"></div>
  </div>
 </div>
+<template id="case005SceneImages">
+  <img data-scene="2" src="./assets/season-1/noir/scene/case005_02_intake.webp" alt="어머니 곁에서 초진을 받는 아이">
+  <img data-scene="3" src="./assets/season-1/noir/scene/case005_03_fatigue.webp" alt="피로로 눈을 감은 아이">
+  <img data-scene="4" src="./assets/season-1/noir/scene/case005_04_swelling.webp" alt="부종과 소변량을 살피는 의료진">
+  <img data-scene="5" src="./assets/season-1/noir/scene/case005_05_stabilizing.webp" alt="병상에서 안정을 찾아가는 아이">
+  <img data-scene="6" src="./assets/season-1/noir/scene/case005_06_worsening.webp" alt="전신 상태가 악화된 아이">
+  <img data-scene="7" src="./assets/season-1/noir/scene/case005_07_ending_a.webp" alt="회복한 아이">
+  <img data-scene="8" src="./assets/season-1/noir/scene/case005_08_ending_b.webp" alt="입원 치료를 이어가는 아이">
+  <img data-scene="9" src="./assets/season-1/noir/scene/case005_09_ending_c.webp" alt="소변량을 계속 확인하는 의료진">
+  <img data-scene="10" src="./assets/season-1/noir/scene/case005_10_ending_d.webp" alt="환자가 떠난 뒤 비어 있는 침대">
+</template>
 <script src="./case-reference.js"></script>
 <script src="./report-ui.js?v=6"></script>
-<script src="./game-sfx.js?v=6"></script>
+<script src="./game-sfx.js?v=8"></script>
 <script src="./engine/core.js?v=2"></script>
 <script src="./engine/progress.js?v=5"></script>
 <script src="./engine/ui.js"></script>
-<script src="./engine/localization.js?v=7"></script>
-<script src="./engine/audio.js?v=3"></script>
-<script src="./engine/settings-ui.js"></script>
+<script src="./engine/localization.js?v=5"></script>
+<script src="./engine/season1-bgm.js?v=2"></script>
+<script src="./engine/audio.js?v=5"></script>
+<script src="./engine/settings-ui.js?v=2"></script>
 <script src="./engine/run.js?v=2"></script>
 <script src="./engine/catalog.js?v=4"></script>
-<script src="./engine/case-flow.js?v=4"></script>
+<script src="./engine/case-flow.js?v=6"></script>
 <script src="./engine/reasoning-board.js"></script>
 <script src="./engine/reasoning-data.js"></script>
 <script src="./engine/clinical-review.js"></script>
@@ -153,12 +169,14 @@ button:disabled{opacity:.4;cursor:not-allowed}a{color:#96d6ea}.hidden{display:no
 <script src="./engine/v1-locales.js"></script>
 <script src="./engine/diagnostic-model.js"></script>
 <script src="./engine/clinician.js"></script>
-<script src="./engine/reference-book.js"></script>
-<script src="./engine/diagnostic-ui.js"></script>
+<script src="./engine/reference-book.js?v=2"></script>
+<script src="./engine/diagnostic-ui.js?v=2"></script>
 <script src="./cases/diagnosis-trial.js"></script>
 <script src="./cases/diagnosis-season1.js"></script>
-<script src="./engine/legacy-player.js?v=6"></script>
+<script src="./engine/pc-workspace.js?v=1"></script>
+<script src="./engine/legacy-player.js?v=8"></script>
 <script src="./cases/case005-data.js?v=2"></script>
+<script src="./engine/legacy-scenes.js"></script>
 <script src="./cases/case005.js?v=room1"></script>
 </body>
 </html>

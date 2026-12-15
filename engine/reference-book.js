@@ -131,11 +131,15 @@
     }
 
     search.oninput = () => { listing = "contents"; drawIndex(); };
-    dialog.addEventListener("close", () => root.UGSFX?.interface?.("book-close"));
+    dialog.addEventListener("close", () => {
+      if (!dialog.open) root.UGAudio?.setReference(false);
+      root.UGSFX?.interface?.("book-close");
+    });
     return () => {
       if (dialog.open) return;
       draw();
       dialog.showModal();
+      root.UGAudio?.setReference(true);
       root.UGSFX?.interface?.("book-open");
     };
   }

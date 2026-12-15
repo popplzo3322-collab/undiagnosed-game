@@ -2,18 +2,25 @@
 "use strict";
 
 const gameplay = UGGame.openCase("case-010");
+const scenes = createLegacySceneView("case010SceneImages", { endings: { A: 6, B: 5, "B-rescue": 7, "B-no-dialysis": 8, C: 4, D: 9, "D-electrolyte-crisis": 10 } });
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,k:5.3,p:4.9,ua:8.1,ca:8.4,cr:1.3,ldh:1450,glucose:108,crisis:false,rescue:false,verified:false,dialysis:false,response:"",latestDialogue:"",outcome:null});tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("병동 호출","첫 항암치료 후 손끝 저림, 구역감, 두근거림과 배뇨 감소가 나타났습니다.");render();}
+function reset(){UGUI.prepareCase();scenes.showEnding($("endingScene"));g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,k:5.3,p:4.9,ua:8.1,ca:8.4,cr:1.3,ldh:1450,glucose:108,crisis:false,rescue:false,verified:false,dialysis:false,response:"",latestDialogue:"",outcome:null});tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("병동 호출","첫 항암치료 후 손끝 저림, 구역감, 두근거림과 배뇨 감소가 나타났습니다.");render();}
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return i!==10||g.turn>=2&&g.t.size>0;}
-function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];if(i===10){if(g.crisis&&!g.rescue){speaker="어머니";answer="갑자기 대답을 잘 못하고 가슴이 이상하다고 했어요.";}else if(g.dialysis){answer="가슴 두근거림은 줄었어요. 아직 힘은 없지만 아까보다는 나아요.";}else{answer="가슴은 좀 덜 두근거릴 때도 있는데 소변이 여전히 잘 안 나와요.";}}g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
-function encounterState(){const bad=g.crisis&&!g.rescue,stable=g.dialysis&&g.k<5.5;const title=bad?"모니터 경고 · 순환 악화":g.rescue?"응급 대응 후 집중 관찰":stable?"집중치료 후 재평가":g.turn>=3?"배뇨 감소와 전신 증상":"항암치료 후 상태 변화";const speech=bad?"모니터에서 넓고 불규칙한 박동이 반복됩니다. 환자가 어지럼증을 호소하며 반응이 느려집니다.":g.rescue?"응급 안정화와 전문팀 평가가 진행 중입니다. 원인 치료와 추적 관찰이 필요합니다.":stable?"환자는 가슴 두근거림이 줄었다고 말합니다. 배설량과 대사 지표를 지속 추적하고 있습니다.":g.turn>=3?"환자는 손끝 저림과 무기력을 호소합니다. 소변량 감소가 이어집니다.":"환자는 손을 쥐었다 펴며 가슴이 두근거린다고 말합니다.";return ["S"+g.turn+" · 병동 진료",title,speech+(g.response?"\n\n"+g.response:""),"36.8",bad?"82/48":stable?"112/72":g.rescue?"104/66":"108/68",bad?"142":stable?"92":g.k>=6?"118":"108",bad?"30":stable?"20":"22","97","환자의 증상, 치료 전후 기록 및 실제 확보한 검사 결과를 종합하세요."];}
+function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];if(i===10){if(g.crisis&&!g.rescue){speaker="어머니";answer="갑자기 대답을 잘 못하고 가슴이 이상하다고 했어요.";}else if(g.dialysis){answer="가슴 두근거림은 줄었어요. 아직 힘은 없지만 아까보다는 나아요.";}else if(g.rescue||(g.tx.potassium&&g.k<6)){answer="아까보다는 가슴이 덜 두근거려요. 그런데 소변은 여전히 잘 안 나와요.";}
+else{answer="아직도 가슴이 두근거려요. 소변도 잘 안 나오고요.";}}
+if(i!==10&&g.crisis&&!g.rescue&&speaker==="한지훈"){
+ speaker="병동 간호사";
+ answer="지금은 반응이 느려 환자에게 직접 확인하기 어렵습니다. 관찰 기록과 병력을 먼저 확인하겠습니다.";
+}
+g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
+function encounterState(){const bad=g.crisis&&!g.rescue,stable=g.dialysis&&g.k<5.5;const title=bad?"모니터 경고 · 순환 악화":g.rescue?"응급 대응 후 집중 관찰":stable?"집중치료 후 재평가":g.turn>=3?"배뇨 감소와 전신 증상":"항암치료 후 상태 변화";const speech=bad?"모니터에서 넓고 불규칙한 박동이 반복됩니다. 환자가 어지럼증을 호소하며 반응이 느려집니다.":g.rescue?"응급 안정화와 전문팀 평가가 진행 중입니다. 원인 치료와 추적 관찰이 필요합니다.":stable?"환자는 가슴 두근거림이 줄었다고 말합니다. 배설량과 대사 지표를 지속 추적하고 있습니다.":g.turn>=3?"환자는 손끝 저림과 무기력을 호소합니다. 소변량 감소가 이어집니다.":"환자는 손을 쥐었다 펴며 가슴이 두근거린다고 말합니다.";return ["S"+g.turn+" · 병동 진료",title,speech+(g.response?"\n\n"+g.response:""),"36.8",bad?"82/48":stable?"112/72":g.rescue?"104/66":"108/68",bad?"142":stable?"92":g.k>=6?"118":"108",bad?"30":stable?"20":"22","97","환자의 증상, 치료 전후 기록 및 실제 확보한 검사 결과를 종합하세요.",bad?4:g.rescue||stable?5:g.turn>=3?3:2];}
 function ecgFigure(k,bad){
  const severe=bad||k>=6.5,peaked=k>=6&&!severe,rate=severe?142:k>=6?118:g.dialysis?92:108;
  const pts=[],put=(t,mv)=>{if(t<=6)pts.push((65+t*125).toFixed(2)+","+(145-mv*50).toFixed(2));};
@@ -70,7 +77,7 @@ else if(g.crisis&&g.rescue){out="B";title="다시 이어진 시간";body="응급
 else if(!g.tx.potassium||!g.tx.urate){out="D";title="치료의 그림자";body="종양 치료는 시작되었지만 새롭게 나타난 대사 이상을 충분히 치료하지 못했습니다. 환자는 장기 기능 악화로 전문팀의 추가 응급 평가를 받습니다.\n\n“암이 좋아지고 있다는데, 왜 이렇게 아픈 거죠?”\n\n그 질문에 답하기까지 시간이 더 필요했습니다.";}
 else if(!g.dialysis){out="B";title="아직 남아 있는 숫자";body="요산과 칼륨에 대한 치료가 시작되었습니다. 그러나 배설량과 신장 기능 이상이 남아 전문팀은 집중 치료 계획을 다시 검토합니다.\n\n어머니는 물컵을 내려놓으며 지훈 씨의 손을 잡았습니다. 이번에는 서두르지 않고 끝까지 확인하기로 했습니다.";}
 else{out="B";title="다음 근무자에게";body="응급 치료가 진행되어 일부 수치가 안정되었습니다. 다만 치료 전후 비교, 재평가 또는 이후 치료 계획이 충분하지 않아 다음 근무자가 집중 감시를 이어갑니다.\n\n달력의 다음 날짜는 아직 비어 있습니다.";}
-g.outcome=out;gameplay.complete(({"다시 이어진 시간":"B-rescue","아직 남아 있는 숫자":"B-no-dialysis"})[title]||out);const grade=out==="D-electrolyte-crisis"?"D":out;window.UGSFX?.ending(grade);$("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;$("final").textContent=out==="A"?"최종 진단 · 종양용해증후군(TLS). 효과적인 항암치료 후 대량의 종양세포가 파괴되면서 칼륨·인·핵산 분해산물이 증가하고 칼슘이 감소할 수 있습니다. 급성 신손상과 부정맥은 중요한 합병증입니다. 요산 저하, 전해질 응급 치료, 체액·배설량 관리와 필요 시 신장대체요법은 서로 다른 역할을 합니다. 라스부리카제는 G6PD 결핍 등 안전성 확인이 필요하고, 무증상 저칼슘혈증은 일률적으로 교정하지 않습니다. 수치·시간·치료 반응은 가상이며 실제 진료는 전문팀의 판단을 따릅니다.\n\n미확진 · SEASON 01 / CASE 010":"";$("final").classList.toggle("hidden",!(out==="A"));}
+g.outcome=out;const endingId=({"다시 이어진 시간":"B-rescue","아직 남아 있는 숫자":"B-no-dialysis"})[title]||out;gameplay.complete(endingId);scenes.showEnding($("endingScene"), endingId);const grade=out==="D-electrolyte-crisis"?"D":out;window.UGSFX?.ending(grade);$("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;$("final").textContent=out==="A"?"최종 진단 · 종양용해증후군(TLS). 효과적인 항암치료 후 대량의 종양세포가 파괴되면서 칼륨·인·핵산 분해산물이 증가하고 칼슘이 감소할 수 있습니다. 급성 신손상과 부정맥은 중요한 합병증입니다. 요산 저하, 전해질 응급 치료, 체액·배설량 관리와 필요 시 신장대체요법은 서로 다른 역할을 합니다. 라스부리카제는 G6PD 결핍 등 안전성 확인이 필요하고, 무증상 저칼슘혈증은 일률적으로 교정하지 않습니다. 수치·시간·치료 반응은 가상이며 실제 진료는 전문팀의 판단을 따릅니다.\n\n미확진 · SEASON 01 / CASE 010":"";$("final").classList.toggle("hidden",!(out==="A"));}
 const actionButton = UGUI.actionButton;
 function renderActions(){
  const nav=$("tabs"),a=$("actions");nav.innerHTML="";a.innerHTML="";
@@ -90,7 +97,9 @@ function renderActions(){
 }
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function render(){
- const p=encounterState();$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
+ const p=encounterState();
+ scenes.show($("patientScene"), g.ended ? undefined : (p[9]));
+ $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";

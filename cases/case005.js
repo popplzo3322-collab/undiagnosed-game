@@ -2,6 +2,7 @@
 "use strict";
 
 const gameplay = UGGame.openCase("case-005");
+const scenes = createLegacySceneView("case005SceneImages", { endings: { A: 7, B: 8, C: 9, D: 10 } });
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 
@@ -11,26 +12,30 @@ let g,tab="history",bookTab="활력징후";
 function reset(){UGUI.prepareCase();
  g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],pending:[],logs:[],tx:{},harm:0,ended:false,submitted:false,outcome:"",response:""});
  tab="history";bookTab="활력징후";
- $("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("diagnosisForm").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("guess").value="";$("submit").disabled=false;$("labmodal").classList.add("hidden");$("memo").value="";
+ $("intro").classList.remove("hidden");$("intro").scrollTop=0;$("ending").classList.add("hidden");$("diagnosisForm").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("guess").value="";$("submit").disabled=false;$("labmodal").classList.add("hidden");$("memo").value="";
  log("응급실 접수",INTRO_LOG);render();
 }
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
+function treatmentResponseBy(turn){
+ return g.harm===0&&[g.tx.electrolyte,g.tx.fluid].some(treated=>treated&&treated<turn);
+}
 function encounterState(){
- const good=!!(g.tx.consult&&g.tx.monitor&&g.harm===0);
+ const good=treatmentResponseBy(g.turn);
  const stage=[
  ["S1 · 초기 평가","설사는 줄었지만","아이는 질문에 대답하지만 쉽게 지쳐 보입니다. 어머니는 설사가 호전되었다고 말하는 반면, 소변량은 눈에 띄게 줄었습니다.","37.2","121/79","118","22","99","소변량이 줄어든 이유를 평가해야 합니다."],
  ["S2 · 상태 재평가","계속되는 무기력","아이는 물을 조금 마시고 다시 눈을 감습니다. 소변량은 여전히 적고 어머니는 얼굴빛이 더 창백해 보인다고 말합니다.","37.1","126/81","122","23","99","단순한 설사 회복 과정인지, 새 합병증이 있는지 재평가가 필요합니다."],
  ["S3 · 지속 관찰","달라진 혈압과 소변량","아이는 팔이 조금 붓는 느낌이라고 말합니다. 어머니는 소변이 여전히 적은 것 같다고 설명합니다. 반복 확인이 필요한 상황입니다.","37.2","131/84","124","24","98","혈액과 신장 기능의 변화를 추적해야 합니다."],
  ["S4 · 경과 판단","갈림길에 선 상태","환자는 병원에서 지속적으로 관찰되고 있습니다. 이전 치료와 검사 선택에 따라 안정화 또는 중증 관리가 필요한 상황입니다.","37.0","128/82","116","22","99","현재 평가와 필요한 후속 대응을 정리해야 합니다."]
  ][g.turn-1].slice();
- if(g.turn>=3&&good){stage[1]="조금씩 안정되는 상태";stage[2]="전문 진료와 집중 감시가 이어집니다. 무기력은 아직 남아 있지만 혈압과 전신 상태는 점차 안정되고 있습니다.";stage[4]="119/75";stage[5]="108";stage[8]="신장기능과 소변량은 계속 추적해야 합니다.";}
- if(g.harm>0&&g.turn>=3){stage[1]="악화되는 전신 상태";stage[2]="아이가 더 지쳐 보이고 혈압과 부종에 대한 반복 확인이 필요합니다. 추가적인 전문 진료가 시급합니다.";stage[4]="136/88";stage[5]="129";}
+ stage[9]=Math.min(g.turn+1,4);
+ if(g.turn>=3&&good){stage[9]=5;stage[1]="조금씩 안정되는 상태";stage[2]="체액 또는 전해질에 대한 처치 이후 경과를 살피고 있습니다. 무기력은 아직 남아 있지만 혈압과 전신 상태는 점차 안정되고 있습니다.";stage[4]="119/75";stage[5]="108";stage[8]="신장기능과 소변량은 계속 추적해야 합니다.";}
+ if(g.harm>0&&g.turn>=3){stage[9]=6;stage[1]="악화되는 전신 상태";stage[2]="아이가 더 지쳐 보이고 혈압과 부종에 대한 반복 확인이 필요합니다. 추가적인 전문 진료가 시급합니다.";stage[4]="136/88";stage[5]="129";}
  if(g.response){stage[2]+="\n\n[처치 직후 기록]\n"+g.response;}
  return stage;
 }
 function reportData(type,reportTurn){
- const harmful=g.harm>0,stabilized=g.tx.consult&&g.tx.monitor&&g.harm===0;
+ const harmful=g.harm>0,stabilized=treatmentResponseBy(reportTurn);
  const later=reportTurn>=3;
  const chemicalCr=later?(stabilized?"1.6":"2.4"):"1.8";
  const chemicalK=later?(stabilized?"5.0":harmful?"6.4":"5.9"):"5.7";
@@ -130,7 +135,7 @@ function submitFinal(){
  const guess=$("guess").value;if(!guess){alert("최종 진단을 선택해 주세요.");return;}
  g.submitted=true;const right=guess==="hus";if(g.outcome==="A"&&!right){g.outcome="B";} $("endingTitle").textContent=EP[g.outcome].title;$("endingBody").textContent=EP[g.outcome].body;
  const explanation="최종 진단: 용혈성요독증후군(HUS).\n\n이 가상 사건에서는 시가독소 생성 대장균(STEC)에 의한 장 감염 이후, 적혈구가 손상되고 혈소판이 감소하며 급성 신손상이 발생했습니다. 혈액검사상 빈혈과 혈소판 감소, 신기능 이상 및 말초혈액도말의 분열적혈구가 주요 근거였습니다.\n\n설사가 잦아든 뒤에도 창백함과 소변량 감소가 나타날 수 있습니다. 대변 병원체 검사를 의뢰했다면 감염을 뒷받침하는 추가 정보를 얻을 수 있습니다.\n\n추석 가족 식사의 덜 익힌 다진 고기는 가능한 노출 경로이지만, 해당 음식이 감염원이었다는 사실이 검사로 입증된 것은 아닙니다.\n\n실제 HUS는 전문의 평가, 체액·전해질 조절, 신장기능 감시 및 필요시 신장대체요법 등 지지치료가 중요합니다. STEC 감염이 의심되면 항균제나 장운동 억제성 지사제 처방을 일률적으로 결정해서는 안 됩니다.\n\n본 엔딩의 생존 여부는 교육용 게임 분기이며 실제 환자 예후를 점수로 예측하지 않습니다.";
- gameplay.complete(g.outcome);window.UGSFX?.ending(g.outcome);$("final").textContent="최종 추리: "+(right?"정답":"오답")+(g.outcome==="A"?"\n\n"+explanation:"");$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
+ gameplay.complete(g.outcome);window.UGSFX?.ending(g.outcome);scenes.showEnding($("endingScene"), g.outcome);$("final").textContent="최종 추리: "+(right?"정답":"오답")+(g.outcome==="A"?"\n\n"+explanation:"");$("final").classList.remove("hidden");$("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function deliverPending(final=false){
  const {due:arrive,pending}=UGCore.takeDue(g.pending,g.turn,{force:final});g.pending=pending;
@@ -159,7 +164,10 @@ function renderActions(){
 }
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function render(){
- const p=encounterState();$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
+ const p=encounterState();
+ scenes.show($("patientScene"), g.ended ? undefined : (p[9]));
+ scenes.showEnding($("endingScene"), g.outcome);
+ $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";
