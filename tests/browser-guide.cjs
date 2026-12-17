@@ -2,12 +2,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium, _electron } = require("playwright");
-const { clickLegacy } = require("./legacy-controls.cjs");
+const { clickLegacy, seedPreviousCase } = require("./legacy-controls.cjs");
 const { signReport } = require("./v1-playwright.cjs");
 
 const desktop = process.env.BGM_ELECTRON;
 const home = desktop ? "misdiagnosed://game" : process.env.CASE_TARGET ?? "http://127.0.0.1:8894";
 const shots = process.env.CASE_SCREENSHOTS;
+const sizes=[[1366,768],[1920,1080],[2560,1440],[3440,1440]];
 const role = (root,name) => root.getByRole("button",{name,exact:true});
 const shot = async (page,name) => {
   if (shots) await page.screenshot({path:path.join(shots,name+".jpg"),quality:91,animations:"disabled"});
@@ -98,6 +99,40 @@ async function practice(page) {
   console.log("12 practice steps performed");
 }
 
+// Each case is a first visit. Only this disposable profile receives fixture unlocks.
+async function checkEntrances(page) {
+  const errors=[];
+  page.setDefaultTimeout(12000);
+  page.on("pageerror",e=>errors.push(e.message));
+  if (desktop) await page.context().setOffline(true);
+  await page.addInitScript(()=>localStorage.removeItem("undiagnosed.guide.v1"));
+  for (let n=1;n<=20;n++) {
+    const [width,height]=sizes[(n-1)%sizes.length];
+    await page.setViewportSize({width,height});
+    await page.goto(home+"/"+(n===1 ? "?cases" : "case"+String(n).padStart(3,"0")+".html"));
+    if (n===1) {
+      await register(page);
+      await page.locator("#chooseCase001").click();
+    }
+    await page.evaluate(seedPreviousCase,n);
+    await page.locator(n===1 ? "#startCase" : "#start").click();
+    const first=page.locator(".guide-tour[open],.guide-urgent");
+    await first.waitFor();
+    const before=await state(page);
+    const topic=await first.evaluate(e=>e.dataset.topic ?? "urgent");
+    assert.equal(topic,[15,17,20].includes(n) ? "urgent" : "start");
+    await role(first,"닫기").click();
+    await page.locator(".ug-nav .guide-icon").click();
+    const manual=page.locator(".guide-manual[open]");
+    await bounds(manual);
+    assert.equal(await manual.locator("nav button").count(),13);
+    await role(manual,"닫기").click();
+    assert.deepEqual(await state(page),before);
+    assert.deepEqual(errors,[]);
+    console.log(n,width,height,topic);
+  }
+}
+
 async function run(page) {
   page.setDefaultTimeout(12000);
   await page.addInitScript(() => {
@@ -139,7 +174,6 @@ async function run(page) {
     qaMusic.addEventListener("loadstart",()=>qaStarts++);
     return qaMusic.currentTime;
   });
-  const sizes=[[1366,768],[1920,1080],[2560,1440],[3440,1440]];
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     const help=page.locator(".ug-nav .guide-icon");
@@ -267,7 +301,10 @@ async function run(page) {
   ]}) : await chromium.launch({executablePath:process.env.CHROMIUM_PATH||"/usr/bin/chromium",args:["--no-sandbox"]});
   try {
     const page=desktop ? await browser.firstWindow() : await browser.newPage();
-    try {await run(page);} catch(e) {await shot(page,"error");throw e;}
+    try {
+      if (process.env.GUIDE_ALL_CASES === "1") await checkEntrances(page);
+      else await run(page);
+    } catch(e) {await shot(page,"error");throw e;}
   } finally {
     await browser.close();
     if(dir) fs.rmSync(dir,{recursive:true,force:true});
