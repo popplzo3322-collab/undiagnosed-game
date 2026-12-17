@@ -15,6 +15,7 @@ const api=(function createReviewAPI(){
     if(adverse&&grade&&ranks[grade]>ranks.B)grade="B";
     const ct=Boolean(state.seenCT), allergy=has(state.heard,"H-03")||Boolean(state.recordsChecked);
     const blood=has(state.seen,"LAB-01")&&(has(state.seen,"LAB-02")||has(state.seen,"LAB-03"));
+    if(ending==="A"&&!adverse)grade=blood&&allergy?"S":blood||allergy?"A":"B";
     const early=Boolean(state.sourceTurn&&state.sourceTurn<=2&&state.abxTurn&&state.abxTurn<=2);
     const trace=state.assessmentTrace;
     const full=Boolean(trace?.complete&&Array.isArray(trace.actions));

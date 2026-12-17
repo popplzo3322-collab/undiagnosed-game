@@ -1,0 +1,79 @@
+.pc-action-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pc-patient-details, .pc-action-body, .pc-emr, .pc-emr-head, .pc-emr-body, .pc-emr-view { display: contents; }
+.pc-emr-title, .pc-emr-tabs, .pc-only { display: none !important; }
+
+@media (min-width: 1000px) and (min-height: 600px) {
+  body.pc-session { overflow: hidden; }
+  .pc-session > main.ug-shell {
+    box-sizing: border-box; height: 100dvh; max-width: none; padding: 12px clamp(14px, 1.7vw, 32px);
+    display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; gap: 7px;
+  }
+  .pc-session .ug-shell > .ug-grid { grid-row: 4; }
+  .pc-session .ug-shell > .ug-footer, .pc-session .ug-shell > .studio-brand { display: none; }
+  .pc-session .ug-shell > .ug-header, .pc-session .ug-shell > .ug-stats { margin: 0; }
+  .pc-session .ug-shell > .ug-header { padding: 8px 12px; }
+  .pc-session .ug-shell .ug-heading h1 { font-size: clamp(22px, 2vw, 32px); margin: 2px 0; }
+  .pc-session .ug-shell .ug-subtitle { margin: 0; }
+  .pc-session .ug-shell .ug-nav { gap: 6px; justify-content: flex-end; }
+  .pc-session .ug-shell .ug-clinician-status { margin: 0; }
+  .pc-session .ug-shell .ug-stat { min-height: 0; padding: 8px 12px; }
+  .pc-session .ug-shell .ug-stat strong { margin: 1px 0; font-size: 19px; }
+  .pc-session .ug-shell .ug-stat .track { margin-top: 4px; }
+  .pc-session .ug-shell .ug-grid {
+    display: grid; min-height: 0; grid-template-columns: minmax(0,34fr) minmax(0,36fr) minmax(0,30fr);
+    grid-template-rows: minmax(0,1fr); gap: 10px;
+  }
+  .pc-session .ug-grid > .ug-patient, .pc-session .ug-grid > .ug-actions, .pc-session .pc-emr {
+    grid-column: auto; min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .pc-session .ug-shell .ug-card { padding: 12px; }
+  .pc-session .ug-shell .ug-patient, .pc-session .ug-shell .ug-actions {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .pc-session .ug-patient > :not(.pc-patient-details), .pc-session .ug-actions > :not(.pc-action-body) { flex: 0 0 auto; }
+  .pc-session .ug-patient :is([id$="PatientScene"], #patientScene, #case003HumanScene) img {
+    display: block; width: 100%; height: min(26dvh, 315px); object-fit: contain; margin: auto;
+  }
+  .pc-session .ug-patient :is([id$="PatientScene"], #patientScene, #case003HumanScene):empty { display: none; }
+  .pc-session .ug-patient > h2 { margin: 0; }
+  .pc-session .pc-patient-details > .ug-special { margin-top: 8px; box-shadow: none; }
+  .pc-session .ug-shell .ug-patient #vitals { margin: 0; }
+  .pc-session .ug-shell .ug-patient #vitals :is(span,small,b) { line-height: 1.2; }
+  .pc-session .ug-shell .ug-patient #vitals > div { min-height: 0; padding: 7px 10px; }
+  .pc-session .ug-shell .ug-patient #vitals b { margin-top: 3px; }
+  .pc-session .pc-patient-details, .pc-session .pc-action-body, .pc-session .pc-emr-body {
+    display: block; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  }
+  .pc-session .pc-action-body { flex: 1; }
+  .pc-session .ug-shell .ug-actions h2 { margin: 0; }
+  .pc-session .ug-shell #actions, .pc-session .ug-shell #journal { max-height: none; overflow: visible; }
+  .pc-session .ug-shell #tabs { margin: 0; }
+  .pc-session .ug-actions-footer { margin-top: auto; padding-top: 8px; }
+  .pc-session .ug-shell #actions :is(.action,.choice) { font-size: 14px; }
+  .pc-session .ug-shell #actions small { font-size: 12px; }
+  .pc-session .pc-action-tools { margin: 0; }
+  .pc-session .pc-emr {
+    display: grid; grid-template-rows: auto auto minmax(0,1fr);
+    border: 1px solid #39556a; border-radius: 13px; background: #142838; padding: 9px;
+  }
+  .pc-session .pc-emr-head, .pc-session .pc-emr-tabs { display: flex !important; gap: 6px; flex-wrap: wrap; align-items: center; padding-bottom: 9px; }
+  .pc-session .pc-emr-head { justify-content: space-between; }
+  .pc-session .pc-emr-title { display: block !important; font-size: 16px; margin: 0; }
+  .pc-session .pc-emr-tab { border: 1px solid #456378; background: #1b3546; color: #e0edf3; border-radius: 5px; padding: 6px 8px; font: inherit; font-size: 12px; }
+  .pc-session .pc-emr-tab[aria-selected="true"] { background: #29657a; border-color: #89cada; }
+  .pc-session .pc-emr-tab:disabled { opacity: .55; }
+  .pc-session .pc-emr-view { display: none; }
+  .pc-session .pc-emr-current { display: block; }
+  .pc-session .pc-emr .ug-card + .ug-card { margin-top: 8px; }
+  .pc-session .pc-only { display: inline-flex !important; }
+  .pc-session .pc-emr .ug-final { margin: 0; }
+  .pc-session .pc-emr-body > .pc-emr-view > .ug-card { box-shadow: none; }
+  .pc-session .dual-patients .patient-panel { min-width: 0; }
+  .pc-session .ug-shell #reports button, .pc-session .ug-shell #ug-report-list button { overflow-wrap: anywhere; text-align: left; }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) and (max-height: 820px) {
+  .pc-session .ug-shell .ug-stat { padding-block: 5px; }
+  .pc-session .ug-patient :is([id$="PatientScene"], #patientScene, #case003HumanScene) img { height: min(22dvh, 180px); }
+  .pc-session .ug-shell .ug-patient :is([id$="PatientScene"], #patientScene, #case003HumanScene) figure { margin-block: 0; }
+}

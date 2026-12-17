@@ -4,7 +4,7 @@ module.exports = {
     { ending: "A", route: "xI-03 tT-02 | tT-08 xLAB-01 | hH-03 xLAB-02 | |" },
     { ending: "D-shock", route: "tT-05 | | | |" },
     { ending: "D", route: "| | | |" },
-    { ending: "A2", route: "xI-03 tT-02 | tT-08 | | |" },
+    { ending: "A2", route: "xI-03 tT-02 | | tT-08 | |" },
     { ending: "B", route: "tT-02 | | | |" },
     { ending: "C", route: "xI-03 tT-08 | | | |" },
     { ending: "D", route: "tT-05 | eEPI eFLUID | | |", achievements: ["emergency-response"] }

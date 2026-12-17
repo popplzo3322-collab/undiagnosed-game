@@ -198,11 +198,13 @@
       const tr = UGLocale.translator(language);
       const outcome = sequence.outcome(id, ending, progress);
       if (outcome?.verdict === "DECEASED") {
-        root.UGAudio?.fadeOut();
         panel = deathRecord(outcome, saved, tr, retry);
         document.getElementById("ending")?.after(panel);
+        root.UGAudio?.finishSeason("DECEASED");
         return;
       }
+      const authoredDeath = root.UGClinicalReviewFull?.fatal(catalogApi.caseNumber({ id }), ending);
+      root.UGAudio?.finishSeason(outcome?.verdict ?? (authoredDeath ? "DECEASED" : "UNDETERMINED"));
       const blocked = outcome?.verdict === "UNDETERMINED" && outcome.assignment === "held";
       const entry = sequence.next(id, progress);
       if (!blocked && !entry) return;

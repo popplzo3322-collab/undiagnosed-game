@@ -7,6 +7,7 @@ const { orderedCases, publishedPackages, validate } = require("../engine/catalog
 const { createSequence, survival } = require("../engine/case-flow.js");
 const { createStore, KEY } = require("../engine/progress.js");
 const { stageSeason1 } = require("../scripts/stage-season1.cjs");
+const { copyWebAssets } = require("../desktop/assets.cjs");
 const { scenarios, variants, delayedReports } = require("./logic-fixtures.cjs");
 const { currentRows, deaths } = require("./season1-endings.cjs");
 const catalog = require("../cases/catalog.json");
@@ -118,7 +119,7 @@ test("a completion that cannot be written does not grant persistent access", () 
   assert.equal(createSequence(catalog).available("case-002", store.readPersisted()), false);
 });
 
-test("the release stages both thumbnail sizes for season one and excludes future cases", t => {
+test("the release stages season one thumbnails and case scenes and excludes future cases", t => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "misdiagnosed-season1-"));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
   const staged = path.join(work, "web");
@@ -127,12 +128,26 @@ test("the release stages both thumbnail sizes for season one and excludes future
   assert.deepEqual(release.packages.map(pack => pack.id), ["season-1"]);
   assert.deepEqual(release.packages[0].cases.map(entry => entry.id), expected);
   assert.match(fs.readFileSync(path.join(staged, "START-HERE.txt"), "utf8"), /http:\/\/127\.0\.0\.1:8765\/\?cases/);
+  const art = "assets/season-1/noir";
+  const sceneFiles = fs.readdirSync(path.join(staged, art, "scene")).sort();
+  const lastCuts = [16, 16, 14, 18, 10, 10, 10, 10, 11, 10];
+  const unavailableCuts = [[4], [2], [2, 3], [2]];
+  assert.deepEqual(fs.readdirSync(path.join(staged, "assets/season-1")).sort(), ["bgm", "noir"]);
+  assert.deepEqual(fs.readdirSync(path.join(staged, art)).sort(), ["opening", "scene"]);
+  assert.equal(fs.readdirSync(path.join(staged, art, "opening")).length, 10);
   for (const entry of release.packages[0].cases) {
-    assert.ok(fs.existsSync(path.join(staged, entry.legacyRoute)));
-    const base = "assets/season-1/thumbnails/" + entry.id.replace("-", "");
-    assert.equal(entry.thumbnail, base + ".webp");
-    assert.equal(entry.thumbnailLarge, base + "-960.webp");
-    for (const file of [entry.thumbnail, entry.thumbnailLarge]) {
+    const caseId = entry.id.replace("-", "");
+    const index = Number(entry.id.slice(-3)) - 1;
+    const cut = caseId === "case002" ? "02" : "01";
+    assert.ok(entry.thumbnail.startsWith(`${art}/opening/${caseId}_${cut}_`));
+    assert.equal(entry.thumbnailLarge, undefined);
+    const html = fs.readFileSync(path.join(staged, entry.legacyRoute), "utf8");
+    assert.ok(html.split('<main class="ug-shell"')[0].includes(`src="./${entry.thumbnail}"`));
+    const scenes = sceneFiles.filter(name => name.startsWith(caseId + "_"));
+    const expectedCuts = Array.from({ length: lastCuts[index] - 1 }, (_, n) => n + 2)
+      .filter(n => !unavailableCuts[index]?.includes(n));
+    assert.deepEqual(scenes.map(name => Number(name.split("_")[1])), expectedCuts, caseId);
+    for (const file of [entry.thumbnail, ...scenes.map(name => `${art}/scene/${name}`)]) {
       const image = fs.readFileSync(path.join(staged, file));
       assert.equal(image.toString("ascii", 0, 4), "RIFF", file);
       assert.equal(image.toString("ascii", 8, 12), "WEBP", file);
@@ -144,4 +159,63 @@ test("the release stages both thumbnail sizes for season one and excludes future
     assert.equal(fs.existsSync(path.join(staged, file)), false, file);
   }
   assert.throws(() => stageSeason1(path.resolve(__dirname, ".."), staged), /empty directory/);
+});
+
+test("the web trial includes only the first three cases and uses separate storage", t => {
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), "misdiagnosed-trial-"));
+  t.after(() => fs.rmSync(staged, { recursive: true, force: true }));
+  stageSeason1(path.resolve(__dirname, ".."), staged, { trial: true });
+  const { packages: [season] } = validate(JSON.parse(fs.readFileSync(path.join(staged, "cases/catalog.json"), "utf8")));
+  assert.deepEqual(season.cases.map(entry => entry.id), expected.slice(0, 3));
+  assert.equal(createSequence({ packages: [season] }).grant("case-003", "both"), undefined);
+  assert.deepEqual(fs.readdirSync(staged).filter(name => name.endsWith(".html")).sort(),
+    ["case002.html", "case003.html", "index.html", "progress.html"]);
+  const art = path.join(staged, "assets/season-1/noir");
+  assert.deepEqual(fs.readdirSync(path.join(staged, "assets/season-1")).sort(), ["bgm", "noir"]);
+  assert.deepEqual(fs.readdirSync(path.join(art, "opening")).sort(), season.cases.map(entry => path.basename(entry.thumbnail)));
+  const scenes = fs.readdirSync(path.join(art, "scene"));
+  assert.equal(scenes.length, 39);
+  for (const [caseId, count] of [["case001", 14], ["case002", 14], ["case003", 11]]) {
+    assert.equal(scenes.filter(file => file.startsWith(caseId + "_")).length, count);
+  }
+  for (const asset of ["assets/shared/brand/undiagnosed-title.png", "assets/shared/clinical-reasoning/room-background.png"]) {
+    assert.deepEqual(fs.readFileSync(path.join(staged, asset)), fs.readFileSync(path.resolve(__dirname, "..", asset)));
+  }
+  const read = file => fs.readFileSync(path.join(staged, file), "utf8");
+  for (const file of ["engine/progress.js", "engine/legacy-player.js", "engine/home.js"]) {
+    assert.match(read(file), /"misdiagnosed\.progress\.trial"/);
+    assert.doesNotMatch(read(file), /"misdiagnosed\.progress"/);
+  }
+  assert.match(read("engine/case-flow.js"), /"misdiagnosed\.case-reveals\.trial"/);
+  assert.match(read("game-sfx.js"), /"ug-sfx\.trial"/);
+});
+
+test("web and Windows package the shared reasoning room background", t => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "misdiagnosed-room-art-"));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const source = path.join(work, "source");
+  const target = path.join(work, "trial");
+  stageSeason1(path.resolve(__dirname, ".."), source);
+  fs.mkdirSync(path.join(source, "docs"));
+  fs.copyFileSync(path.join(source, "START-HERE.txt"), path.join(source, "docs/season1-web-start.txt"));
+
+  const assetFolder = "assets/shared/clinical-reasoning";
+  const background = assetFolder + "/room-background.png";
+  const unreferenced = assetFolder + "/unused.png";
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK3sAAAAASUVORK5CYII=", "base64");
+  fs.mkdirSync(path.join(source, assetFolder), { recursive: true });
+  fs.writeFileSync(path.join(source, background), png);
+  fs.writeFileSync(path.join(source, unreferenced), png);
+  fs.appendFileSync(path.join(source, "engine/reasoning-room.css"),
+    '\n.cr-room { --reasoning-room-art: url("../' + background + '?v=1"); }\n');
+
+  stageSeason1(source, target, { trial: true });
+  assert.deepEqual(fs.readFileSync(path.join(target, background)), png);
+  assert.equal(fs.existsSync(path.join(target, unreferenced)), false);
+  assert.equal(fs.existsSync(path.join(target, "case004.html")), false);
+
+  const windows = path.join(work, "windows");
+  copyWebAssets(source, windows);
+  assert.deepEqual(fs.readFileSync(path.join(windows, background)), png);
+  assert.match(fs.readFileSync(path.join(windows, "engine/reasoning-room.css"), "utf8"), /room-background\.png/);
 });

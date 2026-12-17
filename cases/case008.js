@@ -2,6 +2,7 @@
 "use strict";
 
 const gameplay = UGGame.openCase("case-008");
+const scenes = createLegacySceneView("case008SceneImages", { endings: { A: 7, B: 6, "B-heart-failure": 8, "B-stroke": 9, C: 3, "C-stroke": 5, D: 10 } });
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label,e])=>[label,e.title+"\n\n"+e.body]));
 
@@ -9,22 +10,28 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
 const effective=()=>["amp","dap"].includes(g.abx);
-function reset(){UGUI.prepareCase();g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null});
+function reset(){UGUI.prepareCase();scenes.showEnding($("endingScene"));g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,abx:null,firstAbx:0,culture:null,repeat:null,response:"",severity:0,improve:0,stroke:false,strokeCare:false,heartFailure:false,hfCare:false,confirmed:false,outcome:null});
  tab="history";bookTab="활력징후";for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");$("intro").classList.remove("hidden");document.body.classList.add("case-intro-open");$("intro").scrollTop=0;for(const id of ["guess","plan","memo"])$(id).value="";$("submit").disabled=false;log("응급실 접수","지속되는 발열과 피로, 최근 악화된 운동 시 호흡곤란으로 내원했습니다.");render();}
 function log(title,body,tone){window.UGSFX?.log(title,body,tone);g.logs.unshift({turn:g.turn,title,body,tone:tone||""});}
 function canAct(ap,test){return gameplay.can(ap,test?1:0);}
 function historyVisible(i){return i!==11||(g.turn>=2&&!!g.firstAbx);}
 function history(i){if(!H[i]||!historyVisible(i)||!canAct(1,false)||g.h.has(i))return;gameplay.spend(1, 0, { id: "H-"+(i+1), label: H[i][0] });g.h.add(i);const h=H[i];let speaker=h[2],answer=h[3];
  if(i===11){if(g.stroke){speaker="보호자 · 아내";answer="조금 전까지 대답하던 사람이 갑자기 컵을 놓쳤어요. 오른팔이 움직이지 않고 말이 어눌해졌어요.";}else if(g.heartFailure){speaker="보호자 · 아내";answer="갑자기 누워 있지를 못하고 숨이 너무 차다고 했어요. 아까보다 훨씬 힘들어 보여요.";}else if(g.improve>0){answer="열이 조금 덜 나는 것 같고 몸도 전보다는 편해졌어요. 아직 많이 움직이면 힘들고요.";}else{answer="약을 맞고 나면 괜찮아질 줄 알았는데 열은 여전해요. 기운도 없고 숨쉬기가 전보다 편하지 않아요.";}}
+ if(g.stroke && i!==11 && speaker==="김도현"){
+  if(i===1){speaker="의무기록";answer="과거 건강검진에서 승모판 역류를 지적받았으며, 판막 수술력은 없습니다.";}
+  else if(i===2){speaker="의무기록";answer="약 한 달 전 요로 결석으로 입원해 시술을 받았으며, 입원 중 일시적으로 도뇨관을 사용했습니다.";}
+  else {speaker="의료진 관찰";answer="말이 어눌해 상세 답변을 얻기 어렵습니다. 가족이나 기존 기록으로 확인합니다.";}
+ }
  g.latestDialogue="의료진: "+h[1]+"\n\n"+speaker+": “"+answer+"”";log("문진 · "+h[0],g.latestDialogue);
- if((i===1||i===2)&&g.h.has(1)&&g.h.has(2)){log("문진 기록 정리","기존 판막질환과 최근 입원·시술 이력을 확보했습니다. 혈액배양 양성 중간 보고가 도착하면 영상검사 연계 의뢰를 검토할 수 있습니다.");}
+ if((i===1||i===2)&&g.h.has(1)&&g.h.has(2)){log("문진 기록 정리","기존 판막질환과 최근 입원 및 시술 이력을 확인했습니다. 지속되는 발열의 원인을 평가하기 위해 추가 검사 결과를 확인할 필요가 있습니다.");}
  render();if(window.matchMedia&&window.matchMedia("(max-width:820px)").matches)$("latestDialogue").scrollIntoView({block:"nearest",behavior:"smooth"});}
 function encounterState(){
  const v=g.severity, stable=g.improve>0, s=g.stroke;
  const title=g.heartFailure?(g.hfCare?"집중치료 후 재평가":"급격히 악화된 호흡곤란"):s?(g.strokeCare?"응급 대응 후 관찰":"갑작스러운 신경학적 변화"):g.tx.surgery?"판막 치료 후 집중 관찰":stable?"치료 후 경과 관찰":["원인 미상의 발열","지속되는 발열","숨이 더 차요","계속되는 전신 상태 변화"][g.turn-1];
  const speech=g.heartFailure?(g.hfCare?"호흡·순환 보조와 심장 전문팀의 평가가 진행 중입니다.":"환자가 누워 있지 못하고 숨을 가쁘게 쉽니다. 양쪽 폐에서 수포음이 들립니다."):s?(g.strokeCare?"응급 신경학적 평가와 처치가 시작되었습니다. 우측 팔의 근력 저하가 남아 있습니다.":"환자가 물컵을 떨어뜨립니다. “오른쪽 팔이… 움직이지…” 말이 어눌하고 우측 얼굴과 팔에 힘이 빠집니다."):g.tx.surgery?"판막 수술을 마치고 집중 관찰 중입니다. 감염에 대한 치료는 계속 필요합니다.":stable?"발열과 피로가 조금씩 완화됩니다.":"환자는 열감과 식은땀, 피로를 호소합니다."+(g.turn>=3?" 이전보다 움직일 때 숨이 찹니다.":"");
+ const scene=g.heartFailure?(g.hfCare?8:4):s?(g.strokeCare?9:5):(g.tx.surgery||stable||g.response)?6:g.turn===1?2:3;
  const temp=(38.5+.23*v-.25*g.improve).toFixed(1);
- return ["S"+g.turn+" · 진료 경과",title,speech+(g.response?"\n\n"+g.response:""),temp,g.heartFailure?(g.hfCare?"98/64":"86/54"):s?"98/60":g.tx.fluid||g.tx.surgery?"110/70":["106/66","102/64","98/62","94/58"][Math.min(v,3)],String(g.heartFailure?132:s?128:112+4*v-3*g.improve),String(g.heartFailure?(g.hfCare?26:34):22+2*v),String(g.heartFailure?(g.hfCare?94:88):s?94:Math.max(93,96-v)),"현재 상태 및 확보한 검사 결과를 종합해 판단하세요."];
+ return ["S"+g.turn+" · 진료 경과",title,speech+(g.response?"\n\n"+g.response:""),temp,g.heartFailure?(g.hfCare?"98/64":"86/54"):s?"98/60":g.tx.fluid||g.tx.surgery?"110/70":["106/66","102/64","98/62","94/58"][Math.min(v,3)],String(g.heartFailure?132:s?128:112+4*v-3*g.improve),String(g.heartFailure?(g.hfCare?26:34):22+2*v),String(g.heartFailure?(g.hfCare?94:88):s?94:Math.max(93,96-v)),"현재 상태 및 확보한 검사 결과를 종합해 판단하세요.",scene];
 }
 function cbc(){
  const v=g.severity, m=g.improve, idx=g.turn-1;
@@ -106,7 +113,7 @@ function submitFinal(){
  else if(correct&&ready){out="A";title="마지막까지 지켜낸 심장";body="수술과 수 주간의 항균 치료가 이어졌습니다. 추적 배양과 심장 기능을 확인하며 의료진은 퇴원 계획을 세웠습니다.\n\n매일 밤 남편의 체온을 확인하던 아내는 이제야 편안하게 잠들 수 있게 되었습니다.\n\n퇴원을 앞둔 어느 날, 김도현 씨가 병동 복도를 천천히 걸어옵니다.\n\n“선생님, 어제는 계단도 조금 올라봤어요. 예전만큼은 아니지만요.”\n\n그는 멋쩍게 웃으며 말을 이어갑니다.\n\n“처음에는 그냥 감기인 줄 알았는데… 정말 큰일 날 뻔했네요.”\n\n아내가 그의 손을 꼭 잡았습니다.\n\n오늘 아침, 그의 체온은 36.6°C였습니다.\n\n끝내 떨어지지 않을 것 같았던 열이, 마침내 내려갔습니다.";}
  else if(!effective()||plan==="stop"){out="C";title="잘못된 표적";body="김도현 씨의 침대 옆에는 항균제 투여 기록이 쌓여갔습니다. 그러나 열은 여전히 내려가지 않았습니다.\n\n아내가 의료진을 바라보며 물었습니다.\n\n“약을 계속 맞고 있는데 왜 나아지지 않는 거예요?”\n\n적절한 항균 치료로 전환하지 못한 탓에 감염이 지속되었습니다. 전문팀은 검사 결과와 치료 방침을 다시 평가하기 시작했습니다.\n\n환자는 입원 치료를 더 이어가야 합니다.\n\n치료를 시작했다는 사실과, 감염을 통제했다는 사실은 같지 않았습니다.";}
  else{out="B";title="열은 아직 남아 있다";body="김도현 씨는 아침에 눈을 뜨고 아내에게 물었습니다.\n\n“오늘은 집에 갈 수 있어?”\n\n아내는 미소를 지으려다 잠시 말을 멈췄습니다.\n\n감염에 대한 치료는 시작되었지만 진단과 치료 확정 과정이 충분하지 않았습니다. 전문팀은 추가 검사와 입원 치료를 이어가기로 했습니다.\n\n“조금만 더 있어요. 이번에는 제대로 낫고 가야지.”\n\n아내는 집에서 가져온 깨끗한 잠옷을 침대 옆에 내려놓았습니다.\n\n두 사람에게는 아직 기다려야 할 밤이 남아 있습니다.";}
- g.outcome=out;gameplay.complete(({"위태로운 밤":"B-heart-failure","남겨진 흔적":"B-stroke","멀리 떠난 감염":"C-stroke"})[title]||out);window.UGSFX?.ending(out);$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
+ g.outcome=out;const endingId=({"위태로운 밤":"B-heart-failure","남겨진 흔적":"B-stroke","멀리 떠난 감염":"C-stroke"})[title]||out;gameplay.complete(endingId);scenes.showEnding($("endingScene"), endingId);window.UGSFX?.ending(out);$("endingTitle").textContent="ENDING "+out+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=out==="A"?"최종 진단 · 반코마이신 내성 Enterococcus faecalis(VRE)에 의한 자연 승모판 감염성 심내막염. 혈액배양과 판막 영상이 주요 근거입니다. 반코마이신에 대한 내성은 감수성 검사에서 확인됩니다. 전문팀이 항균제 병용 및 판막 치료를 결정합니다. 증식물은 혈관을 막아 뇌졸중 등의 합병증을 일으킬 수 있습니다. 실제 환자에서 적절한 치료도 모든 색전을 예방하지는 못하며, 심내막염 관련 뇌졸중에는 정맥 혈전용해술을 권고하지 않습니다. 이 게임의 검사 시간과 경과는 가상입니다.":"";$("final").classList.toggle("hidden",!(out==="A"));
 }
 const actionButton = UGUI.actionButton;
@@ -128,7 +135,9 @@ function renderActions(){
 }
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function render(){
- const p=encounterState();$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
+ const p=encounterState();
+ scenes.show($("patientScene"), g.ended ? undefined : (p[9]));
+ $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";

@@ -21,6 +21,21 @@ const api=(function boardAPI(){
     }).slice(0,MAX_NOTES);
   }
   function nodes(state){return [...clues(state),...notes(state)];}
+  function placedNodes(state){
+    if(!Array.isArray(state.placed)) return nodes(state);
+    const placed=new Set(state.placed);
+    return nodes(state).filter(item=>item.note||placed.has(item.id));
+  }
+  function place(state,id){
+    if(state.ended||!clues(state).some(item=>item.id===id)||state.placed.includes(id))return false;
+    state.placed=[...state.placed,id];return true;
+  }
+  function unplace(state,id){
+    if(state.ended||!state.placed.includes(id))return false;
+    state.placed=state.placed.filter(key=>key!==id);
+    state.reasoningLinks=links(state);
+    return true;
+  }
   function addNote(state,text,color){
     if(state.ended||typeof text!=="string"||!text.trim()||text.trim().length>MAX_TEXT||notes(state).length>=MAX_NOTES)return null;
     const current=notes(state);
@@ -44,7 +59,7 @@ const api=(function boardAPI(){
     state.reasoningLinks=links(state);return true;
   }
   function links(state){
-    const valid=new Set(nodes(state).map(c=>c.id)),seen=new Set();
+    const valid=new Set(placedNodes(state).map(c=>c.id)),seen=new Set();
     return (Array.isArray(state.reasoningLinks)?state.reasoningLinks:[]).flatMap(pair=>{
       if(!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||!valid.has(pair[0])||!valid.has(pair[1]))return [];
       const sorted=[...pair].sort(),key=sorted.join(":");
@@ -53,7 +68,7 @@ const api=(function boardAPI(){
   }
   function toggle(state,a,b){
     if(state.ended||a===b)return false;
-    const ids=new Set(nodes(state).map(c=>c.id));
+    const ids=new Set(placedNodes(state).map(c=>c.id));
     if(!ids.has(a)||!ids.has(b))return false;
     const pair=[a,b].sort(),existing=links(state);
     const index=existing.findIndex(x=>x[0]===pair[0]&&x[1]===pair[1]);
@@ -113,14 +128,15 @@ const api=(function boardAPI(){
   const W=2800,H=1600,CW=240,CH=188,PAD=24,GAP=18,MAX_H=16000;
   const valid=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=PAD&&p.x+CW<=W-PAD&&p.y>=PAD&&p.y+CH<=MAX_H-PAD;
   const overlaps=(a,b)=>a.x<b.x+CW+GAP&&a.x+CW+GAP>b.x&&a.y<b.y+CH+GAP&&a.y+CH+GAP>b.y;
-  function layout(ids,saved={},minHeight=H){
+  function layout(ids,saved={},minHeight=H,columns=4){
     const positions={};
+    const perRow=Math.min(columns,Math.floor((W-2*PAD+36)/(CW+36)));
     for(const id of ids){const p=saved?.[id];if(valid(p)&&!Object.values(positions).some(q=>overlaps(p,q)))positions[id]={x:p.x,y:p.y};}
     for(const id of ids){
       if(Object.hasOwn(positions,id))continue;
       for(let y=PAD;y+CH<=MAX_H-PAD;y+=CH+36){
         let found=false;
-        for(let x=PAD;x<PAD+4*(CW+36);x+=CW+36){
+        for(let x=PAD;x<PAD+perRow*(CW+36);x+=CW+36){
           const p={x,y};if(Object.values(positions).some(q=>overlaps(p,q)))continue;
           positions[id]=p;found=true;break;
         }
@@ -131,15 +147,29 @@ const api=(function boardAPI(){
     const preferred=Number.isFinite(minHeight)?Math.round(minHeight):H;
     return {positions,width:W,height:Math.min(MAX_H,Math.max(H,preferred,bottom+PAD+120))};
   }
-  function move(positions,id,x,y,height){
+  function move(positions,id,x,y,height,snap=false){
     if(!Object.hasOwn(positions,id)||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(height))return null;
+    if(snap){x=Math.round(x/12)*12;y=Math.round(y/12)*12;}
     const p={x:Math.round(Math.max(PAD,Math.min(W-PAD-CW,x))),y:Math.round(Math.max(PAD,Math.min(height-PAD-CH,y)))};
     if(!valid(p)||Object.entries(positions).some(([k,q])=>k!==id&&overlaps(p,q)))return null;
     return p;
   }
-  return {layout,move,W,H,CW,CH,PAD,MAX_H};
+  function near(positions,box,height,snap){
+    const step = 24;
+    const startX=Math.min(W-PAD-CW,Math.max(PAD,Math.ceil(box.x/step)*step));
+    const startY=Math.max(PAD,Math.ceil(box.y/step)*step);
+    const endX=Math.min(W-PAD-CW,Math.max(startX,box.x+box.width-CW));
+    const endY=Math.min(height-PAD-CH,Math.max(startY,box.y+box.height-CH));
+    const occupied={...positions, candidate:{x:PAD,y:PAD}};
+    for(let y=startY;y<=endY;y+=step)for(let x=startX;x<=endX;x+=step){
+      const point=move(occupied,"candidate",x,y,height,snap);
+      if(point)return point;
+    }
+    return null;
+  }
+  return {layout,move,near,W,H,CW,CH,PAD,MAX_H};
 })();
-  return {clues,notes,nodes,addNote,editNote,deleteNote,links,toggle,snapshot,routePath,boardLayout,colors,MAX_TEXT,MAX_NOTES};
+  return {clues,notes,nodes,placedNodes,place,unplace,addNote,editNote,deleteNote,links,toggle,snapshot,routePath,boardLayout,colors,MAX_TEXT,MAX_NOTES};
 })();
 if(typeof module==="object"&&module.exports)module.exports=api;else root.UGReasoningBoard=api;
 })(globalThis);

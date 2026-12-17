@@ -51,8 +51,7 @@
             "D": "DECEASED",
             "D-shock": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case001.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case001-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case001_01_home_opening.webp"
         },
         {
           "id": "case-002",
@@ -76,8 +75,7 @@
             "D": "SURVIVED",
             "D-respiratory-failure": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case002.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case002-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case002_02_er_arrival.webp"
         },
         {
           "id": "case-003",
@@ -101,8 +99,7 @@
             "dog": "DECEASED",
             "none": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case003.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case003-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case003_01_park_opening.webp"
         },
         {
           "id": "case-004",
@@ -128,8 +125,7 @@
             "D-missed-exposure": "SURVIVED",
             "D-hypoxia": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case004.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case004-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case004_01_campsite_opening.webp"
         },
         {
           "id": "case-005",
@@ -152,8 +148,7 @@
             "C": "SURVIVED",
             "D": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case005.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case005-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case005_01_home.webp"
         },
         {
           "id": "case-006",
@@ -177,8 +172,7 @@
             "D": "SURVIVED",
             "D-systemic-complications": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case006.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case006-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case006_01_splint.webp"
         },
         {
           "id": "case-007",
@@ -205,8 +199,7 @@
             "D-arrhythmia": "DECEASED",
             "D-untreated": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case007.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case007-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case007_01_home.webp"
         },
         {
           "id": "case-008",
@@ -232,8 +225,7 @@
             "C-stroke": "SURVIVED",
             "D": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case008.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case008-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case008_01_fever_at_home.webp"
         },
         {
           "id": "case-009",
@@ -260,8 +252,7 @@
             "D-support": "SURVIVED",
             "D-circulatory-failure": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case009.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case009-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case009_01_car.webp"
         },
         {
           "id": "case-010",
@@ -287,8 +278,7 @@
             "D": "SURVIVED",
             "D-electrolyte-crisis": "DECEASED"
           },
-          "thumbnail": "assets/season-1/thumbnails/case010.webp",
-          "thumbnailLarge": "assets/season-1/thumbnails/case010-960.webp"
+          "thumbnail": "assets/season-1/noir/opening/case010_01_after_chemotherapy.webp"
         }
       ],
       "order": "case-number",

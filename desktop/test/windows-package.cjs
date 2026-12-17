@@ -77,8 +77,9 @@ async function verify() {
           const image = document.querySelector(`[data-case-id="${id}"] .world-case-image`);
           return image?.complete && image.naturalWidth > 0;
         }, id);
+        const cut = id === "case-002" ? "02" : "01";
         assert.match(await picture.evaluate(image => image.currentSrc), new RegExp(
-          `^misdiagnosed://game/assets/season-1/thumbnails/${id.replace("-", "")}(?:-960)?\\.webp$`));
+          `^misdiagnosed://game/assets/season-1/noir/opening/${id.replace("-", "")}_${cut}_[a-z_]+\\.webp$`));
         assert.equal(await picture.evaluate(image => getComputedStyle(image).filter),
           index === 0 ? "none" : "grayscale(1) brightness(0.62)");
         assert.equal(await page.locator(`[data-case-id="${id}"] .world-case-image-lock`).count(), index === 0 ? 0 : 1);

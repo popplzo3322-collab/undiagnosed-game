@@ -2,17 +2,18 @@
 "use strict";
 
 const gameplay = UGGame.openCase("case-007");
+const scenes = createLegacySceneView("case007SceneImages", { endings: { A: 8, B: 7, "B-recovery": 6, C: 3, D: 3, "D-alarm": 5, "D-arrhythmia": 9, "D-untreated": 10 } });
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 let g,tab="history",bookTab="활력징후";
-function reset(){UGUI.prepareCase();
+function reset(){UGUI.prepareCase();scenes.showEnding($("endingScene"));
  g=gameplay.reset({h:new Set(),x:new Set(),t:new Set(),labs:[],logs:[],tx:{},ended:false,submitted:false,response:"",verified:false,complication:false,safeInsulin:false,recovered:false});
  tab="history";bookTab="활력징후";
  for(const id of ["ending","final","diagnosisForm","labmodal"])$(id).classList.add("hidden");
- $("intro").classList.remove("hidden");
+ $("intro").classList.remove("hidden");$("intro").scrollTop=0;
  for(const id of ["guess","plan","memo"])$(id).value="";
  $("submit").disabled=false;
  log("응급실 접수","구토와 복통으로 내원했습니다. 숨이 깊고 빠릅니다.");render();
@@ -35,11 +36,11 @@ function encounterState(){
   const handedOff=!!g.tx.handoff;
   const speech=handedOff?"중환자팀과 함께 호흡·순환을 지지하고 있습니다. 의식과 대사 상태를 계속 관찰합니다.":decline.speech;
   const rhythm=g.complication?" 불규칙한 박동도 계속 관찰됩니다.":"";
-  const hint=g.complication?"인슐린을 중단하고 불규칙한 박동과 전해질 이상에 응급 대응할 수 있습니다.":decline.hint;
+  const hint=g.complication?"인슐린 투여 이후 모니터에서 불규칙한 심장 박동이 관찰됩니다.":decline.hint;
   const circulation=hydrated?1:0;
   return ["S"+g.turn+" · 재평가",handedOff?"집중치료 인계":decline.title,speech+rhythm+(g.response?"\n\n"+g.response:""),
    "36.9",decline.bp[circulation],decline.pulse[circulation],decline.rr,"99",
-   handedOff?"중환자팀이 순환과 전해질을 감시하며 치료를 이어갑니다.":hint];
+   handedOff?"중환자팀이 순환과 전해질을 감시하며 치료를 이어갑니다.":hint,handedOff?7:4];
  }
  const states=[
   ["복통과 빠른 호흡","환자가 구토 봉투를 쥔 채 문장 중간마다 깊게 숨을 들이쉽니다."],
@@ -50,7 +51,7 @@ function encounterState(){
  const [title,speech]=states[g.turn-1];
  const active=g.complication&&!g.recovered;
  const note=active?"모니터에서 불규칙한 심장 박동이 반복됩니다. 환자: “가슴이 자꾸 덜컥거려요.”":g.recovered?"불규칙한 박동이 줄어들고 가슴 두근거림이 완화되었습니다. 대사 이상에 대한 진료는 계속 필요합니다.":g.turn===4&&!g.safeInsulin?"환자는 여전히 깊고 빠르게 숨을 쉬고 있습니다.":speech;
- return ["S"+g.turn+(active?" · 모니터 경고":" · 진료 경과"),active?"부정맥 발생":g.recovered?"응급 대응 후 재평가":title,note+(g.response?"\n\n"+g.response:""),"36.9",hydrated?"112/72":"104/68",active?"108":hydrated?"108":"118",g.safeInsulin&&(!g.complication||g.recovered)?"26":"30","99","진료 중 얻은 소견을 비교하세요."];
+ return ["S"+g.turn+(active?" · 모니터 경고":" · 진료 경과"),active?"부정맥 발생":g.recovered?"응급 대응 후 재평가":title,note+(g.response?"\n\n"+g.response:""),"36.9",hydrated?"112/72":"104/68",active?"108":hydrated?"108":"118",g.safeInsulin&&(!g.complication||g.recovered)?"26":"30","99","진료 중 얻은 소견을 비교하세요.",active?5:g.recovered?6:g.turn===1?2:3];
 }
 function history(i){
  if(!H[i]||!canAct(1,false)||g.h.has(i))return;
@@ -157,7 +158,7 @@ function submitFinal(){
   title="야간 인계";body="환자의 상태는 안정되었고 입원 치료를 이어갑니다. 다음 근무자가 케톤과 산증의 경과를 다시 확인합니다.";
  }
  const grade=title==="한 문장을 끝까지"?"A":title==="다시 고른 박동"||title==="야간 인계"?"B":title==="내려간 숫자"?"C":"D";const endingId=({"다시 고른 박동":"B-recovery","모니터 알람":"D-alarm"})[title]||grade;
- gameplay.complete(deathEnding??endingId);window.UGSFX?.ending(grade);
+ gameplay.complete(deathEnding??endingId);scenes.showEnding($("endingScene"), deathEnding??endingId);window.UGSFX?.ending(grade);
  $("endingTitle").textContent="ENDING "+grade+" · "+title;$("endingBody").textContent=body;
  $("final").textContent=grade==="A"?"최종 진단 · 당뇨병성 케톤산증. 깊고 빠른 호흡, 케톤 증가와 산증이 주요 단서였습니다. 이 환자는 칼륨이 낮아 보충 후 재확인을 거쳐 인슐린을 시작해야 했습니다. 혈당이 먼저 떨어져도 케톤산증이 지속될 수 있습니다. 심전도는 부정맥을 확인하는 유용한 검사이며, 응급 대응과 전해질 확인을 지연시키지 않아야 합니다.":"";$("final").classList.toggle("hidden",!(grade==="A"));
 }
@@ -184,7 +185,9 @@ function renderActions(){
 }
 function renderBook(){UGUI.referenceBook($("books"), $("book"), BOOK, bookTab, key => {bookTab=key;renderBook();});}
 function render(){
- const p=encounterState();$("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
+ const p=encounterState();
+ scenes.show($("patientScene"), g.ended ? undefined : (p[9]));
+ $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";
  $("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?"on":"")+'"></span>').join("");
  $("apTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.ap?"on":"")+'"></span>').join("");
  $("status").textContent=g.ended?"진료 종료":p[1];$("stateDesc").textContent=g.ended?"최종 경과 확인":"문진 · 검사 · 처치";

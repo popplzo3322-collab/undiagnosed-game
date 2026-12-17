@@ -27,6 +27,7 @@ async function play(page, number, route) {
   try {
     const page = await context.newPage();
     page.on("pageerror", error => console.error("Page error",error));
+    await require("./v1-playwright.cjs").disableTours(page);
     await page.goto(target);
     const registration = page.locator(".ug-clinician[open]");
     await registration.waitFor();

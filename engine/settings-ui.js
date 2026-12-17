@@ -2,13 +2,15 @@
   "use strict";
 
   function audioPanel(anchor, translate, languages, onLanguage) {
+    const anchors = Array.isArray(anchor) ? anchor : [anchor];
+    let invoker = anchors[0];
     let panel = document.getElementById("game-audio-panel");
     if (panel) panel.remove();
     panel = document.createElement("dialog");
     panel.id = "game-audio-panel";
     panel.className = "game-settings";
     panel.setAttribute("aria-label", translate("sound"));
-    panel.addEventListener("close", () => anchor.focus());
+    panel.addEventListener("close", () => invoker.focus());
     const fields = {};
 
     function field(label, input) {
@@ -46,13 +48,16 @@
 
     panel.appendChild(root.UGUI.button(translate("close"), () => panel.close(), { className: "ug-btn" }));
     document.body.appendChild(panel);
-    anchor.textContent = translate("sound");
-    anchor.onclick = () => {
-      const settings = root.UGProgress.read().settings;
-      for (const key of ["bgmVolume", "sfxVolume"]) fields[key].value = Math.round(settings[key] * 100);
-      if (fields.language) fields.language.value = settings.language in languages ? settings.language : document.documentElement.lang;
-      panel.showModal();
-    };
+    for (const button of anchors) {
+      button.textContent = translate("sound");
+      button.onclick = () => {
+        invoker = button;
+        const settings = root.UGProgress.read().settings;
+        for (const key of ["bgmVolume", "sfxVolume"]) fields[key].value = Math.round(settings[key] * 100);
+        if (fields.language) fields.language.value = settings.language in languages ? settings.language : document.documentElement.lang;
+        panel.showModal();
+      };
+    }
   }
 
   root.UGSettings = { audioPanel };
@@ -60,6 +65,15 @@
   if (soundToggle && !document.getElementById("data-case")) {
     const anchor = root.UGUI.button("", null, { className: soundToggle.className });
     soundToggle.after(anchor);
-    audioPanel(anchor, root.UGLocale.translator("ko"));
+    const menu = document.getElementById("worldSoundSettings");
+    const anchors = menu ? [anchor, menu] : [anchor];
+    const start = root.UGSeasonMusic && (document.getElementById("startCase") ?? document.getElementById("start"));
+    if (start) {
+      const intro = root.UGUI.button("", null, { className: "ug-btn" });
+      intro.id = "introSoundSettings";
+      start.before(intro);
+      anchors.push(intro);
+    }
+    audioPanel(anchors, root.UGLocale.translator("ko"));
   }
 })(globalThis);

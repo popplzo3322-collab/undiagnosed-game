@@ -17,7 +17,17 @@ async function signReport(page, diagnosis = "미확인") {
   await report.waitFor({state:"hidden"});
 }
 
+// Existing regression paths run with first-use coaching switched off.
+async function disableTours(page) {
+  await page.addInitScript(() => {
+    for (const suffix of ["", ".trial"]) {
+      localStorage.setItem("undiagnosed.guide.v1"+suffix, JSON.stringify({enabled:false}));
+    }
+  });
+}
+
 async function isolateLegacyRules(page) {
+  await disableTours(page);
   await page.addInitScript(() => {
     try {
       for (const key of ["misdiagnosed.progress", "misdiagnosed.progress.trial"]) {
@@ -43,4 +53,4 @@ async function isolateLegacyRules(page) {
   });
 }
 
-module.exports = { isolateLegacyRules, signReport };
+module.exports = { isolateLegacyRules, signReport, disableTours };

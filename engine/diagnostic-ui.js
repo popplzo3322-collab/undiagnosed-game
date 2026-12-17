@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  function mount({ id, criteria, getEvidence, change, getPatient, openReference, openRoom, tr }) {
+  function mount({ id, criteria, getEvidence, change, getPatient, openReference, openRoom, tr, finalVisibility }) {
     const model = root.UGDiagnosticModel;
     let draft = model.cleanDraft(null, criteria.length);
     let pending = null, continueRun = null, finalCallback = null, post = null, approved = false, mode;
@@ -18,6 +18,7 @@
     const confirmation = create("dialog","","ug-v1-dialog ug-diagnostic-confirmation");
     confirmation.setAttribute("aria-label", tr("diagnosticConfirm"));
     document.body.append(dialog, confirmation);
+    dialog.addEventListener("close", () => { if (!dialog.open) finalVisibility?.(false); });
 
     function checkpoint() { return { draft, pending }; }
     const materials = () => mode === "post" ? post.evidence : getEvidence();
@@ -114,7 +115,11 @@
           const restore = event => {
             if (event.detail?.event !== "exit") return;
             root.removeEventListener("ug-reasoning-audio",restore);
-            if (!dialog.open) { draw(); dialog.showModal(); }
+            if (!dialog.open) {
+              draw();
+              dialog.showModal();
+              finalVisibility?.(mode === "final");
+            }
           };
           root.addEventListener("ug-reasoning-audio",restore);
           openRoom();
@@ -200,6 +205,8 @@
       mode = nextMode;
       draw();
       if (!dialog.open) dialog.showModal();
+      if (nextMode !== "draft") root.UGGuide?.offer("report");
+      finalVisibility?.(nextMode === "final");
       root.UGSFX?.interface?.("diagnostic-write");
     }
 
@@ -222,6 +229,7 @@
       snapshotEvidence,
       consume() { const report = approved; approved = false; return report; },
       reset() {
+        finalVisibility?.(false);
         if (confirmation.open) confirmation.close();
         if (dialog.open) dialog.close();
         hydrate(null);

@@ -1,5 +1,9 @@
 /* Interactive rules and presentation for CASE 003. */
 const gameplay = UGGame.openCase("case-003", { apPerTurn: 6 });
+const scenes = createLegacySceneView("case003SceneImages", {
+  clues: { "H-03": 9 },
+  endings: { both: 10, bothIncomplete: 11, human: 12, dog: 13, none: 14 }
+});
 
 const BOOK=Object.fromEntries(Object.entries(window.caseReference).map(([label, entry])=>[label, entry.title+"\n\n"+entry.body]));
 
@@ -7,7 +11,7 @@ let g,tab="history",book="활력징후";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function log(title,body){window.UGSFX?.log(title,body);g.logs.unshift({turn:g.turn,title,body});}
-function reset(){UGUI.prepareCase();$("memo").value="";g=gameplay.reset({h:new Set(),x:new Set(),d:new Set(),t:new Set(),logs:[],reportList:[],pending:[],results:{},ended:false,guess:false,support:false,humanResponse:null,dogResponse:null,firstTurns:{h:{},x:{},d:{},t:{}}});tab="history";book="활력징후";$("intro").classList.remove("hidden");$("ending").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="두 개의 기록, 두 개의 질문";$("endingIntro").textContent="결말은 앞선 행동으로 결정되며 정답과 후일담은 제출 후 공개됩니다.";$("submit").disabled=false;$("humanGuess").value="";$("linkGuess").value="";log("구급대 인계","신원 미상의 성인 남성이 의식저하로 이송되었습니다. 초기 기도·호흡·순환 확인과 현장 혈당 측정은 응급 안정화의 일부로 즉시 시행합니다. 혈당 104 mg/dL.");render();}
+function reset(){UGUI.prepareCase();$("memo").value="";g=gameplay.reset({h:new Set(),x:new Set(),d:new Set(),t:new Set(),logs:[],reportList:[],pending:[],results:{},ended:false,guess:false,support:false,humanResponse:null,dogResponse:null,firstTurns:{h:{},x:{},d:{},t:{}}});tab="history";book="활력징후";$("intro").classList.remove("hidden");$("intro").scrollTop=0;$("ending").classList.add("hidden");$("final").classList.add("hidden");$("final").textContent="";$("diagnosisForm").classList.remove("hidden");$("endingTitle").textContent="두 개의 기록, 두 개의 질문";$("endingIntro").textContent="결말은 앞선 행동으로 결정되며 정답과 후일담은 제출 후 공개됩니다.";$("submit").disabled=false;$("humanGuess").value="";$("linkGuess").value="";log("구급대 인계","신원 미상의 성인 남성이 의식저하로 이송되었습니다. 초기 기도·호흡·순환 확인과 현장 혈당 측정은 응급 안정화의 일부로 즉시 시행합니다. 혈당 104 mg/dL.");render();}
 function human(){if(g.turn===1)return ["S1 · 초진","대답 없는 환자","환자는 신음소리만 내며 눈을 오래 뜨지 못합니다. 구급대가 반응 저하와 발열을 보고합니다.\n\n긴급 기도·호흡·순환 평가와 혈당 측정이 먼저 시행되었습니다.", "39.0°C","94/60","118","23","96%"];
 if(g.turn===2)return ["S2 · 진행","흐려지는 의식",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"수액 및 집중관찰 후 혈압은 다소 안정적이지만 환자는 여전히 혼돈 상태입니다. 반복해서 잠들고 질문에 답하지 못합니다.":"환자는 질문에 반응하지 못하고 눈을 감고 있습니다. 혈압 저하가 지속되어 집중관찰이 필요합니다.","39.2°C",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"105/66":"90/54","122","24","95%"];
 if(g.turn===3)return ["S3 · 경과","설명되지 않은 발열",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"수액과 집중관찰 후 혈압은 일부 회복되었으나 발열과 의식 변화는 아직 남아 있습니다.":"의식이 더 저하되고 혈역학적 불안정이 지속됩니다. 즉각적인 안정화가 필요한 상태입니다.","38.9°C",(g.firstTurns.t[1]&&g.firstTurns.t[1]<g.turn)?"108/68":"88/52","114","22","96%"];
@@ -66,6 +70,7 @@ $("endingTitle").textContent="마지막 기록";
 $("endingIntro").textContent="진료가 끝났습니다. 이번 사건은 후일담만 공개됩니다.";
 $("diagnosisForm").classList.add("hidden");
 $("final").textContent=epilogue.title+"\n\n"+epilogue.body;
+scenes.renderEnding($("final"), key);
 $("final").classList.remove("hidden");
 $("submit").disabled=true;g.guess=true;
 }
@@ -109,7 +114,7 @@ ep.title+"\n\n"+ep.body+((rightH&&rightL)?"\n\n"+
 "두 환자는 같은 산책 환경에 노출되었지만, 서로 다른 병원체로 인한 질환을 겪었습니다. 강아지의 병이 사람에게 그대로 전파됐다는 증거는 없습니다.\n\n"+
 "사람의 발열·백혈구 및 혈소판 감소·의식변화와 전문검사 결과가 한 진단을 지지합니다. 강아지에게서는 구토·급성 신손상과 수의학적 검사가 핵심 단서였습니다.\n\n"+
 "이 결과는 게임 안에서 설정한 가상의 네 갈래 결말입니다. 실제 환자나 동물의 생존은 이런 행동 점수로 예측할 수 없습니다.":"");
-$("final").textContent=text;$("final").classList.remove("hidden");
+$("final").textContent=text;scenes.renderEnding($("final"), key);$("final").classList.remove("hidden");
 $("submit").disabled=true;$("final").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function button(label,cost,desc,disabled,fn){let b=document.createElement("button");b.className="choice";b.disabled=disabled;b.innerHTML="<div><strong>"+esc(label)+"</strong><small>"+esc(desc)+"</small></div><span class='cost'>"+cost+" AP</span>";b.onclick=fn;return b;}
@@ -120,6 +125,13 @@ if(tab==="test")X.forEach((o,i)=>a.appendChild(button("검사 · "+o[0],2,g.turn
 if(tab==="dog")D.forEach((o,i)=>a.appendChild(button("DOG-"+String(i+1).padStart(2,"0")+" · "+o[0],1,"동물병원 기록 요청 · 1 AP",!can(1,false)||g.d.has(i),()=>act("d",i))));
 if(tab==="therapy")T.forEach((o,i)=>a.appendChild(button(o[0],2,"환자 또는 동물병원 관련 처치·협진",!can(2,false)||g.t.has(i),()=>act("t",i))));}
 function renderBook(){let nav=$("books");nav.innerHTML="";Object.keys(BOOK).forEach(k=>{let b=document.createElement("button");b.textContent=k;b.className=k===book?"on":"";b.onclick=()=>{book=k;renderBook();};nav.appendChild(b)});$("book").textContent=BOOK[book];}
+function renderScenes() {
+  const fluidTurn = g.firstTurns.t[1];
+  const humanScene = g.turn === 1 ? 4 : fluidTurn && fluidTurn < g.turn ? 5 : 6;
+  const dogScene = g.firstTurns.d[6] ? 8 : 7;
+  scenes.show($("case003HumanScene"), g.ended ? undefined : humanScene);
+  scenes.show($("case003DogScene"), g.ended ? undefined : dogScene);
+}
 function render(){UGReports.list(g.reportList);let p=human(),d=dogState();window.UGSFX?.observe(g.turn,p[5],g.ended);
 if(g.humanResponse&&g.humanResponse.turn===g.turn){
 p[0]+="-R";p[1]="처치 직후 재평가";p[2]+="\n\n[처치 직후 관찰]\n"+g.humanResponse.description;
@@ -133,7 +145,10 @@ d[0]+=" · 관찰 중";d[1]+="\n\n[수의학적 경과]\n"+g.dogResponse.descrip
 }
 $("turn").textContent=g.turn+" / 4";$("ap").textContent=g.ap+" AP";$("count").textContent=g.count+" / 2";$("turnTrack").innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<g.turn?'on':'')+'"></span>').join("");$("apTrack").innerHTML=Array.from({length:6},(_,i)=>'<span class="dot '+(i<g.ap?'on':'')+'"></span>').join("");$("turnTrack").setAttribute("aria-valuenow",String(g.turn));$("apTrack").setAttribute("aria-valuenow",String(g.ap));$("stateDesc").textContent=g.ended?"진료 종료 · 결과 확인":"문진 · 검사 · 동물병원";$("status").textContent=g.ended?"추리 보고":p[1];$("statecode").textContent=p[0];$("statetitle").textContent=p[1];$("speech").textContent=p[2];$("dogtitle").textContent=d[0];$("dogtext").textContent=d[1];$("vitals").innerHTML=[["체온",p[3]],["혈압",p[4]],["맥박",p[5]+" bpm"],["호흡수",p[6]+"/min"],["SpO₂",p[7]]].map(k=>"<div><small>"+esc(k[0])+"</small><b>"+esc(k[1])+"</b></div>").join("");
 let tags=[...g.h].map(i=>"H-"+String(i+1).padStart(2,"0")).concat([...g.x].map(i=>"검사: "+X[i][0]),[...g.d].map(i=>"DOG-"+String(i+1).padStart(2,"0")),Object.keys(g.results).map(k=>"결과: "+k));$("evidence").innerHTML=tags.length?tags.map(t=>"<span class='tag'>"+esc(t)+"</span>").join(""):"아직 추가 단서가 없습니다.";
-$("journal").innerHTML=g.logs.slice(0,22).map(x=>"<div class='entry'><small>"+esc(x.turn)+"턴 · 사건 기록</small><strong>"+esc(x.title)+"</strong><p>"+esc(x.body)+"</p></div>").join("");
+const entries=g.logs.slice(0,22);
+$("journal").innerHTML=entries.map(x=>"<div class='entry'><small>"+esc(x.turn)+"턴 · 사건 기록</small><strong>"+esc(x.title)+"</strong><p>"+esc(x.body)+"</p></div>").join("");
+scenes.renderJournal($("journal"), entries);
+renderScenes();
 $("next").disabled=g.ended;$("next").textContent=g.turn===4?(g.pending.length?"검사 결과 확인 →":"진료 종료 · 추리 보고 →"):"턴 종료 →";actions();renderBook();}
 $("start").onclick=()=>{window.UGSFX?.begin();$("intro").classList.add("hidden");window.scrollTo(0,0);};
 $("reset").onclick=reset;$("next").onclick=next;$("submit").onclick=showEnd;reset();
