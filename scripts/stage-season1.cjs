@@ -5,6 +5,7 @@ const { tracks } = require("../engine/season1-bgm.js");
 
 const trialIds = new Set(["case-001", "case-002", "case-003"]);
 const trialStorage = new Map([
+  ["engine/game-guide.js", "undiagnosed.guide.v1"],
   ["engine/progress.js", "misdiagnosed.progress"],
   ["engine/legacy-player.js", "misdiagnosed.progress"],
   ["engine/home.js", "misdiagnosed.progress"],

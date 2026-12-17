@@ -139,6 +139,7 @@
       if (dialog.open) return;
       draw();
       dialog.showModal();
+      root.UGGuide?.offer("book");
       root.UGAudio?.setReference(true);
       root.UGSFX?.interface?.("book-open");
     };

@@ -53,6 +53,7 @@ async function accept(page, id, route) {
     previousGame.complete("case-001", { ending: "A", clear: true, achievements: [], apSpent: 11, testsOrdered: 3, turnsPlayed: 4 });
     const original = previousStorage.get("misdiagnosed.progress");
     assert.ok(original);
+    await require("./v1-playwright.cjs").disableTours(page);
     await page.addInitScript(save => {
       if (localStorage.getItem("misdiagnosed.progress") === null) localStorage.setItem("misdiagnosed.progress", save);
     }, original);

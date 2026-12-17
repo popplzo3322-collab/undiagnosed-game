@@ -55,6 +55,7 @@
     };
     input.oninput = () => input.setCustomValidity("");
     dialog.replaceChildren(form);
+    if (!mandatory) root.UGGuide?.settings(dialog,true);
     if (!dialog.open) dialog.showModal();
     input.focus();
   }

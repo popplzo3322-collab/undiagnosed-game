@@ -1,0 +1,105 @@
+.guide-ui {
+  --g-paper: #edf5f4; --g-muted: #a2bac6; --g-accent: #8fe0d4; --g-rule: #345363;
+  color: var(--g-paper); font: 15px/1.55 system-ui, sans-serif; text-align: left;
+  letter-spacing: -.015em; word-break: keep-all; color-scheme: dark;
+}
+.guide-ui *, .guide-ui { box-sizing: border-box; }
+dialog.guide-ui {
+  background: #102330; padding: 0; border: 1px solid #537484; border-radius: 14px;
+  box-shadow: 0 20px 70px #01080fc9; margin: auto;
+}
+dialog.guide-ui::backdrop { background: #030e18be; }
+.guide-ui :is(h2,h3,p,ol) { margin: 0; }
+.guide-ui button, .cr-practice .guide-lesson button, .cr-room button.guide-icon, .ug-shell .ug-nav .guide-icon {
+  cursor: pointer; background: #1b3545; border: 1px solid #446375; border-radius: 6px;
+  padding: 8px 14px; color: #edf6f8; font: 600 14px/1.45 system-ui,sans-serif;
+}
+.guide-ui button:hover, .guide-ui button:focus-visible, .ug-shell .ug-nav .guide-icon:hover { background:#2b5062; }
+.guide-ui button:disabled { cursor: default; opacity: .48; }
+.guide-ui button.guide-primary, .cr-practice .guide-lesson button.guide-primary {
+  background: var(--g-accent); color: #0e3036; border-color: var(--g-accent);
+}
+.guide-ui button.guide-primary:hover { background:#c3fff2; }
+.guide-ui small { font-size: 12px; color: var(--g-accent); font-weight: 700; letter-spacing: .07em; }
+.guide-ui :is(header,footer) { display:flex; align-items:center; gap:8px; }
+.cr-room button.guide-icon, .ug-shell .ug-nav .guide-icon {
+  width: 34px; height: 34px; padding: 0; border-radius: 50%; color:#a6ebe1; font-size: 18px;
+}
+#worldScreen button.guide-ui { margin-right: 8px; }
+.guide-manual[open] {
+  width: min(1000px,94vw); height: min(705px,90vh); display:grid;
+  grid-template: auto minmax(0,1fr) / minmax(230px,28%) minmax(0,1fr);
+}
+.guide-manual header { grid-column: 1/-1; padding: 17px 22px; border-bottom: 1px solid var(--g-rule); }
+.guide-manual h2 { margin: 0 auto 0 10px; font-size: 21px; color: var(--g-paper); }
+.guide-manual nav, .guide-manual article { overflow: auto; overscroll-behavior: contain; scrollbar-color: #456573 #112835; }
+.guide-manual nav { padding: 13px; background:#0d1e2a; border-right: 1px solid var(--g-rule); }
+.guide-manual nav button {
+  display:block; width: 100%; padding: 9px 10px; margin: 1px 0; text-align: left; white-space: pre-wrap;
+  background: transparent; border-color: transparent; color:#c2d0d9; font-weight: 500;
+}
+.guide-manual nav button[aria-current=true] { color:#abf3e8; background:#193d47; border-color:#3a736f; font-weight: 700; }
+.guide-manual article {
+  display:flex; flex-direction: column; align-items: flex-start; padding: 36px 38px 24px;
+  background:linear-gradient(140deg,#183341,#102330 65%);
+}
+.guide-manual h3 { font-size: 30px; letter-spacing:-.04em; color:#fff1d4; margin:6px 0 10px; }
+.guide-manual strong { font-size: 17px; }
+.guide-manual ol { list-style:none; display:flex; gap:9px; flex-wrap:wrap; margin: 24px 0; padding:0; }
+.guide-manual li { display:flex; align-items:center; color:#a4e4dc; font-weight:650; }
+.guide-manual li+li::before { content:"›"; padding-right:9px; color:#8eaab8; font-size:20px; }
+.guide-manual ol.guide-layout { display:grid; grid-template-columns: 1fr 1.2fr 1fr; gap:6px; width:100%; }
+.guide-layout li {
+  flex-direction:column; align-items:flex-start; gap:10px; padding:16px 12px;
+  background:#102530; border:1px solid #375765; border-top:3px solid #7dbdb4; border-radius:6px;
+}
+.guide-layout li:nth-child(2) { border-top-color:#ebce9d; }
+.guide-layout li+li::before { display:none; }
+.guide-layout span { color:#c0d4de; font-size:14px; font-weight:400; }
+.guide-manual p { color:#d6e4eb; margin-bottom:18px; font-size:16px; line-height:1.8; }
+.guide-manual footer { width:100%; margin-top:auto; padding-top:18px; justify-content:flex-end; }
+.guide-prefs[open] { width: 400px; padding:22px; }
+.guide-settings { display:grid; gap:9px; padding:14px 0; border-top:1px solid var(--g-rule); }
+.guide-prefs .guide-settings { padding-top:0; border:0; }
+.guide-settings label { display:flex; align-items:center; gap:9px; }
+.guide-settings input[type=checkbox] { accent-color:#88dacf; width:18px; height:18px; margin:0; }
+.guide-settings small:empty { display:none; }
+#game-audio-panel { max-height:90vh; overflow:auto; }
+dialog.guide-tour {
+  position:fixed; inset:0; width:100vw; height:100dvh; max-height:none; max-width:none;
+  border:0; background:transparent; overflow:hidden; border-radius:0; box-shadow:none;
+}
+dialog.guide-tour::backdrop { background:transparent; }
+.guide-highlight { position:absolute; border:2px solid #89ddcf; border-radius:10px; box-shadow:0 0 0 200vmax #030c15b8; }
+.guide-tour section {
+  position:absolute; width:min(404px,95vw); padding:18px 21px; background:linear-gradient(135deg,#193644,#102432);
+  border:1px solid #649695; border-radius:12px; box-shadow:0 14px 44px #01081094;
+}
+.guide-tour header { justify-content:space-between; }
+.guide-tour h3 { margin:8px 0; color:#ffefcf; font-size:21px; }
+.guide-tour p { color:#e0ebee; line-height:1.7; }
+.guide-tour footer { margin-top:18px; justify-content:flex-end; gap:6px; }
+.guide-tour button { padding:7px 10px; }
+.guide-tour .guide-skip, .guide-tour header button { background:none; border:0; color:#b1c6d0; padding:6px 0; font-size:13px; }
+.guide-tour .guide-skip { margin-right:auto; }
+.guide-urgent { flex:none; display:flex; align-items:center; gap:8px; font-size:13px; color:#ffe2c3; padding:8px; border-left:3px solid #f2ad6a; background:#432f2c; }
+.guide-urgent button { padding:5px; flex:none; }
+.cr-practice { grid-template-rows: auto auto minmax(0,1fr); z-index:2460; }
+.cr-practice .guide-lesson {
+  display:flex; align-items:center; padding:10px 14px; background:#122932f5; gap:14px;
+  margin-bottom:10px; border:1px solid #6ba8a4; border-radius:9px;
+}
+.guide-lesson :is(strong,small,div) { flex:none; }
+.guide-lesson strong { color:#ffe3b2; font-size:17px; }
+.guide-lesson div { display:flex; gap:7px; margin-left:auto; }
+.cr-practice .guide-focus { outline:3px solid #26bfa9; outline-offset:-3px; }
+.cr-practice :is(.cr-grip,.cr-marker).guide-focus { outline-offset:1px; }
+@media(max-width:999px) {
+  .guide-manual[open] { grid-template: auto auto minmax(0,1fr) / 1fr; }
+  .guide-manual header { padding:10px; }
+  .guide-manual header small { display:none; }
+  .guide-manual nav { display:flex; }
+  .guide-manual nav button { width:auto; flex:none; }
+  .guide-manual article { padding:16px; }
+  .guide-lesson { flex-wrap:wrap; }
+}

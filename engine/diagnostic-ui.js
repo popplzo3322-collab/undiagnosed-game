@@ -205,6 +205,7 @@
       mode = nextMode;
       draw();
       if (!dialog.open) dialog.showModal();
+      if (nextMode !== "draft") root.UGGuide?.offer("report");
       finalVisibility?.(nextMode === "final");
       root.UGSFX?.interface?.("diagnostic-write");
     }

@@ -55,7 +55,9 @@
       const form = get("diagnosisForm");
       const finalForm = ending && form && !ending.classList.contains("hidden") && !form.classList.contains("hidden");
       formMusic = finalForm ? formMusic ?? encounterMusic.report(clinicalState) : undefined;
-      root.UGAudio?.setSeasonTrack(encounterMusic.update(clinicalState), formMusic);
+      const scene = encounterMusic.update(clinicalState);
+      root.UGAudio?.setSeasonTrack(scene, formMusic);
+      if (active) root.UGGuide?.clinical(clinicalState, scene.startsWith("emergency-"));
     }
 
     function refreshBoard() {
@@ -120,7 +122,8 @@
           });
         }
         const after = UGProgress.read();
-        void flow.complete(result.ending, before, after, completed && !after.temporary, () => get("reset")?.click());
+        void flow.complete(result.ending, before, after, completed && !after.temporary, () => get("reset")?.click())
+          .then(() => { if (completed && !get("ending")?.classList.contains("hidden")) root.UGGuide?.end(); });
       }
       active = false;
     } });
@@ -214,6 +217,7 @@
 
       root.UGPCWorkspace?.mount({ main, intro, roomButton: main.querySelector(".cr-entrance"),
         bookButton, reportButton: draftButton });
+      root.UGGuide?.mount(main,room);
       const accessNotice = notice.cloneNode();
       accessNotice.hidden = true;
       notice.after(accessNotice);
@@ -258,6 +262,7 @@
         clinicalMusicActive = true;
         syncMusic();
         open.call(this, event);
+        root.UGGuide?.offer("start");
         root.UGAudio?.beginMusic();
         UGRuns.showNotice(liveNotice, inspect(), translate);
       };
@@ -306,8 +311,10 @@
         }
       }
 
+      const guideEvent = event => event.target.closest?.(".guide-ui, .cr-practice");
       // The action handler and its synchronous rendering finish before the checkpoint.
       root.addEventListener("click", event => {
+        if (guideEvent(event)) return;
         if (intro.classList.contains("hidden")) { flush(); return; }
         if (event.target.closest("#reset, #replay, #chooseCase001, #ending button")) {
           active = false;
@@ -322,8 +329,8 @@
         event.stopImmediatePropagation();
         notify();
       }, true);
-      for (const type of ["input", "change"]) root.addEventListener(type, flush);
-      root.addEventListener("keydown", event => { if (event.key === "Escape") flush(); });
+      for (const type of ["input", "change"]) root.addEventListener(type, event => { if (!guideEvent(event)) flush(); });
+      root.addEventListener("keydown", event => { if (event.key === "Escape" && !guideEvent(event)) flush(); });
       root.addEventListener("pagehide", () => { room?.checkpoint(); flush(); });
       document.addEventListener("visibilitychange", () => { if (document.hidden) { room?.checkpoint(); flush(); } });
       root.addEventListener("storage", event => {
@@ -341,7 +348,10 @@
       ...session,
       spend(cost, slots, action) {
         const accepted = session.spend(cost, slots);
-        if (accepted) recordAction(action, cost);
+        if (accepted) {
+          recordAction(action, cost);
+          if (active && (slots || /^H-/.test(action?.id))) root.UGGuide?.offer("action");
+        }
         return accepted;
       },
       advance() {
@@ -367,6 +377,7 @@
         if (!item) root.UGReasoningData.rememberRecord(board, { title, text, sample: kind }, clinicalState.turn);
       },
       reset(initial) {
+        root.UGGuide?.reset();
         flow.clear();
         diagnostic?.reset();
         if (draftButton) draftButton.hidden = false;

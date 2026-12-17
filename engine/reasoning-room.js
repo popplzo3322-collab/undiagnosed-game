@@ -20,26 +20,29 @@
   };
   const editable = target => target.closest("input,textarea,select,[contenteditable]");
 
-  function mount({ main, id, getBoard, update, openReport, openBook, bookLabel, clinician }) {
+  function mount({ main, id, getBoard, update, openReport, openBook, bookLabel, clinician, practice }) {
+    let lesson;
     let roomOpen = false, source, space = false, gesture, selected, mapPointer;
     const selection = new Set();
     let cards = new Map(), lines = [], linkedNodes = new Map(), currentLinks = [], state;
     let scale = 1, previousFocus, overflow, inert, history = [], redo = [], saveTimer, motion, routeFrame;
     const layer = node("section", "cr-room");
+    if (practice) layer.classList.add("cr-practice");
     layer.hidden = true;
     layer.setAttribute("role","dialog");
     layer.setAttribute("aria-modal","true");
-    layer.setAttribute("aria-labelledby","cr-title");
+    layer.setAttribute("aria-labelledby",practice ? "cr-practice-title" : "cr-title");
     const decor = node("div", "cr-room-decor");
     decor.setAttribute("aria-hidden", "true");
     const header = node("header", "cr-header");
-    const title = node("h2", "", "임상 추론실");
-    title.id = "cr-title";
+    const title = node("h2", "", practice?.sandbox ?? "임상 추론실");
+    title.id = layer.getAttribute("aria-labelledby");
     const summary = node("p", "cr-summary");
     const caseTitle = main.querySelector("h1")?.textContent.trim();
-    const leave = command("진료실 복귀", close, "cr-exit");
+    const leave = command("진료실 복귀", () => close(true), "cr-exit");
     header.append(title, summary);
     if (openBook && bookLabel) header.append(command(bookLabel, openBook));
+    root.UGGuide?.icon(header,"room");
     header.append(leave);
     const bar = node("div", "cr-toolbar");
     const viewport = node("div", "cr-viewport");
@@ -73,7 +76,9 @@
         state.height = arranged.height;
       });
       fit();
+      lesson?.("arrange");
     });
+    if (practice) arrange.dataset.lesson = "arrange";
     const arrangeSelection = command("선택 정렬", alignSelection);
     const snap = command("격자 스냅", () => change(() => { state.snap = !state.snap; }));
     const focusSelection = command("선택 중심", () => center(bounds([...selection])));
@@ -87,7 +92,7 @@
     down.setAttribute("aria-label","축소");
     up.setAttribute("aria-label","확대");
     const zoomText = node("output", "cr-zoom");
-    const fitButton = command("화면 맞춤", fit);
+    const fitButton = command("화면 맞춤", () => { fit(); lesson?.("fit"); });
     const back = command("실행 취소", () => recall(history, redo));
     const forward = command("다시 실행", () => recall(redo, history));
     const removeLine = command("선택 연결 삭제", () => { if (selected !== undefined) disconnect(selected); });
@@ -129,9 +134,10 @@
     document.body.append(layer);
     const entrance = command("임상 추론실", () => open(), "ug-btn cr-entrance");
     entrance.title = "Clinical Reasoning Room";
-    (main.querySelector(".ug-nav") ?? main.querySelector(".ug-header")).append(entrance);
+    if (!practice) (main.querySelector(".ug-nav") ?? main.querySelector(".ug-header")).append(entrance);
 
     function signal(event) {
+      if (practice) { lesson?.(event); return; }
       root.UGSFX?.interface?.("room-" + event);
       root.dispatchEvent(new CustomEvent("ug-reasoning-audio", { detail: { event, caseId: id } }));
     }
@@ -167,14 +173,23 @@
       to.push(snapshot());
       Object.assign(state, from.pop());
       render();
+      if (from === history) lesson?.("undo");
       checkpoint();
     }
 
-    function open(readonly = false) {
+    function open(readonly = false, onAction) {
       if (roomOpen) return;
+      if (practice) {
+        reset();
+        lesson = onAction;
+        source = undefined;
+        announce(practice.sandboxNote);
+      }
       state = getBoard();
       if (!state || (state.ended && !readonly)) return;
       clearTimeout(motion);
+      // The live room may have disabled this already mounted practice layer.
+      layer.inert = false;
       previousFocus = document.activeElement;
       overflow = document.body.style.overflow;
       inert = [...document.body.children].filter(child => child !== layer && child.id !== "labmodal" && !child.classList.contains("ug-reference-dialog"))
@@ -187,17 +202,23 @@
       layer.classList.add("cr-active");
       summary.textContent = "CASE " + id.slice(-3) + (caseTitle ? " · " + caseTitle : "") +
         (readonly ? " · 최종 보드 · 읽기 전용" : ` · ${state.turn}턴 · ${state.ap} AP`) + (clinician?.() ? " · " + clinician() : "");
-      announce(readonly ? "최종 화이트보드를 확인할 수 있습니다." : "카드를 차례로 선택해 연결하세요.");
+      if (!practice) announce(readonly ? "최종 화이트보드를 확인할 수 있습니다." : "카드를 차례로 선택해 연결하세요.");
       scale = Number.isFinite(state.camera?.scale) ? clamp(state.camera.scale, minimumScale, 1.8) : 1;
       render();
       viewport.scrollLeft = Number.isFinite(state.camera?.left) ? state.camera.left : 0;
       viewport.scrollTop = Number.isFinite(state.camera?.top) ? state.camera.top : 0;
-      root.UGAudio?.setScene("reasoning", readonly);
+      if (practice) {
+        summary.textContent = practice.sandboxNote;
+        leave.textContent = document.querySelector(".pc-session") ? practice.return : practice.quit;
+      } else {
+        root.UGAudio?.setScene("reasoning", readonly);
+        if (!readonly) root.UGGuide?.offer("room");
+      }
       signal("enter");
       leave.focus({preventScroll:true});
     }
 
-    function close() {
+    function close(finished = false) {
       if (!roomOpen) return;
       if (editor.open) editor.close();
       if (!document.getElementById("labmodal")?.classList.contains("hidden")) root.UGReports?.close();
@@ -214,9 +235,22 @@
       motion = setTimeout(() => { layer.hidden = true; layer.classList.remove("cr-leaving"); }, 560);
       inert.forEach(([child, wasInert]) => { child.inert = wasInert; });
       document.body.style.overflow = overflow;
-      root.UGAudio?.setScene("clinical", state.ended);
-      signal("exit");
-      if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+      if (practice) {
+        clearTimeout(motion);
+        layer.hidden = true;
+        layer.classList.remove("cr-leaving");
+        const callback = lesson;
+        lesson = undefined;
+        history = []; redo = [];
+        state = getBoard();
+        editor.replaceChildren();
+        render();
+        callback?.(finished === true ? "finish" : "exit");
+      } else {
+        root.UGAudio?.setScene("clinical", state.ended);
+        signal("exit");
+      }
+      if (previousFocus?.isConnected && !previousFocus.closest("[inert]")) previousFocus.focus({preventScroll:true});
     }
 
     function reset() {
@@ -232,6 +266,7 @@
     }
 
     function detail(card) {
+      if (!card.note) lesson?.("detail");
       signal("card-inspect");
       signal("paper");
       if (card.report) {
@@ -292,6 +327,11 @@
       text.focus();
     }
 
+    function pickLink(index) {
+      select(index);
+      lesson?.("select");
+    }
+
     function select(index) {
       selected = index;
       const pair = currentLinks[index];
@@ -332,6 +372,7 @@
       if (existing >= 0) { cards.get(first)?.classList.remove("cr-link-source"); select(existing); return; }
       change(() => board.toggle(state, first, id));
       select(currentLinks.findIndex(pair => pair.includes(first) && pair.includes(id)));
+      if (first.startsWith("note-") !== id.startsWith("note-")) lesson?.("pair");
       signal("link-create");
       announce("연결을 추가했습니다.");
     }
@@ -359,6 +400,7 @@
       if (!state.positions[id]) return;
       selectCard(id);
       reveal(id);
+      lesson?.("place");
     }
 
     function reveal(id) {
@@ -457,6 +499,7 @@
       mapPointer = event.pointerId;
       minimap.setPointerCapture(mapPointer);
       moveFromMap(event);
+      lesson?.("map");
     });
     minimap.addEventListener("pointermove",event => { if (mapPointer === event.pointerId) moveFromMap(event); });
     minimap.addEventListener("lostpointercapture",() => { mapPointer = undefined; });
@@ -495,10 +538,10 @@
         const hit = svg("polyline"), line = svg("polyline");
         hit.setAttribute("points",geometry);
         hit.classList.add("cr-line-hit");
-        hit.addEventListener("click", () => select(i));
+        hit.addEventListener("click", () => pickLink(i));
         hit.addEventListener("contextmenu", event => {
           event.preventDefault();
-          select(i);
+          pickLink(i);
           showMenu(event,[["연결 삭제", () => disconnect(i), state.ended]]);
         });
         line.setAttribute("points",geometry);
@@ -568,7 +611,7 @@
         if (!state.ended) options.append(command("연결", () => connect(card.id)));
         for (const [i,pair] of currentLinks.entries()) {
           if (!pair.includes(card.id)) continue;
-          const marker = command(String(i+1), () => select(i), "cr-marker");
+          const marker = command(String(i+1), () => pickLink(i), "cr-marker");
           marker.setAttribute("aria-label", `연결 ${i+1} 강조`);
           options.append(marker);
         }
@@ -595,7 +638,7 @@
       }
       relationLabel.textContent = `연결 ${currentLinks.length}개`;
       relationList.replaceChildren(...currentLinks.map(([a,b],i) => command(
-        `${i+1}. ${linkedNodes.get(a).title} ↔ ${linkedNodes.get(b).title}`, () => select(i))));
+        `${i+1}. ${linkedNodes.get(a).title} ↔ ${linkedNodes.get(b).title}`, () => pickLink(i))));
       newNote.hidden = arrange.hidden = arrangeSelection.hidden = snap.hidden = back.hidden = forward.hidden = Boolean(state.ended);
       snap.setAttribute("aria-pressed",String(state.snap));
       for (const id of selection) if (!cards.has(id)) selection.delete(id);
@@ -642,6 +685,7 @@
     viewport.addEventListener("wheel", event => {
       event.preventDefault();
       const box = viewport.getBoundingClientRect();
+      if (event.deltaY) lesson?.(event.deltaY < 0 ? "in" : "out");
       zoom(scale * Math.exp(-clamp(event.deltaY, -120, 120)/640),event.clientX-box.left,event.clientY-box.top);
     }, {passive:false});
     viewport.addEventListener("scroll", () => {
@@ -689,9 +733,11 @@
           stamp(gesture.previous);
           back.disabled = false;
           forward.disabled = true;
+          lesson?.(gesture.id.startsWith("note-") ? "move-note" : "move-clue");
           signal("card-move");
         }
       }
+      if (gesture.kind === "pan" && (viewport.scrollLeft !== gesture.left || viewport.scrollTop !== gesture.top)) lesson?.("pan");
       gesture = null;
       viewport.classList.remove("cr-panning");
       checkpoint();
@@ -700,7 +746,7 @@
     viewport.addEventListener("pointercancel",release);
     layer.addEventListener("pointerdown", event => { if (!event.target.closest(".cr-context")) context.hidden = true; });
     document.addEventListener("keydown", event => {
-      if (!roomOpen || document.querySelector(".ug-reference-dialog[open]")) return;
+      if (!roomOpen || layer.inert || document.querySelector(".ug-reference-dialog[open]")) return;
       if (event.key === "Escape") {
         if (editor.open) return;
         if (root.UGReports?.checkpoint()) {
@@ -735,7 +781,7 @@
     root.addEventListener("keyup", event => { if (event.code === "Space") space = false; });
     root.addEventListener("blur", () => { space = false; });
     root.addEventListener("pagehide",checkpoint);
-    return { open, reset, complete: () => { entrance.hidden = true; }, checkpoint, active: () => roomOpen };
+    return { open, close, reset, complete: () => { entrance.hidden = true; }, checkpoint, active: () => roomOpen };
   }
 
   root.UGReasoningRoom = { mount };

@@ -117,6 +117,10 @@ async function smoke(profile) {
       await profileDialog.getByRole("button", {name:"의료진 등록"}).click();
     }
     assert.deepEqual(startup, { origin: "misdiagnosed://game", hasProcess: false, logo: true, titleArt: [2172, 724], cases: 20 });
+    // Use the player preference here. browser-guide.cjs covers the default guided path.
+    await page.locator("#worldScreen").getByRole("button",{name:"설정",exact:true}).click();
+    await profileDialog.getByRole("checkbox").uncheck();
+    await profileDialog.getByRole("button",{name:"닫기",exact:true}).click();
     await page.evaluate(() => UGProgress.settings({ bgmVolume: 0.27, sfxVolume: 0.63 }));
     await page.locator("#chooseCase001").click();
     await page.locator("#startCase").click();

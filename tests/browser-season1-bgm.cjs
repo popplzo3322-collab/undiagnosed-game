@@ -63,10 +63,13 @@ async function play() {
     if (desktop) assert.equal(await browser.evaluate(({ app }) => app.isPackaged), true);
     const page = desktop ? await browser.firstWindow() :
       await browser.newPage(mobile ? devices["iPhone 13"] : { viewport:{width:1340,height:900} });
+    await require("./v1-playwright.cjs").disableTours(page);
     page.setDefaultTimeout(25000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("dialog", dialog => dialog.type() === "confirm" ? dialog.accept() : dialog.dismiss());
+    // Electron native confirm() is outside the renderer dialog event.
+    if (desktop) await page.addInitScript(() => { window.confirm = () => true; });
     await page.addInitScript(() => {
       const createAudio = window.Audio;
       window.Audio = function (...args) {
